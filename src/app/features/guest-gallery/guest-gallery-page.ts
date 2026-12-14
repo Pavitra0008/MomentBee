@@ -25,7 +25,8 @@ export class GuestGalleryPage {
   private readonly route = inject(ActivatedRoute);
   private readonly eventApi = inject(EventApiService);
   private readonly eventId = this.route.snapshot.paramMap.get('eventId');
-  protected readonly event = signal<MomentEvent | null>([...readCreatedEvents(), ...sampleEvents].find((item) => item.id === this.eventId) ?? null);
+  private readonly shareToken = this.route.snapshot.paramMap.get('token');
+  protected readonly event = signal<MomentEvent | null>(this.shareToken ? null : [...readCreatedEvents(), ...sampleEvents].find((item) => item.id === this.eventId) ?? null);
   protected readonly galleryLoading = signal(!this.event() && !!this.eventId);
   protected readonly galleryError = signal(false);
   protected readonly photos = signal<GuestPhoto[]>(this.event()?.sample ? photoSamples : []);
@@ -36,12 +37,20 @@ export class GuestGalleryPage {
   protected readonly visiblePhotos = computed(() => this.selectedCategory() === 'All moments' ? this.photos() : this.photos().filter((photo) => photo.category === this.selectedCategory()));
 
   constructor() {
-    if (this.galleryLoading() && this.eventId) void this.loadSharedGallery(this.eventId);
+    if (this.shareToken && this.eventId) void this.loadSharedGallery(this.shareToken, this.eventId);
+    else if (this.galleryLoading() && this.eventId) void this.loadSharedGallery(this.eventId);
   }
 
-  private async loadSharedGallery(token: string): Promise<void> {
+  private async loadSharedGallery(token: string, expectedEventId?: string): Promise<void> {
     try {
-      const gallery = await this.eventApi.getPublicGallery(token);
+      const gallery = await this.eventApi.getPublicGallery(token, expectedEventId);
+      if (expectedEventId && gallery.id.toLowerCase() !== expectedEventId.toLowerCase()) {
+        throw new Error('The share link event ID did not match the event returned by the server.');
+      }
+      console.info('[MomentBee Gallery] Share link resolved', {
+        requestedEventId: expectedEventId ?? null,
+        resolvedEventId: gallery.id,
+      });
       const eventDate = gallery.eventDate ? new Date(`${gallery.eventDate}T12:00:00`) : null;
       this.event.set({
         id: gallery.id,

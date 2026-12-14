@@ -14,6 +14,7 @@ export const routes: Routes = [
   { path: 'dashboard/events/new', canActivate: [authGuard], title: 'Create Event | MomentBee 🐝', loadComponent: () => import('./features/events/create-event-page').then((page) => page.CreateEventPage) },
   { path: 'dashboard/events/:eventId/share', canActivate: [authGuard], title: 'Share Event | MomentBee 🐝', loadComponent: () => import('./features/events/event-share-page').then((page) => page.EventSharePage) },
   { path: 'dashboard/events/:eventId', canActivate: [authGuard], title: 'Manage Gallery | MomentBee 🐝', loadComponent: () => import('./features/events/event-gallery-page').then((page) => page.EventGalleryPage) },
+  { path: 'g/:eventId/:token', title: 'Shared Event Gallery | MomentBee 🐝', loadComponent: () => import('./features/guest-gallery/guest-gallery-page').then((page) => page.GuestGalleryPage) },
   { path: 'g/:eventId', title: 'Shared Event Gallery | MomentBee 🐝', loadComponent: () => import('./features/guest-gallery/guest-gallery-page').then((page) => page.GuestGalleryPage) },
   { path: 'dashboard', canActivate: [authGuard], title: 'Your Events | MomentBee 🐝', loadComponent: () => import('./features/dashboard/dashboard-page').then((page) => page.DashboardPage) },
   { path: 'account/settings', canActivate: [authGuard], title: 'Account Settings | MomentBee 🐝', loadComponent: () => import('./features/account/account-settings-page').then((page) => page.AccountSettingsPage) },

@@ -35,5 +35,5 @@ export const apiLoggingInterceptor: HttpInterceptorFn = (request, next) => {
 
 function safeEndpoint(url: string): string {
   const path = new URL(url, 'https://momentbee.local').pathname;
-  return path.replace(/(\/api\/gallery\/)[^/]+/i, '$1[redacted]');
+  return path.replace(/(\/api\/gallery)(?:\/.*)?/i, '$1/[redacted]');
 }

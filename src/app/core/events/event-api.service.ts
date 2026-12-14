@@ -50,7 +50,8 @@ export class EventApiService {
     return firstValueFrom(this.http.post<ShareLinkResponse>(`${API_BASE_URL}/api/events/${encodeURIComponent(eventId)}/share-link`, { expiresInDays }));
   }
 
-  getPublicGallery(token: string): Promise<PublicGallery> {
-    return firstValueFrom(this.http.get<PublicGallery>(`${API_BASE_URL}/api/gallery/${encodeURIComponent(token)}`));
+  getPublicGallery(token: string, eventId?: string): Promise<PublicGallery> {
+    const eventPath = eventId ? `${encodeURIComponent(eventId)}/` : '';
+    return firstValueFrom(this.http.get<PublicGallery>(`${API_BASE_URL}/api/gallery/${eventPath}${encodeURIComponent(token)}`));
   }
 }

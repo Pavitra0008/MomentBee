@@ -60,9 +60,13 @@ export class EventSharePage {
       }
 
       const result = await this.eventApi.createShareLink(this.eventId, this.expiryDays());
+      console.info('[MomentBee Share] Guest link generated', {
+        eventId: this.eventId,
+        expiresAt: result.expiresAt,
+      });
       const isLocalhost = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
       const appOrigin = isLocalhost ? 'https://momentbee.pavitrakadam141.workers.dev' : location.origin;
-      const shareUrl = `${appOrigin}/g/${encodeURIComponent(result.token)}`;
+      const shareUrl = `${appOrigin}/g/${encodeURIComponent(this.eventId)}/${encodeURIComponent(result.token)}`;
       const qr = await QRCode.toDataURL(shareUrl, { width: 320, margin: 2, color: { dark: '#292522', light: '#fffdfa' } });
       this.url.set(shareUrl);
       this.qrCode.set(qr);
