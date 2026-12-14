@@ -3,6 +3,7 @@ import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import QRCode from 'qrcode';
 import { EventApiService, eventApiErrorMessage } from '../../core/events/event-api.service';
+import { ApiDiagnosticsService } from '../../core/logging/api-diagnostics.service';
 import { MomentEvent, readCreatedEvents, replaceCreatedEvent } from './event-data';
 
 @Component({
@@ -15,6 +16,7 @@ export class EventSharePage {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly eventApi = inject(EventApiService);
+  protected readonly diagnostics = inject(ApiDiagnosticsService);
   private eventId = this.route.snapshot.paramMap.get('eventId') ?? '';
 
   protected readonly event = signal<MomentEvent | null>(readCreatedEvents().find((item) => item.id === this.eventId) ?? null);

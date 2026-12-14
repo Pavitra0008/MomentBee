@@ -8,6 +8,8 @@
 .share-state { display: grid; justify-items: center; gap: .55rem; min-height: 18rem; align-content: center; padding: 2rem 1.25rem; border: 1px solid #e9e0d8; border-radius: .9rem; background: #fffdfa; text-align: center; }
 .share-state h2 { margin: .4rem 0 0; font-family: Georgia, 'Times New Roman', serif; font-size: 1.8rem; font-weight: 400; }
 .share-state p { max-width: 36rem; margin: .15rem 0 1rem; color: #716760; font-size: .86rem; line-height: 1.65; }
+.share-state .request-diagnostic { margin: 0 0 .9rem; color: #86786d; font-size: .72rem; }
+.request-diagnostic code { padding: .2rem .35rem; border-radius: .25rem; background: #f1e9e2; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
 .share-spinner { width: 2rem; height: 2rem; border: 3px solid #eadfd5; border-top-color: #a5684a; border-radius: 50%; animation: spin .8s linear infinite; }
 .share-state__icon { display: grid; width: 2.5rem; height: 2.5rem; place-items: center; border-radius: 50%; background: #f9e9e5; color: #a63d32; font-size: 1.2rem; font-weight: 800; }
 .share-primary { min-height: 2.75rem; padding: .7rem 1rem; border: 0; border-radius: .5rem; background: #292522; color: #fffdfa; cursor: pointer; font: inherit; font-size: .8rem; font-weight: 700; }

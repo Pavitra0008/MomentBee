@@ -9,7 +9,7 @@
   @if (busy()) {
     <section class="share-state" role="status"><span class="share-spinner" aria-hidden="true"></span><h2>Creating your guest link…</h2><p>We’re preparing a secure link and QR code for this event.</p></section>
   } @else if (error()) {
-    <section class="share-state share-state--error" role="alert"><span class="share-state__icon" aria-hidden="true">!</span><h2>We couldn’t create the link</h2><p>{{ error() }}</p><button class="share-primary" type="button" (click)="generateLink()">Try again</button></section>
+    <section class="share-state share-state--error" role="alert"><span class="share-state__icon" aria-hidden="true">!</span><h2>We couldn’t create the link</h2><p>{{ error() }}</p>@if (diagnostics.lastFailure(); as failure) {<p class="request-diagnostic">Request ID <code>{{ failure.requestId }}</code> · {{ failure.status ? 'HTTP ' + failure.status : 'Network error' }}</p>}<button class="share-primary" type="button" (click)="generateLink()">Try again</button></section>
   } @else if (url(); as shareUrl) {
     <section class="share-result" aria-labelledby="share-result-title">
       <div class="share-result__details">
