@@ -67,17 +67,6 @@
   </div>
 }
 
-@if (shareDialogOpen()) {
-  <div class="modal-backdrop" (click)="closeDialogs()" (keydown.escape)="closeDialogs()">
-    <section class="action-modal share-modal" role="dialog" aria-modal="true" aria-labelledby="share-event-title" (click)="$event.stopPropagation()">
-      <button class="action-modal__close" type="button" aria-label="Close" (click)="closeDialogs()">×</button>
-      <p class="eyebrow">Guest access · 30 days</p><h2 id="share-event-title">Share this event</h2>
-      <p class="action-modal__copy">Copy the guest link or download the QR code. Creating a new link revokes the previous one.</p>
-      <div class="share-modal__content"><div class="share-modal__qr"><img [src]="shareQr()" alt="QR code for this event gallery" /><a [href]="shareQr()" [download]="'momentbee-event-qr.png'">Download QR code</a></div><div class="share-modal__link"><a [href]="shareUrl()" target="_blank" rel="noopener noreferrer">{{ shareUrl() }}</a><button type="button" class="primary-action" (click)="copyShareLink()">{{ shareCopied() ? 'Copied ✓' : 'Copy link' }}</button></div></div>
-      <div class="action-modal__buttons"><button type="button" class="secondary-action" (click)="closeDialogs()">Done</button></div>
-    </section>
-  </div>
-}
 
 
 

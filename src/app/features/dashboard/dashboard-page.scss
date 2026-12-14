@@ -69,12 +69,6 @@ h2 { margin: 0; font-size: 1.3rem; letter-spacing: -.03em; }
 .secondary-action { border: 1px solid #e1d7cf; background: #fffdfa; color: #51473f; }
 .danger-action { background: #a63d32; color: white; }
 .primary-action:disabled, .secondary-action:disabled, .danger-action:disabled { opacity: .6; cursor: not-allowed; }
-.share-modal__content { display: grid; gap: 1rem; }
-.share-modal__qr { display: grid; justify-items: center; gap: .45rem; padding: .7rem; background: #f8f3ed; }
-.share-modal__qr img { width: min(100%, 13rem); aspect-ratio: 1; }
-.share-modal__qr a { color: #76513e; font-size: .75rem; }
-.share-modal__link { display: grid; align-content: start; gap: .65rem; }
-.share-modal__link>a { padding: .7rem; border: 1px solid #e8dfd7; border-radius: .5rem; color: #76513e; font-size: .78rem; overflow-wrap: anywhere; }
 :host-context(html[data-theme='dark']) .dashboard { color: #f3ede7; }
 :host-context(html[data-theme='dark']) .dashboard-head__copy, :host-context(html[data-theme='dark']) .events-toolbar p, :host-context(html[data-theme='dark']) .summary-card p, :host-context(html[data-theme='dark']) .event-card__date, :host-context(html[data-theme='dark']) .photo-count, :host-context(html[data-theme='dark']) .dashboard-footnote, :host-context(html[data-theme='dark']) .empty-state p { color: #c9beb5; }
 :host-context(html[data-theme='dark']) .summary-card, :host-context(html[data-theme='dark']) .event-card, :host-context(html[data-theme='dark']) .search-box { border-color: #55483f; background: #292421; }
@@ -87,8 +81,7 @@ h2 { margin: 0; font-size: 1.3rem; letter-spacing: -.03em; }
 :host-context(html[data-theme='dark']) .event-menu button { color: #f3ede7; }
 :host-context(html[data-theme='dark']) .event-menu button:hover:not(:disabled) { background: #3b312b; }
 :host-context(html[data-theme='dark']) .event-menu button:disabled, :host-context(html[data-theme='dark']) .event-menu p, :host-context(html[data-theme='dark']) .action-modal__copy { color: #c9beb5; }
-:host-context(html[data-theme='dark']) .action-modal input, :host-context(html[data-theme='dark']) .action-modal select, :host-context(html[data-theme='dark']) .share-modal__link>a { border-color: #55483f; background: #25211f; color: #f3ede7; }
-:host-context(html[data-theme='dark']) .share-modal__qr { background: #342a25; }
+:host-context(html[data-theme='dark']) .action-modal input, :host-context(html[data-theme='dark']) .action-modal select { border-color: #55483f; background: #25211f; color: #f3ede7; }
 :host-context(html[data-theme='dark']) .secondary-action { border-color: #55483f; background: #342a25; color: #f3ede7; }
 @media (min-width: 620px) {
   .dashboard { padding: 2.75rem 1.5rem 5rem; }

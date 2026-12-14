@@ -1,10 +1,9 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { EventStatus, MomentEvent, readCreatedEvents, removeCreatedEvent, replaceCreatedEvent, sampleEvents, updateCreatedEvent } from '../events/event-data';
 import { AuthService } from '../../core/auth/auth.service';
 import { EventApiService } from '../../core/events/event-api.service';
-import QRCode from 'qrcode';
 
 type EventFilter = 'all' | EventStatus;
 
@@ -16,6 +15,7 @@ type EventFilter = 'all' | EventStatus;
 })
 export class DashboardPage {
   protected readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
   private readonly eventApi = inject(EventApiService);
   private readonly builder = new FormBuilder();
   protected readonly activeFilter = signal<EventFilter>('all');
@@ -26,10 +26,6 @@ export class DashboardPage {
   protected readonly deletingEvent = signal<MomentEvent | null>(null);
   protected readonly actionBusy = signal(false);
   protected readonly actionError = signal('');
-  protected readonly shareUrl = signal('');
-  protected readonly shareQr = signal('');
-  protected readonly shareCopied = signal(false);
-  protected readonly shareDialogOpen = signal(false);
   protected readonly editForm = this.builder.nonNullable.group({
     title: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(200)]],
     date: ['', Validators.required],
@@ -96,33 +92,10 @@ export class DashboardPage {
     }
   }
 
-  protected async shareEvent(event: MomentEvent): Promise<void> {
-    if (event.sample || this.actionBusy()) return;
+  protected shareEvent(event: MomentEvent): void {
+    if (event.sample) return;
     this.closeMenu();
-    this.actionBusy.set(true);
-    this.actionError.set('');
-    try {
-      const shareableEvent = await this.ensureApiEvent(event);
-      const result = await this.eventApi.createShareLink(shareableEvent.id, 30);
-      const isLocalhost = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
-      const appOrigin = isLocalhost ? 'https://momentbee.pavitrakadam141.workers.dev' : location.origin;
-      const url = `${appOrigin}/g/${encodeURIComponent(result.token)}`;
-      const qr = await QRCode.toDataURL(url, { width: 240, margin: 2, color: { dark: '#292522', light: '#fffdfa' } });
-      this.shareUrl.set(url);
-      this.shareQr.set(qr);
-      this.shareDialogOpen.set(true);
-    } catch {
-      this.actionError.set('We couldn’t create the share link. Check your connection and try again.');
-    } finally {
-      this.actionBusy.set(false);
-    }
-  }
-
-  protected async copyShareLink(): Promise<void> {
-    if (!this.shareUrl() || !navigator.clipboard) return;
-    await navigator.clipboard.writeText(this.shareUrl());
-    this.shareCopied.set(true);
-    window.setTimeout(() => this.shareCopied.set(false), 2200);
+    void this.router.navigate(['/dashboard/events', event.id, 'share'], { queryParams: { expiresInDays: 30 } });
   }
 
   protected requestDelete(event: MomentEvent): void {
@@ -153,7 +126,6 @@ export class DashboardPage {
     if (this.actionBusy()) return;
     this.editingEvent.set(null);
     this.deletingEvent.set(null);
-    this.shareDialogOpen.set(false);
     this.actionError.set('');
   }
 
@@ -167,20 +139,4 @@ export class DashboardPage {
     return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id);
   }
 
-  private async ensureApiEvent(event: MomentEvent): Promise<MomentEvent> {
-    if (this.isApiEventId(event.id)) return event;
-    const eventDate = this.toInputDate(event.date);
-    const created = await this.eventApi.createEvent({
-      name: event.title,
-      location: event.location,
-      eventType: event.eventType ?? 'Other celebration',
-      eventDate,
-      timezone: event.timezone ?? 'Asia/Kolkata',
-      guestGalleryEnabled: event.access !== 'private',
-    });
-    const migrated = { ...event, id: created.id, timezone: created.timezone };
-    replaceCreatedEvent(event.id, migrated);
-    this.events.update((items) => items.map((item) => item.id === event.id ? migrated : item));
-    return migrated;
-  }
 }
