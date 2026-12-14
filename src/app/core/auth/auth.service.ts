@@ -17,8 +17,7 @@ export class AuthService {
   get googleClientId(): string { return GOOGLE_CLIENT_ID; }
   get accessToken(): string | null {
     const token = sessionStorage.getItem('momentbee.accessToken');
-    if (!token || this.tokenExpired(token)) { this.signOut(); return null; }
-    return token;
+    return token && !this.tokenExpired(token) ? token : null;
   }
   get isAuthenticated(): boolean { return this.accessToken !== null && this.photographer() !== null; }
   get firstName(): string | null {
