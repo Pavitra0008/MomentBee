@@ -1,6 +1,6 @@
 <main class="dashboard">
   <header class="dashboard-head">
-    <div><p class="eyebrow">Photographer workspace</p><h1>Your events</h1><p class="dashboard-head__copy">Keep every celebration and its photo gallery in one place.</p></div>
+    <div><p class="eyebrow">Photographer workspace</p><h1>{{ auth.firstName ? auth.firstName + "’s events" : "Your events" }}</h1><p class="dashboard-head__copy">Keep every celebration and its photo gallery in one place.</p></div>
     <a class="create-button" routerLink="/dashboard/events/new"><span aria-hidden="true">＋</span> Create event</a>
   </header>
 
@@ -25,7 +25,7 @@
       <div class="empty-state"><span aria-hidden="true">⌕</span><h3>No matching events</h3><p>Try another search or choose a different filter.</p></div>
     }
   </section>
-  <p class="dashboard-footnote">Events you create are saved in this browser only. Account sign-in, cloud storage, and gallery tools are not connected yet.</p>
+  <p class="dashboard-footnote">Your account is signed in. Event management and cloud photo storage are still being connected.</p>
 </main>
 
 

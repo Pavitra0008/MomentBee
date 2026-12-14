@@ -28,7 +28,7 @@
 
 .navigation { position: absolute; top: calc(100% + 1px); right: 0; left: 0; display: none; flex-direction: column; gap: 0.2rem; padding: 0.75rem 1.25rem 1rem; background: #faf8f5; border-bottom: 1px solid #ebe5df; }
 .navigation--open { display: flex; }
-.navigation a { padding: 0.8rem 0.25rem; color: #5d5650; font-size: 0.9rem; text-decoration: none; }
+.navigation a { padding: 0.8rem 0.25rem; color: #5d5650; font-size: 0.9rem; text-decoration: none; cursor: pointer; }
 .navigation a:hover, .navigation a.navigation__link--active { color: #a5684a; }
 .navigation .navigation__contact { display: flex; justify-content: space-between; margin-top: 0.4rem; padding: 0.85rem 1rem; border-radius: 2rem; background: #a5684a; color: white; }
 
@@ -40,15 +40,20 @@
   .navigation .navigation__contact { margin: 0 0 0 0.5rem; padding: 0.8rem 1.15rem; }
 }
 
-.theme-toggle { display:flex; align-items:center; gap:.45rem; align-self:flex-start; margin:.35rem 0; padding:.6rem .8rem; border:1px solid #e6ded7; border-radius:2rem; background:transparent; color:#514943; cursor:pointer; font-size:.78rem; }
-.theme-toggle:hover { border-color:#a5684a; color:#9c6248; }
-@media (min-width:760px) { .theme-toggle { align-self:auto; margin:0; } }
-
 .navigation__actions { display:flex; flex-direction:column; gap:.25rem; }
 .navigation .navigation__login { color:#655d57; }
+.account-menu { position:relative; }
+.navigation .account-menu__trigger { display:flex; align-items:center; gap:.45rem; padding:.65rem .5rem; border:0; background:transparent; color:#655d57; font:inherit; cursor:pointer; }
+.account-menu__chevron { font-size:1rem; transition:transform .18s ease; }
+.account-menu--open .account-menu__chevron { transform:rotate(180deg); }
+.account-menu__panel { position:absolute; z-index:20; top:calc(100% + .25rem); right:0; display:none; min-width:12.5rem; padding:.4rem; border:1px solid #ebe5df; border-radius:.9rem; background:#fffdfa; box-shadow:0 12px 30px #31241a1c; }
+.account-menu:hover .account-menu__panel, .account-menu:focus-within .account-menu__panel, .account-menu--open .account-menu__panel { display:grid; }
+.navigation .account-menu__panel a, .navigation .account-menu__panel button { display:flex; align-items:center; gap:.65rem; width:100%; padding:.75rem .8rem; border:0; border-radius:.55rem; background:transparent; color:#514943; text-align:left; text-decoration:none; font:inherit; font-size:.86rem; cursor:pointer; }
+.navigation .account-menu__panel a:hover, .navigation .account-menu__panel button:hover { background:#f6efe8; color:#9c6248; }
 @media (min-width:760px) {
   .navigation__actions { flex-direction:row; align-items:center; gap:1rem; margin-left:.25rem; }
   .navigation .navigation__login { padding:0; }
+  .navigation .account-menu__trigger { padding:.5rem 0; }
 }
 
 

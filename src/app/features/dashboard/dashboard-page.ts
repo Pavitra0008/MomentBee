@@ -1,6 +1,7 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { EventStatus, MomentEvent, readCreatedEvents, sampleEvents } from '../events/event-data';
+import { AuthService } from '../../core/auth/auth.service';
 
 type EventFilter = 'all' | EventStatus;
 
@@ -11,6 +12,7 @@ type EventFilter = 'all' | EventStatus;
   styleUrl: './dashboard-page.scss',
 })
 export class DashboardPage {
+  protected readonly auth = inject(AuthService);
   protected readonly activeFilter = signal<EventFilter>('all');
   protected readonly searchTerm = signal('');
   protected readonly events = signal<MomentEvent[]>([...readCreatedEvents(), ...sampleEvents]);

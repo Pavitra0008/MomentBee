@@ -1,0 +1,38 @@
+<main class="account-settings">
+  <a class="back-link" routerLink="/dashboard">← Back to dashboard</a>
+  <header class="account-settings__header">
+    <p class="eyebrow">Your account</p>
+    <h1>Account settings</h1>
+    <p>Manage your profile, preferences, and sign-in details.</p>
+  </header>
+  <section class="profile-card" aria-labelledby="profile-title">
+    <div class="profile-card__avatar" aria-hidden="true">{{ auth.firstName?.charAt(0)?.toUpperCase() || 'M' }}</div>
+    <div class="profile-card__details">
+      <h2 id="profile-title">Profile</h2>
+      <dl>
+        <div><dt>Name</dt><dd>{{ auth.photographer()?.displayName }}</dd></div>
+        <div><dt>Email</dt><dd>{{ auth.photographer()?.email || 'No email provided' }}</dd></div>
+        <div><dt>Sign-in method</dt><dd><span class="google-mark">G</span> Google</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="settings-section" aria-labelledby="appearance-title">
+    <div class="settings-section__heading"><div><h2 id="appearance-title">Appearance</h2><p>Choose how MomentBee looks on this device.</p></div></div>
+    <div class="setting-row"><div><strong>Dark mode</strong><p>Use a darker color theme.</p></div><button class="switch" type="button" role="switch" [attr.aria-checked]="theme.isDark()" (click)="theme.toggle()"><span></span><span class="sr-only">Toggle dark mode</span></button></div>
+  </section>
+
+  <section class="settings-section" aria-labelledby="notifications-title">
+    <div class="settings-section__heading"><div><h2 id="notifications-title">Email preferences</h2><p>Choose which email updates you’d like to receive.</p></div></div>
+    <div class="setting-row"><div><strong>Event updates</strong><p>Updates about your event galleries and photos.</p></div><button class="switch" type="button" role="switch" [attr.aria-checked]="preferences().eventUpdates" (click)="togglePreference('eventUpdates')"><span></span><span class="sr-only">Toggle event update emails</span></button></div>
+    <div class="setting-row"><div><strong>Product news</strong><p>Occasional news about MomentBee features.</p></div><button class="switch" type="button" role="switch" [attr.aria-checked]="preferences().productNews" (click)="togglePreference('productNews')"><span></span><span class="sr-only">Toggle product news emails</span></button></div>
+    <div class="settings-actions"><span class="save-status" role="status">@if (saved()) { Saved on this device }</span><button class="save-button" type="button" (click)="savePreferences()">Save preferences</button></div>
+    <p class="settings-note">Email preferences are saved in this browser for now. Email delivery settings will sync to your account when notification services are connected.</p>
+  </section>
+
+  <section class="settings-section" aria-labelledby="security-title">
+    <div class="settings-section__heading"><div><h2 id="security-title">Sign-in & security</h2><p>Manage how you access MomentBee.</p></div></div>
+    <div class="setting-row"><div><strong>Google account</strong><p>Connected sign-in provider</p></div><span class="connected-badge"><span></span> Connected</span></div>
+    <div class="setting-row"><div><strong>Sign out</strong><p>End your current MomentBee session on this device.</p></div><button class="secondary-button" type="button" (click)="signOut()">Log out</button></div>
+  </section>
+</main>

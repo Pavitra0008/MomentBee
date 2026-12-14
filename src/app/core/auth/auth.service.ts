@@ -15,7 +15,16 @@ export class AuthService {
   constructor(private readonly http: HttpClient) {}
 
   get googleClientId(): string { return GOOGLE_CLIENT_ID; }
-  get accessToken(): string | null { return sessionStorage.getItem('momentbee.accessToken'); }
+  get accessToken(): string | null {
+    const token = sessionStorage.getItem('momentbee.accessToken');
+    if (!token || this.tokenExpired(token)) { this.signOut(); return null; }
+    return token;
+  }
+  get isAuthenticated(): boolean { return this.accessToken !== null && this.photographer() !== null; }
+  get firstName(): string | null {
+    const name = this.photographer()?.displayName.trim();
+    return name ? name.split(/\s+/)[0] : null;
+  }
 
   async signInWithGoogle(credential: string): Promise<void> {
     const result = await firstValueFrom(this.http.post<GoogleLoginResponse>(`${API_BASE_URL}/api/auth/google`, { credential }));
@@ -35,5 +44,12 @@ export class AuthService {
       const raw = sessionStorage.getItem('momentbee.photographer');
       return raw ? JSON.parse(raw) as PhotographerProfile : null;
     } catch { return null; }
+  }
+
+  private tokenExpired(token: string): boolean {
+    try {
+      const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))) as { exp?: number };
+      return !payload.exp || payload.exp * 1000 <= Date.now();
+    } catch { return true; }
   }
 }

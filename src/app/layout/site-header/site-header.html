@@ -22,10 +22,21 @@
       <a routerLink="/about" routerLinkActive="navigation__link--active" (click)="closeMenu()">About</a>
       <a routerLink="/help" routerLinkActive="navigation__link--active" (click)="closeMenu()">Help</a>
       <div class="navigation__actions">
-        <a class="navigation__login" routerLink="/login" (click)="closeMenu()">Log in</a>
-        <a class="navigation__contact" routerLink="/join" (click)="closeMenu()">Get started <span aria-hidden="true">↗</span></a>
+        @if (auth.isAuthenticated) {
+          <div class="account-menu" [class.account-menu--open]="accountMenuOpen()">
+            <button class="account-menu__trigger" type="button" aria-haspopup="true" [attr.aria-expanded]="accountMenuOpen()" (click)="toggleAccountMenu()">
+              {{ auth.firstName }} <span class="account-menu__chevron" aria-hidden="true">⌄</span>
+            </button>
+            <div class="account-menu__panel" role="menu">
+              <a routerLink="/account/settings" role="menuitem" (click)="closeMenu()"><span aria-hidden="true">⚙</span> Account settings</a>
+              <button type="button" role="menuitem" (click)="signOut()"><span aria-hidden="true">↪</span> Log out</button>
+            </div>
+          </div>
+        } @else {
+          <a class="navigation__login" routerLink="/login" (click)="closeMenu()">Log in</a>
+          <a class="navigation__contact" routerLink="/join" (click)="closeMenu()">Get started <span aria-hidden="true">↗</span></a>
+        }
       </div>
-      <button class="theme-toggle" type="button" [attr.aria-label]="theme.isDark() ? 'Switch to light mode' : 'Switch to dark mode'" (click)="toggleTheme()">{{ theme.isDark() ? '☼' : '☾' }}<span>{{ theme.isDark() ? 'Light' : 'Dark' }}</span></button>
     </nav>
   </div>
 </header>
