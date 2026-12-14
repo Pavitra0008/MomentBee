@@ -2,6 +2,7 @@ import { Component, OnDestroy, computed, inject, signal } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { EventStatus, MomentEvent, readCreatedEvents, sampleEvents } from './event-data';
+import { EventApiService, eventApiErrorMessage } from '../../core/events/event-api.service';
 
 interface PreviewPhoto { id: string; file: File; url: string; progress: number; state: 'ready' | 'uploading' | 'demo-done'; }
 
@@ -15,7 +16,7 @@ export class EventGalleryPage implements OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly eventId = this.route.snapshot.paramMap.get('eventId');
-  private demoTimer: ReturnType<typeof setInterval> | undefined;
+  private readonly eventApi = inject(EventApiService);
   protected readonly event = signal<MomentEvent | null>([...readCreatedEvents(), ...sampleEvents].find((item) => item.id === this.eventId) ?? null);
   protected readonly photos = signal<PreviewPhoto[]>([]);
   protected readonly errors = signal<string[]>([]);
@@ -61,32 +62,37 @@ export class EventGalleryPage implements OnDestroy {
 
   protected clearErrors(): void { this.errors.set([]); }
 
-  protected runUploadDemo(): void {
+  protected async uploadSelected(): Promise<void> {
     if (this.isDemoRunning() || !this.readyCount()) return;
+    const currentEvent = this.event();
+    if (!currentEvent || currentEvent.sample) return;
     this.isDemoRunning.set(true);
-    this.photos.update((photos) => photos.map((photo) => photo.state === 'ready' ? { ...photo, state: 'uploading' } : photo));
-    this.demoTimer = setInterval(() => {
-      let hasActive = false;
-      this.photos.update((photos) => photos.map((photo) => {
-        if (photo.state !== 'uploading') return photo;
-        const progress = Math.min(100, photo.progress + 17);
-        if (progress < 100) hasActive = true;
-        return { ...photo, progress, state: progress === 100 ? 'demo-done' : 'uploading' };
-      }));
-      if (!hasActive) {
-        clearInterval(this.demoTimer);
-        this.demoTimer = undefined;
-        this.isDemoRunning.set(false);
+    this.errors.set([]);
+    const failed: string[] = [];
+    for (const photo of this.photos().filter((item) => item.state === 'ready')) {
+      this.photos.update((photos) => photos.map((item) => item.id === photo.id ? { ...item, state: 'uploading', progress: 10 } : item));
+      try {
+        const target = await this.eventApi.createPhotoUploadUrl(currentEvent.id, photo.file);
+        this.photos.update((photos) => photos.map((item) => item.id === photo.id ? { ...item, progress: 40 } : item));
+        await this.eventApi.uploadPhotoToStorage(target.uploadUrl, photo.file);
+        this.photos.update((photos) => photos.map((item) => item.id === photo.id ? { ...item, progress: 85 } : item));
+        await this.eventApi.completePhotoUpload(currentEvent.id, target.photoId);
+        this.photos.update((photos) => photos.map((item) => item.id === photo.id ? { ...item, state: 'demo-done', progress: 100 } : item));
+      } catch (error) {
+        const detail = eventApiErrorMessage(error);
+        failed.push(`${photo.file.name}: ${detail}`);
+        this.photos.update((photos) => photos.map((item) => item.id === photo.id ? { ...item, state: 'ready', progress: 0 } : item));
       }
-    }, 180);
+    }
+    this.errors.set(failed);
+    this.isDemoRunning.set(false);
   }
 
   protected statusLabel(state: PreviewPhoto['state']): string {
-    return state === 'ready' ? 'Ready to preview' : state === 'uploading' ? 'Demo progress' : 'Demo complete';
+    return state === 'ready' ? 'Ready to upload' : state === 'uploading' ? 'Uploading to gallery' : 'Uploaded';
   }
 
   ngOnDestroy(): void {
-    if (this.demoTimer) clearInterval(this.demoTimer);
     for (const photo of this.photos()) URL.revokeObjectURL(photo.url);
   }
 }

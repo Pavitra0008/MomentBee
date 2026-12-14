@@ -3,27 +3,27 @@
     <a class="back-link" routerLink="/dashboard">← Back to events</a>
     <header class="gallery-header"><div><p class="eyebrow">{{ currentEvent.sample ? 'Sample event' : 'Photographer workspace' }}</p><h1>{{ currentEvent.title }}</h1><p class="event-meta">{{ currentEvent.date }} <span aria-hidden="true">·</span> {{ currentEvent.location }} <span aria-hidden="true">·</span> {{ currentEvent.eventType || 'Celebration' }}</p></div><div class="share-controls"><label for="share-expiry">Link expires<select id="share-expiry" [value]="shareExpiryDays() ?? 'never'" (change)="setShareExpiry($event)"><option value="7">In 7 days</option><option value="30">In 30 days</option><option value="90">In 90 days</option><option value="never">Never</option></select></label><button class="share-button" type="button" (click)="openSharePage()" [disabled]="currentEvent.sample">Create guest link &amp; QR <span aria-hidden="true">↗</span></button></div></header>
 
-    <aside class="prototype-banner"><span class="prototype-banner__icon" aria-hidden="true">i</span><p><strong>Upload preview only.</strong> Selected images stay in this browser tab. Progress below is a visual demo; files are not uploaded or saved to cloud storage.</p></aside>
+    @if (currentEvent.sample) {<aside class="prototype-banner"><span class="prototype-banner__icon" aria-hidden="true">i</span><p><strong>Sample event.</strong> Create or open one of your own events to upload photos to its gallery.</p></aside>}
 
     <section class="upload-panel" aria-labelledby="upload-title">
-      <div class="upload-panel__heading"><div><p class="eyebrow">Add photographs</p><h2 id="upload-title">Build your gallery</h2><p>Choose image files from this device to preview them here.</p></div><span class="photo-total">{{ photos().length }} selected</span></div>
+      <div class="upload-panel__heading"><div><p class="eyebrow">Add photographs</p><h2 id="upload-title">Build your gallery</h2><p>Choose images to upload directly to secure cloud storage.</p></div><span class="photo-total">{{ photos().length }} selected</span></div>
       <label class="dropzone"><input type="file" accept="image/*" multiple [disabled]="isDemoRunning()" (change)="addFiles($event)" /><span class="upload-icon" aria-hidden="true">↑</span><strong>Choose photos</strong><span>JPEG, PNG, WebP or other image formats · up to 25 MB each</span><small>You can preview up to 40 images at a time.</small></label>
       @if (errors().length) {<div class="file-errors" role="alert"><div class="file-errors__head"><strong>Some files need attention</strong><button type="button" (click)="clearErrors()" aria-label="Dismiss file errors">×</button></div><ul>@for (message of errors(); track $index) {<li>{{ message }}</li>}</ul><p>Fix the issue and choose those files again to retry.</p></div>}
     </section>
 
     <section class="photos-section" aria-labelledby="photos-title">
-      <div class="photos-heading"><div><h2 id="photos-title">Selected photos</h2><p>These previews are temporary and disappear when you leave this page.</p></div>@if (readyCount()) {<button class="demo-upload-button" type="button" (click)="runUploadDemo()" [disabled]="isDemoRunning()">{{ isDemoRunning() ? 'Simulating…' : 'Simulate upload' }} <span aria-hidden="true">↑</span></button>}</div>
+      <div class="photos-heading"><div><h2 id="photos-title">Selected photos</h2><p>Photos are saved to this event after upload completes.</p></div>@if (readyCount() && !currentEvent.sample) {<button class="demo-upload-button" type="button" (click)="uploadSelected()" [disabled]="isDemoRunning()">{{ isDemoRunning() ? 'Uploading…' : 'Upload ' + readyCount() + (readyCount() === 1 ? ' photo' : ' photos') }} <span aria-hidden="true">↑</span></button>}</div>
       @if (photos().length) {
         <div class="photo-grid">@for (photo of photos(); track photo.id) {
           <article class="preview-card"><div class="preview-card__image"><img [src]="photo.url" [alt]="'Preview of ' + photo.file.name" /><button type="button" class="remove-photo" [disabled]="isDemoRunning()" [attr.aria-label]="'Remove ' + photo.file.name" (click)="removePhoto(photo.id)">×</button></div><div class="preview-card__details"><strong [title]="photo.file.name">{{ photo.file.name }}</strong><span>{{ (photo.file.size / 1024 / 1024) | number:'1.1-1' }} MB · {{ statusLabel(photo.state) }}</span>@if (photo.state !== 'ready') {<progress [value]="photo.progress" max="100" [attr.aria-label]="'Demo upload progress for ' + photo.file.name"></progress>}</div></article>
         }</div>
       } @else {
-        <div class="gallery-empty"><span aria-hidden="true">▧</span><h3>Your gallery starts here</h3><p>Select photos above to preview the gallery layout. Uploads are not connected yet.</p></div>
+        <div class="gallery-empty"><span aria-hidden="true">▧</span><h3>Your gallery starts here</h3><p>Select photos above to preview and upload them to this event.</p></div>
       }
-      @if (completedCount()) {<p class="demo-success" role="status">Demo complete for {{ completedCount() }} {{ completedCount() === 1 ? 'photo' : 'photos' }}. No files were sent to a server.</p>}
+      @if (completedCount()) {<p class="demo-success" role="status">Successfully uploaded {{ completedCount() }} {{ completedCount() === 1 ? 'photo' : 'photos' }} to this event.</p>}
     </section>
 
-    <p class="gallery-footnote">Gallery access is set to <strong>{{ currentEvent.access === 'private' ? 'private' : 'anyone with the link' }}</strong>. Sharing links and real photo uploads will be connected when the backend is ready.</p>
+    <p class="gallery-footnote">Gallery access is set to <strong>{{ currentEvent.access === 'private' ? 'private' : 'anyone with the link' }}</strong>. Photos are transferred directly to the configured R2 bucket.</p>
   </main>
 } @else {
   <main class="gallery-page not-found"><span aria-hidden="true">?</span><h1>We couldn’t find that event</h1><p>It may have been removed or may not exist in this browser.</p><a class="back-link" routerLink="/dashboard">Return to your events</a></main>

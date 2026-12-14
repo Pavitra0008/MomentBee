@@ -17,7 +17,7 @@
           <div class="guest-empty"><span aria-hidden="true">✳</span><h3>Photos are on their way</h3><p>{{ galleryEvent.photoCount ? 'Photos have been added to this event. Image storage and delivery is being connected.' : 'The photographer has created this event gallery. Check back once photos have been added.' }}</p></div>
         }
       </section>
-      <aside class="guest-prototype"><span aria-hidden="true">i</span><p><strong>MomentBee gallery.</strong> This share link is connected to the event service. Photo uploads and image delivery are the next integration step.</p></aside>
+      @if (!galleryEvent.sample) {<aside class="guest-prototype"><span aria-hidden="true">i</span><p><strong>MomentBee gallery.</strong> Photos shared here are delivered through secure, time-limited links.</p></aside>}
     }
     <footer class="guest-footer"><a routerLink="/">MomentBee</a><span>Moments are better shared.</span></footer>
 

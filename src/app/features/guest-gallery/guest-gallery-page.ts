@@ -64,8 +64,12 @@ export class GuestGalleryPage {
         eventType: gallery.eventType ?? undefined,
         timezone: gallery.timezone,
       });
-      // Public photo records are listed by the API. Display URLs will arrive with the photo storage integration.
-      this.photos.set([]);
+      this.photos.set(gallery.photos.filter((photo) => !!photo.imageUrl).map((photo) => ({
+        id: photo.id,
+        src: photo.imageUrl!,
+        alt: photo.filename ?? 'Photo from this event',
+        category: 'All moments',
+      })));
     } catch {
       this.galleryError.set(true);
     } finally {

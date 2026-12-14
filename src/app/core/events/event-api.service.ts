@@ -16,9 +16,10 @@ export interface ApiEvent {
   retentionUntil: string | null;
 }
 
-export interface PublicGalleryPhoto { id: string; filename: string | null; uploadedAt: string; }
+export interface PublicGalleryPhoto { id: string; filename: string | null; uploadedAt: string; imageUrl: string | null; }
 export interface PublicGallery { id: string; name: string; location: string | null; eventType: string | null; eventDate: string | null; timezone: string; photos: PublicGalleryPhoto[]; }
 export interface ShareLinkResponse { token: string; expiresAt: string | null; }
+export interface PhotoUploadUrl { photoId: string; uploadUrl: string; uploadUrlExpiresAt: string; }
 
 export function eventApiErrorMessage(error: unknown): string {
   if (!(error instanceof HttpErrorResponse)) return 'An unexpected error occurred. Please try again.';
@@ -53,5 +54,19 @@ export class EventApiService {
   getPublicGallery(token: string, eventId?: string): Promise<PublicGallery> {
     const eventPath = eventId ? `${encodeURIComponent(eventId)}/` : '';
     return firstValueFrom(this.http.get<PublicGallery>(`${API_BASE_URL}/api/gallery/${eventPath}${encodeURIComponent(token)}`));
+  }
+
+  createPhotoUploadUrl(eventId: string, file: File): Promise<PhotoUploadUrl> {
+    return firstValueFrom(this.http.post<PhotoUploadUrl>(`${API_BASE_URL}/api/events/${encodeURIComponent(eventId)}/photos/upload-url`, {
+      filename: file.name, contentType: file.type || 'image/jpeg', sizeBytes: file.size,
+    }));
+  }
+
+  uploadPhotoToStorage(uploadUrl: string, file: File): Promise<void> {
+    return firstValueFrom(this.http.put<void>(uploadUrl, file, { headers: { 'Content-Type': file.type || 'image/jpeg' } }));
+  }
+
+  completePhotoUpload(eventId: string, photoId: string): Promise<void> {
+    return firstValueFrom(this.http.post<void>(`${API_BASE_URL}/api/events/${encodeURIComponent(eventId)}/photos/${encodeURIComponent(photoId)}/complete`, {}));
   }
 }
