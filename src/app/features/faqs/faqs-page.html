@@ -1,0 +1,38 @@
+<section class="faq-hero">
+  <p class="eyebrow">A few helpful answers</p>
+  <h1>Questions, meet<br /><em>clear answers.</em></h1>
+  <p>Need something more specific? Our team can help point you in the right direction.</p>
+  <a routerLink="/contact">Contact the team <span aria-hidden="true">↗</span></a>
+</section>
+
+<section class="faq-content">
+  @for (section of sections; track section.title; let sectionIndex = $index) {
+    <div class="faq-section">
+      <p class="faq-section__label">{{ section.title }}</p>
+      @for (item of section.items; track item.question; let itemIndex = $index) {
+        <article class="faq-item">
+          <h2>
+            <button
+              type="button"
+              [attr.aria-expanded]="openQuestion() === sectionIndex * 10 + itemIndex"
+              [attr.aria-controls]="'faq-answer-' + sectionIndex + '-' + itemIndex"
+              (click)="toggleQuestion(sectionIndex * 10 + itemIndex)"
+            >
+              {{ item.question }}
+              <span aria-hidden="true">{{ openQuestion() === sectionIndex * 10 + itemIndex ? '−' : '+' }}</span>
+            </button>
+          </h2>
+          @if (openQuestion() === sectionIndex * 10 + itemIndex) {
+            <div class="faq-answer" [id]="'faq-answer-' + sectionIndex + '-' + itemIndex">
+              <p>{{ item.answer }}</p>
+            </div>
+          }
+        </article>
+      }
+    </div>
+  }
+  <div class="faq-bottom">
+    <p>Still wondering about something?</p>
+    <a routerLink="/help">Visit Help & Support <span aria-hidden="true">↗</span></a>
+  </div>
+</section>

@@ -1,0 +1,99 @@
+@use 'sass:color';
+
+:root {
+  color-scheme: light;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background: #faf8f5;
+  color: #25211f;
+}
+
+* { box-sizing: border-box; }
+html { min-width: 320px; scroll-behavior: smooth; }
+body { min-width: 320px; min-height: 100vh; margin: 0; }
+button, input, textarea, select { font: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+
+img, picture, video, canvas, svg { max-width: 100%; }
+:focus-visible { outline: 3px solid #a5684a; outline-offset: 3px; }
+::selection { background: #ead3c4; color: #292522; }
+
+@media (max-width: 380px) {
+  .site-header__inner { padding-inline: 0.85rem; }
+  .brand__name { font-size: 1.2rem; }
+  .section-wrap { padding-inline: 0.9rem; }
+}
+
+html[data-theme='dark'] {
+  color-scheme: dark;
+  background: #1e1b19;
+  color: #f3ede7;
+}
+html[data-theme='dark'] body { background: #1e1b19; color: #f3ede7; }
+html[data-theme='dark'] .site-header,
+html[data-theme='dark'] .navigation { background: #25211f; border-color: #443b35; }
+html[data-theme='dark'] .brand,
+html[data-theme='dark'] .navigation a,
+html[data-theme='dark'] .theme-toggle { color: #f3ede7; }
+html[data-theme='dark'] .menu-toggle,
+html[data-theme='dark'] .theme-toggle { border-color: #55483f; }
+html[data-theme='dark'] .menu-toggle span { background: #f3ede7; }
+html[data-theme='dark'] .hero,
+html[data-theme='dark'] .intro-band,
+html[data-theme='dark'] .portfolio-intro,
+html[data-theme='dark'] .profile-hero,
+html[data-theme='dark'] .services-hero,
+html[data-theme='dark'] .pricing-hero,
+html[data-theme='dark'] .contact-copy { background: #292421; color: #f3ede7; }
+html[data-theme='dark'] .hero__intro,
+html[data-theme='dark'] .intro-band span,
+html[data-theme='dark'] .portfolio-intro__copy,
+html[data-theme='dark'] .profile-hero__copy > p:not(.eyebrow),
+html[data-theme='dark'] .profile-values,
+html[data-theme='dark'] .service-list article p,
+html[data-theme='dark'] .service-list ul,
+html[data-theme='dark'] .pricing-hero > p:last-child,
+html[data-theme='dark'] .contact-copy > p:not(.eyebrow),
+html[data-theme='dark'] .contact-detail,
+html[data-theme='dark'] .detail-copy > p:not(.eyebrow),
+html[data-theme='dark'] .placeholder { color: #c9beb5; }
+html[data-theme='dark'] .section-heading,
+html[data-theme='dark'] .home-cta,
+html[data-theme='dark'] .profile-values,
+html[data-theme='dark'] .detail-page,
+html[data-theme='dark'] .gallery-section,
+html[data-theme='dark'] .services-cta { background: #1e1b19; color: #f3ede7; }
+html[data-theme='dark'] .photo-card { background: #332c27; }
+html[data-theme='dark'] .filter-chip { border-color: #55483f; color: #e8dfd8; }
+html[data-theme='dark'] .filter-chip--active { border-color: #a5684a; background: #a5684a; color: #fff; }
+html[data-theme='dark'] .photo-count,
+html[data-theme='dark'] .back-link { color: #c9beb5; }
+html[data-theme='dark'] .service-list article,
+html[data-theme='dark'] .values-grid article { border-color: #443b35; }
+html[data-theme='dark'] .service-list article h2,
+html[data-theme='dark'] .values-grid h3,
+html[data-theme='dark'] .detail-copy h1,
+html[data-theme='dark'] .not-found h1 { color: #f3ede7; }
+html[data-theme='dark'] .plan-card { border-color: #55483f; background: #292421; color: #f3ede7; }
+html[data-theme='dark'] .plan-card--featured { border-color: #a5684a; background: #342a25; }
+html[data-theme='dark'] .plan-card__summary,
+html[data-theme='dark'] .plan-card ul,
+html[data-theme='dark'] .plan-card__price span,
+html[data-theme='dark'] .pricing-note { color: #c9beb5; }
+html[data-theme='dark'] .plan-card ul { border-color: #55483f; }
+html[data-theme='dark'] .plan-card > a { color: #f3ede7; }
+html[data-theme='dark'] .form-wrap input,
+html[data-theme='dark'] .form-wrap select,
+html[data-theme='dark'] .form-wrap textarea { border-color: #55483f; background: #292421; color: #f3ede7; }
+html[data-theme='dark'] .form-wrap label { color: #e8dfd8; }
+html[data-theme='dark'] .form-note { color: #c9beb5; }
+html[data-theme='dark'] .pricing-hero h1,
+html[data-theme='dark'] .services-hero h1,
+html[data-theme='dark'] .contact-copy h1,
+html[data-theme='dark'] .hero h1,
+html[data-theme='dark'] .section-heading h2,
+html[data-theme='dark'] .home-cta h2 { color: #f3ede7; }
+html[data-theme='dark'] .button--dark { background: #f3ede7; color: #292522; }

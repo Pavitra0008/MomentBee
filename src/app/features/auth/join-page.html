@@ -1,0 +1,21 @@
+<section class="auth-page">
+  <div class="auth-aside"><a class="auth-brand" routerLink="/">Moment<span>Bee</span> 🐝</a><p class="eyebrow">Bring every perspective together</p><h1>More moments<br /><em>to remember.</em></h1><p>One shared place for event photos, guests, and the people behind the camera.</p><img src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1000&q=85" alt="A couple celebrating with their guests"/></div>
+  <div class="auth-form-wrap"><div class="auth-form-head"><p class="eyebrow">Create your account</p><h2>Join MomentBee</h2><p>Choose the account type that fits you best.</p></div>
+    <div class="account-switch" role="tablist" aria-label="Account type"><button type="button" role="tab" [attr.aria-selected]="accountType() === 'photographer'" [class.active]="accountType() === 'photographer'" (click)="selectAccountType('photographer')">Photographer</button><button type="button" role="tab" [attr.aria-selected]="accountType() === 'personal'" [class.active]="accountType() === 'personal'" (click)="selectAccountType('personal')">Personal</button></div>
+    @if (submitted()) {<div class="auth-notice" role="status"><strong>Details validated.</strong><p>Account creation is not connected in this prototype.</p></div>}
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <label for="join-name">{{ accountType() === 'photographer' ? 'Your name or studio name' : 'Your name' }}</label><input id="join-name" type="text" formControlName="name" autocomplete="name" placeholder="Enter your name"/>
+      @if (form.controls.name.touched && form.controls.name.invalid) {<small>Enter at least 2 characters.</small>}
+      <label for="join-email">Email address</label><input id="join-email" type="email" formControlName="email" autocomplete="email" placeholder="you@example.com"/>
+      @if (form.controls.email.touched && form.controls.email.invalid) {<small>Enter a valid email address.</small>}
+      <label for="join-password">Create a password</label><input id="join-password" type="password" formControlName="password" autocomplete="new-password" placeholder="At least 8 characters"/>
+      @if (form.controls.password.touched && form.controls.password.invalid) {<small>Use at least 8 characters.</small>}
+      <label class="terms-check"><input type="checkbox" formControlName="acceptedTerms"/><span>I agree to the <a routerLink="/terms">Terms</a> and <a routerLink="/privacy">Privacy Policy</a>.</span></label>
+      @if (form.controls.acceptedTerms.touched && form.controls.acceptedTerms.invalid) {<small>Please accept the terms to continue.</small>}
+      <button class="submit-button" type="submit">Create account <span aria-hidden="true">↗</span></button>
+    </form>
+    <p class="auth-switch-note">Already have an account? <a routerLink="/login">Log in</a></p>
+  </div>
+</section>
+
+

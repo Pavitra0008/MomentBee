@@ -1,0 +1,5 @@
+<div class="site-shell" [class.site-shell--guest]="guestView()">
+  @if (!guestView()) { <app-site-header /> }
+  <main class="site-shell__content"><router-outlet /></main>
+  @if (!guestView()) { <app-site-footer /> }
+</div>

@@ -1,0 +1,25 @@
+:host { display: block; }
+.article-page { width: min(100%, 68rem); margin-inline: auto; padding: 1.5rem 1rem 4rem; color: #292522; }
+.back-link { color: #76513e; font-size: .86rem; font-weight: 700; text-decoration: none; }
+.article-heading { width: min(100%, 48rem); margin: 2rem auto 1.5rem; text-align: center; }
+.eyebrow { margin: 0 0 .75rem; color: #a5684a; font-size: .7rem; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; }
+h1 { margin: 0; font-size: clamp(2.25rem, 8vw, 4.25rem); line-height: 1.04; letter-spacing: -.06em; }
+.article-excerpt { max-width: 39rem; margin: 1rem auto 0; color: #716760; font-size: 1.05rem; line-height: 1.7; }
+.byline { margin: 1rem 0 0; color: #857970; font-size: .8rem; }
+.byline span { padding-inline: .3rem; }
+.article-cover { overflow: hidden; margin: 0; border-radius: .9rem; background: #eee4db; }
+.article-cover img { display: block; width: 100%; max-height: 34rem; object-fit: cover; }
+.article-body { width: min(100%, 42rem); margin: 1.5rem auto 0; }
+.article-body > p { color: #514943; font-size: 1rem; line-height: 1.85; }
+.article-note { margin: 1.5rem 0; padding: 1rem; border: 1px solid #ead9cc; border-radius: .75rem; background: #f8f1eb; }
+.article-note strong { color: #70452f; }
+.article-note p { margin: .4rem 0 0; color: #62574f; font-size: .86rem; line-height: 1.6; }
+.article-back { display: inline-block; margin-top: .4rem; }
+.article-not-found { display: grid; min-height: 60vh; align-content: center; justify-items: center; gap: .7rem; text-align: center; }
+.article-not-found h1 { max-width: 35rem; }
+:host-context(html[data-theme='dark']) .article-page { color: #f3ede7; }
+:host-context(html[data-theme='dark']) .article-excerpt, :host-context(html[data-theme='dark']) .article-body > p, :host-context(html[data-theme='dark']) .byline { color: #c9beb5; }
+:host-context(html[data-theme='dark']) .article-note { border-color: #55483f; background: #292421; }
+:host-context(html[data-theme='dark']) .article-note p { color: #c9beb5; }
+:host-context(html[data-theme='dark']) .back-link { color: #dfb49a; }
+@media (min-width: 650px) { .article-page { padding: 2rem 1.5rem 5rem; } .article-heading { margin: 2.5rem auto 2rem; } .article-body { margin-top: 2rem; } }

@@ -1,0 +1,30 @@
+@if (event(); as galleryEvent) {
+  <main class="guest-page">
+    <header class="guest-header"><a class="guest-brand" routerLink="/">moment<span>bee</span><span class="guest-brand__bee" aria-hidden="true">🐝</span></a><span class="guest-header__label">Shared photo gallery</span></header>
+    @if (galleryEvent.access === 'private') {
+      <section class="private-state"><span class="private-state__icon" aria-hidden="true">⌑</span><p class="eyebrow">Private gallery</p><h1>This gallery is not open to guests yet.</h1><p>The photographer has kept this event private while setting it up.</p><a routerLink="/dashboard">Back to workspace</a></section>
+    } @else {
+      <section class="guest-hero"><div class="guest-hero__photo"><img [src]="galleryEvent.cover" [alt]="'Celebration cover for ' + galleryEvent.title" fetchpriority="high" /><span class="guest-hero__overlay"></span><div class="guest-hero__content"><p class="eyebrow">{{ statusLabel(galleryEvent.status) }} · {{ galleryEvent.location }}</p><h1>{{ galleryEvent.title }}</h1><p>{{ galleryEvent.date }}</p></div></div><div class="guest-actions"><div><span class="guest-live-dot"></span><span>{{ photos().length }} moments shared</span></div><button type="button" class="share-button" (click)="copyLink()">{{ copied() ? 'Link copied ✓' : 'Copy gallery link ↗' }}</button></div></section>
+
+      <section class="guest-gallery" aria-labelledby="guest-gallery-title">
+        <header class="gallery-heading"><div><p class="eyebrow">The celebration</p><h2 id="guest-gallery-title">Every moment, together.</h2><p>Take a look through the photographs from the day.</p></div><button type="button" class="download-all" disabled title="Downloads will be available when photo storage is connected">Download photos</button></header>
+        @if (photos().length) {
+          <div class="category-filters" role="group" aria-label="Filter photos by category">@for (category of categories(); track category) {<button type="button" [class.category-filter--active]="selectedCategory() === category" [attr.aria-pressed]="selectedCategory() === category" (click)="selectCategory(category)">{{ category }}</button>}</div>
+          <div class="guest-photo-grid">@for (photo of visiblePhotos(); track photo.id) {<button type="button" class="guest-photo" [attr.aria-label]="'View photo: ' + photo.alt" (click)="openPhoto(photo)"><img [src]="photo.src" [alt]="photo.alt" loading="lazy" /><span>{{ photo.category }}</span></button>}</div>
+        } @else {
+          <div class="guest-empty"><span aria-hidden="true">✳</span><h3>Photos are on their way</h3><p>The photographer has created this event gallery. Check back once photos have been added.</p></div>
+        }
+      </section>
+      <aside class="guest-prototype"><span aria-hidden="true">i</span><p><strong>MomentBee gallery preview.</strong> Sample events show example photos. New event galleries are stored only in this browser, and real uploads, downloads, and public sharing need the MomentBee service to be connected.</p></aside>
+    }
+    <footer class="guest-footer"><a routerLink="/">MomentBee</a><span>Moments are better shared.</span></footer>
+
+    @if (selectedPhoto(); as photo) {
+      <div class="lightbox" role="presentation" (click)="closePhoto()" (keydown.escape)="closePhoto()" tabindex="-1"><div class="lightbox__panel" role="dialog" aria-modal="true" [attr.aria-label]="photo.alt" (click)="$event.stopPropagation()"><button class="lightbox__close" type="button" aria-label="Close photo preview" (click)="closePhoto()">×</button><img [src]="photo.src" [alt]="photo.alt" /><div class="lightbox__caption"><span>{{ photo.category }}</span><button type="button" disabled title="Downloads will be available when photo storage is connected">Download</button></div></div></div>
+    }
+  </main>
+} @else {
+  <main class="guest-page not-found"><a class="guest-brand" routerLink="/">moment<span>bee</span><span class="guest-brand__bee" aria-hidden="true">🐝</span></a><section class="private-state"><span class="private-state__icon" aria-hidden="true">?</span><h1>We couldn’t find this gallery.</h1><p>Check with the photographer for the correct event link.</p><a routerLink="/help">Visit guest help</a></section></main>
+}
+
+

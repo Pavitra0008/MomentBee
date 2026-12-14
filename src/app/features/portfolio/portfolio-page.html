@@ -1,0 +1,43 @@
+<section class="portfolio-intro">
+  <p class="eyebrow">The portfolio</p>
+  <h1>Stories worth<br /><em>coming back to.</em></h1>
+  <p class="portfolio-intro__copy">A collection of celebrations, quiet glances, happy tears, and everything that happens between the big moments.</p>
+</section>
+
+<section class="gallery-section" aria-label="Photography portfolio">
+  <div class="gallery-toolbar">
+    <div class="filter-list" aria-label="Filter photos by category">
+      @for (category of categories; track category) {
+        <button
+          type="button"
+          class="filter-chip"
+          [class.filter-chip--active]="activeCategory() === category"
+          [attr.aria-pressed]="activeCategory() === category"
+          (click)="selectCategory(category)"
+        >{{ category }}</button>
+      }
+    </div>
+    <span class="photo-count">{{ visiblePhotos().length }} stories</span>
+  </div>
+
+  <div class="gallery-grid">
+    @for (photo of visiblePhotos(); track photo.id; let i = $index) {
+      <button class="gallery-card" [class]="'gallery-card gallery-card--' + (i % 4)" type="button" (click)="openLightbox(photo)" [attr.aria-label]="'Open photo: ' + photo.title">
+        <img [src]="photo.imageUrl" [alt]="photo.alt" loading="lazy" />
+        <span class="gallery-card__overlay"><span>{{ photo.category }}</span><strong>{{ photo.title }}</strong><span aria-hidden="true">↗</span></span>
+      </button>
+    }
+  </div>
+
+  <div class="gallery-endnote"><span aria-hidden="true">✳</span><p>Every celebration has its own rhythm.<br />I’d love to help tell yours.</p><a routerLink="/contact">Let’s talk <span aria-hidden="true">↗</span></a></div>
+</section>
+
+@if (selectedPhoto(); as photo) {
+  <div class="lightbox" role="presentation" (click)="closeLightbox()" (keydown.escape)="closeLightbox()">
+    <section class="lightbox__dialog" role="dialog" aria-modal="true" [attr.aria-label]="photo.title" (click)="$event.stopPropagation()">
+      <button class="lightbox__close" type="button" aria-label="Close photo preview" (click)="closeLightbox()">×</button>
+      <img [src]="photo.imageUrl" [alt]="photo.alt" />
+      <div class="lightbox__caption"><span>{{ photo.category }}</span><strong>{{ photo.title }}</strong></div>
+    </section>
+  </div>
+}

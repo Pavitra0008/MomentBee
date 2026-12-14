@@ -1,0 +1,8 @@
+@if (photo) {
+  <article class="detail-page">
+    <a class="back-link" routerLink="/portfolio">← Back to the portfolio</a>
+    <div class="detail-layout"><div class="detail-image"><img [src]="photo.imageUrl" [alt]="photo.alt" /></div><div class="detail-copy"><p class="eyebrow">{{ photo.category }} · A moment remembered</p><h1>{{ photo.title }}</h1><p>Some moments ask you to slow down. This one was all warmth, laughter, and the people who make a day feel like home.</p><a class="button" routerLink="/contact">Plan your story <span aria-hidden="true">↗</span></a></div></div>
+  </article>
+} @else {
+  <section class="not-found"><p class="eyebrow">Photo not found</p><h1>This moment wandered off.</h1><a routerLink="/portfolio">Return to the portfolio</a></section>
+}

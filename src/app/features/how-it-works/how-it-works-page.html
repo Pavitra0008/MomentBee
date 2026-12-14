@@ -1,0 +1,27 @@
+<main class="how-page">
+  <section class="how-hero">
+    <div class="how-hero__copy">
+      <p class="eyebrow">A simpler way to share the day</p>
+      <h1>From camera<br /><em>to everyone.</em></h1>
+      <p>MomentBee brings event photos into one online gallery, so photographers can share the celebration and guests can find the moments they love.</p>
+      <div class="actions"><a class="button button--dark" routerLink="/join">Get started <span aria-hidden="true">↗</span></a><a class="text-link" routerLink="/photographer-benefits">For photographers <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="how-hero__visual"><img src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=85" alt="Newlyweds celebrating with their guests" fetchpriority="high" /><div class="image-caption"><span class="caption-dot"></span><span>One gallery for a day worth remembering</span></div></div>
+  </section>
+
+  <section class="steps-section" aria-labelledby="photographer-steps-title">
+    <header class="section-heading"><p class="eyebrow">For photographers</p><h2 id="photographer-steps-title">Share the photos.<br /><em>Keep the day close.</em></h2><p>A straightforward path from setting up an event to handing the gallery to your clients and their guests.</p></header>
+    <div class="step-grid">@for (step of photographerSteps; track step.number) {<article class="step-card"><div class="step-card__top"><span class="step-number">{{ step.number }}</span><span class="step-icon" aria-hidden="true">{{ step.icon }}</span></div><h3>{{ step.title }}</h3><p>{{ step.description }}</p></article>}</div>
+    <a class="text-link section-link" routerLink="/photographer-benefits">Explore photographer tools <span aria-hidden="true">↗</span></a>
+  </section>
+
+  <section class="guest-section" aria-labelledby="guest-steps-title">
+    <div class="guest-section__copy"><p class="eyebrow">For guests</p><h2 id="guest-steps-title">Find your photos<br /><em>without the fuss.</em></h2><p>No account or app download is needed to open a shared gallery in a browser. What you can view or download is set for each event.</p><a class="button button--outline" routerLink="/help">Visit the guest help page <span aria-hidden="true">↗</span></a></div>
+    <ol class="guest-steps">@for (step of guestSteps; track step.number) {<li><span class="guest-step__number">{{ step.number }}</span><div><h3>{{ step.title }}</h3><p>{{ step.description }}</p></div></li>}</ol>
+  </section>
+
+  <aside class="prototype-note"><span class="prototype-note__mark" aria-hidden="true">i</span><p><strong>MomentBee is still taking shape.</strong> This page describes the intended sharing flow. Gallery uploads, QR access, guest downloads and account features will depend on the product as it is built.</p></aside>
+
+  <section class="bottom-cta"><p class="eyebrow">Make every angle easy to share</p><h2>One place for the<br /><em>whole celebration.</em></h2><a class="button button--dark" routerLink="/join">Create an account <span aria-hidden="true">↗</span></a></section>
+</main>
+

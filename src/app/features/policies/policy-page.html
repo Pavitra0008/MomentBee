@@ -1,0 +1,25 @@
+<main class="policy-page">
+  <header class="policy-hero">
+    <p class="eyebrow">{{ policy.eyebrow }}</p>
+    <h1>{{ policy.title }}</h1>
+    <p class="policy-hero__intro">{{ policy.intro }}</p>
+    <p class="policy-hero__date">Draft for product review · Updated {{ policy.updated }}</p>
+  </header>
+
+  <article class="policy-document">
+    @for (section of policy.sections; track section.heading) {
+      <section class="policy-section">
+        <h2>{{ section.heading }}</h2>
+        @for (paragraph of section.paragraphs; track $index) {
+          <p>{{ paragraph }}</p>
+        }
+      </section>
+    }
+    <aside class="policy-note">
+      <strong>Before launch</strong>
+      <p>This page is product copy for the MomentBee prototype. Confirm the final policy with your legal adviser and replace any operational details before publishing.</p>
+      <a routerLink="/contact">Ask MomentBee a question</a>
+    </aside>
+  </article>
+</main>
+

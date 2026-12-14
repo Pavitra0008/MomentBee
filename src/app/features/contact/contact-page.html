@@ -1,0 +1,30 @@
+<section class="contact-layout">
+  <div class="contact-copy">
+    <p class="eyebrow">Contact MomentBee</p>
+    <h1>We’re here to<br /><em>help you share.</em></h1>
+    <p>Ask us about gallery access, photographer tools, plans, or anything else you’re working through.</p>
+    <div class="contact-note"><span aria-hidden="true">✳</span><p>Tell us if you’re a photographer, event host, or guest so we can direct your question to the right place.</p></div>
+    <a class="faq-link" routerLink="/faqs">You may find your answer in the FAQs <span aria-hidden="true">↗</span></a>
+  </div>
+  <div class="form-wrap">
+    @if (submitted()) {
+      <div class="success-message" role="status"><span aria-hidden="true">✳</span><h2>Your message is ready.</h2><p>This prototype validates the form in your browser; sending to the MomentBee support team will be connected later.</p></div>
+    }
+    <form [formGroup]="contactForm" (ngSubmit)="submit()" novalidate>
+      <label for="name">Your name</label><input id="name" type="text" formControlName="name" autocomplete="name" placeholder="How should we address you?" />
+      @if (contactForm.controls.name.touched && contactForm.controls.name.invalid) { <small>Please enter at least 2 characters.</small> }
+      <label for="email">Email address</label><input id="email" type="email" formControlName="email" autocomplete="email" placeholder="you@example.com" />
+      @if (contactForm.controls.email.touched && contactForm.controls.email.invalid) { <small>Enter a valid email address.</small> }
+      <label for="role">I’m a…</label><select id="role" formControlName="role"><option value="" disabled>Select one</option><option>Photographer</option><option>Event host</option><option>Guest</option><option>Other</option></select>
+      @if (contactForm.controls.role.touched && contactForm.controls.role.invalid) { <small>Please select the option that fits best.</small> }
+      <label for="topic">What can we help with?</label><select id="topic" formControlName="topic"><option value="" disabled>Choose a topic</option><option>Gallery access</option><option>Photographer tools</option><option>Plans and pricing</option><option>Partnership or business enquiry</option><option>Something else</option></select>
+      @if (contactForm.controls.topic.touched && contactForm.controls.topic.invalid) { <small>Please choose a topic.</small> }
+      <label for="galleryLink">Gallery link <span>(optional)</span></label><input id="galleryLink" type="url" formControlName="galleryLink" placeholder="Paste a link if it helps explain the issue" />
+      <label for="message">Your message</label><textarea id="message" rows="5" formControlName="message" placeholder="Tell us a little more…"></textarea>
+      @if (contactForm.controls.message.touched && contactForm.controls.message.invalid) { <small>Please enter at least 10 characters.</small> }
+      <button type="submit">Review your message <span aria-hidden="true">↗</span></button>
+      <p class="form-note">We’ll only use these details to respond to your enquiry. Message delivery is not connected in this prototype.</p>
+    </form>
+  </div>
+</section>
+

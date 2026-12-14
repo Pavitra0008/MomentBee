@@ -1,0 +1,13 @@
+@if (article(); as story) {
+  <main class="article-page">
+    <a class="back-link" routerLink="/blog">← Back to the Journal</a>
+    <article>
+      <header class="article-heading"><p class="eyebrow">{{ story.category }} · {{ story.date }} · {{ story.readTime }}</p><h1>{{ story.title }}</h1><p class="article-excerpt">{{ story.excerpt }}</p><p class="byline">MomentBee Journal <span>·</span> Sample editorial</p></header>
+      <figure class="article-cover"><img [src]="story.image" [alt]="story.imageAlt" fetchpriority="high" /></figure>
+      <div class="article-body">@for (paragraph of story.paragraphs; track $index) {<p>{{ paragraph }}</p>}<aside class="article-note"><strong>Sample content</strong><p>This article is included to demonstrate the Journal layout. Review and replace it with approved MomentBee editorial before launch.</p></aside><a class="back-link article-back" routerLink="/blog">Browse more stories →</a></div>
+    </article>
+  </main>
+} @else {
+  <main class="article-page article-not-found"><p class="eyebrow">MomentBee Journal</p><h1>We couldn’t find that story.</h1><a class="back-link" routerLink="/blog">Return to the Journal</a></main>
+}
+

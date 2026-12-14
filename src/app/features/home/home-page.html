@@ -1,0 +1,30 @@
+<section class="product-hero">
+  <div class="product-hero__copy">
+    <p class="eyebrow"><span></span> Photo sharing for real-life gatherings</p>
+    <h1>All the moments.<br /><em>One shared place.</em></h1>
+    <p class="product-hero__lead">A live photo gallery for weddings and celebrations. Your photographer uploads; everyone gets to relive the day together.</p>
+    <div class="hero-actions"><a class="button button--solid" routerLink="/join">Get started <span aria-hidden="true">↗</span></a><a class="button button--outline" routerLink="/how-it-works">See how it works</a></div>
+    <p class="product-hero__fine">Guests can open the gallery from a link—no app install needed.</p>
+  </div>
+  <div class="product-hero__visual" aria-label="Preview of a shared wedding photo gallery">
+    <img class="hero-photo" src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=85" alt="A newly married couple surrounded by friends" fetchpriority="high" />
+    <div class="gallery-preview"><div class="gallery-preview__top"><span class="live-dot"></span><span>LIVE GALLERY</span><span class="gallery-preview__more">•••</span></div><h2>The Mehta Wedding</h2><p>Jaipur · 18 February</p><div class="gallery-preview__images"><img src="https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=260&q=75" alt=""/><img src="https://images.unsplash.com/photo-1537633552985-df8429e8048b?auto=format&fit=crop&w=260&q=75" alt=""/><img src="https://images.unsplash.com/photo-1507504031003-b417219a0fde?auto=format&fit=crop&w=260&q=75" alt=""/></div><div class="gallery-preview__bottom"><span>128 moments shared</span><span>Open gallery&nbsp; ↗</span></div></div>
+    <div class="hero-note"><span aria-hidden="true">✳</span><span>Made for the moments<br />you wish could last longer.</span></div>
+  </div>
+</section>
+
+<section class="intro-strip"><p>One celebration. <em>Every perspective.</em></p><span>Photographer photos and guest memories, together in one easy-to-share gallery.</span></section>
+
+<section class="how-section" id="how-it-works">
+  <div class="section-head"><p class="eyebrow">Easy from the first click</p><h2>Three simple steps.<br /><em>So much to remember.</em></h2><p>Made for busy photographers and guests who just want to find the photos they’re in.</p></div>
+  <div class="steps-grid"><article><span class="step-number">01</span><span class="step-icon" aria-hidden="true">↑</span><h3>Photographer uploads</h3><p>Add event photos to a gallery as the celebration unfolds.</p></article><article><span class="step-number">02</span><span class="step-icon" aria-hidden="true">⌁</span><h3>Share one link</h3><p>Put the gallery link or QR code where guests can find it.</p></article><article><span class="step-number">03</span><span class="step-icon" aria-hidden="true">♡</span><h3>Everyone relives it</h3><p>Guests browse the growing collection and download their favourites.</p></article></div>
+</section>
+
+<section class="feature-section">
+  <div class="feature-copy"><p class="eyebrow">Thoughtful tools for your event</p><h2>{{ activeSlide().title }}</h2><p>{{ activeSlide().description }}</p><div class="feature-tabs" role="tablist" aria-label="Photo sharing features">@for (slide of slides; track slide.title; let i = $index) {<button type="button" role="tab" [attr.aria-selected]="activeSlideIndex() === i" [class.feature-tab--active]="activeSlideIndex() === i" (click)="selectSlide(i)"><span>0{{ i + 1 }}</span>{{ slide.label }}</button>}</div><a class="text-link" routerLink="/photographer-benefits">Explore photographer tools <span aria-hidden="true">↗</span></a></div>
+  <div class="feature-image"><img [src]="activeSlide().image" [alt]="activeSlide().alt" loading="lazy"/><span class="feature-image__caption">A little more room for the good stuff.</span></div>
+</section>
+
+<section class="photographer-band"><div class="photographer-band__image"><img src="https://images.unsplash.com/photo-1542038784456-1ea8e935640e?auto=format&fit=crop&w=1100&q=85" alt="Photographer capturing a wedding celebration" loading="lazy"/></div><div class="photographer-band__copy"><p class="eyebrow">For photographers</p><h2>Your work deserves<br /><em>a better handoff.</em></h2><p>Give every couple a branded gallery that’s simple to share. Spend less time organizing delivery and more time making photographs.</p><a class="button button--light" routerLink="/photographer-benefits">See photographer benefits <span aria-hidden="true">↗</span></a></div></section>
+
+<section class="home-cta"><p class="eyebrow">A lovely day is better shared</p><h2>Bring everyone’s<br /><em>favourite moments together.</em></h2><div class="hero-actions"><a class="button button--solid" routerLink="/join">Create your first gallery <span aria-hidden="true">↗</span></a><a class="text-link" routerLink="/pricing">View plans and pricing</a></div></section>
