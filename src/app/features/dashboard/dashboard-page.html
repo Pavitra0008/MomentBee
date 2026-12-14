@@ -17,17 +17,19 @@
     @if (filteredEvents().length) {
       <div class="event-grid">@for (event of filteredEvents(); track event.id) {
         <article class="event-card">
-          <div class="event-card__cover"><img [src]="event.cover" [alt]="(event.sample ? 'Sample cover photo for ' : 'Cover photo for ') + event.title" loading="lazy" /><span class="status" [class.status--live]="event.status === 'live'" [class.status--completed]="event.status === 'completed'"><span></span>{{ statusLabel(event.status) }}</span><button class="more-button" type="button" [attr.aria-label]="'More options for ' + event.title" [attr.aria-expanded]="openMenuId() === event.id" (click)="$event.stopPropagation(); toggleMenu(event.id)">•••</button>
-            @if (openMenuId() === event.id) {
-              <div class="event-menu" role="menu" [attr.aria-label]="'Actions for ' + event.title">
-                <button type="button" role="menuitem" [disabled]="event.sample" (click)="beginEdit(event)">Edit event details</button>
-                <button type="button" role="menuitem" [disabled]="event.sample || actionBusy()" (click)="shareEvent(event)">Share event</button>
-                <button class="event-menu__delete" type="button" role="menuitem" [disabled]="event.sample" (click)="requestDelete(event)">Delete event</button>
-                @if (event.sample) {<p>Sample events can’t be changed.</p>}
-              </div>
-            }
-          </div>
-          <div class="event-card__body"><p class="event-card__date">{{ event.date }} <span aria-hidden="true">·</span> {{ event.location }}</p><h3>{{ event.title }}</h3><div class="event-card__footer"><span class="photo-count">▧ &nbsp;{{ event.photoCount }} photos</span><a class="manage-button" [routerLink]="['/dashboard/events', event.id]">Manage gallery <span aria-hidden="true">↗</span></a></div></div>
+          <a class="event-card__main" [routerLink]="['/dashboard/events', event.id]" [attr.aria-label]="'Manage gallery for ' + event.title">
+            <div class="event-card__cover"><img [src]="event.cover" [alt]="(event.sample ? 'Sample cover photo for ' : 'Cover photo for ') + event.title" loading="lazy" /><span class="status" [class.status--live]="event.status === 'live'" [class.status--completed]="event.status === 'completed'"><span></span>{{ statusLabel(event.status) }}</span></div>
+            <div class="event-card__body"><p class="event-card__date">{{ event.date }} <span aria-hidden="true">·</span> {{ event.location }}</p><h3>{{ event.title }}</h3><div class="event-card__footer"><span class="photo-count">▧ &nbsp;{{ event.photoCount }} photos</span><span class="manage-button">Manage gallery <span aria-hidden="true">↗</span></span></div></div>
+          </a>
+          <button class="more-button" type="button" [attr.aria-label]="'More options for ' + event.title" [attr.aria-expanded]="openMenuId() === event.id" (click)="$event.stopPropagation(); toggleMenu(event.id)">•••</button>
+          @if (openMenuId() === event.id) {
+            <div class="event-menu" role="menu" [attr.aria-label]="'Actions for ' + event.title">
+              <button type="button" role="menuitem" [disabled]="event.sample" (click)="beginEdit(event)">Edit event details</button>
+              <button type="button" role="menuitem" [disabled]="event.sample || actionBusy()" (click)="shareEvent(event)">Share event</button>
+              <button class="event-menu__delete" type="button" role="menuitem" [disabled]="event.sample" (click)="requestDelete(event)">Delete event</button>
+              @if (event.sample) {<p>Sample events can’t be changed.</p>}
+            </div>
+          }
         </article>
       }</div>
     } @else {

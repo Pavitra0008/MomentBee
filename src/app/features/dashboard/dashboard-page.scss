@@ -26,16 +26,19 @@ h2 { margin: 0; font-size: 1.3rem; letter-spacing: -.03em; }
 .event-filters button { flex: 0 0 auto; padding: .55rem .8rem; border: 1px solid #e6ddd5; border-radius: 999px; background: transparent; color: #675e57; font-size: .83rem; cursor: pointer; }
 .event-filters button.event-filter--active { border-color: #292522; background: #292522; color: #fff; }
 .event-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; }
-.event-card { min-width: 0; overflow: hidden; border: 1px solid #eee5dd; border-radius: .85rem; background: #fffdfa; }
-.event-card__cover { position: relative; height: 12.5rem; overflow: visible; background: #eee4db; }
+.event-card { position: relative; min-width: 0; border: 1px solid #eee5dd; border-radius: .85rem; background: #fffdfa; transition: transform .18s ease, box-shadow .18s ease; }
+.event-card:hover { transform: translateY(-2px); box-shadow: 0 .75rem 1.6rem #33251a12; }
+.event-card__main { display: block; overflow: hidden; border-radius: inherit; background: inherit; color: inherit; text-decoration: none; }
+.event-card__main:focus-visible { position: relative; z-index: 1; outline: 3px solid #a5684a; outline-offset: 3px; }
+.event-card__cover { position: relative; height: 12.5rem; overflow: hidden; background: #eee4db; }
 .event-card__cover > img { width: 100%; height: 100%; object-fit: cover; }
 .status { position: absolute; top: .7rem; left: .7rem; display: inline-flex; align-items: center; gap: .4rem; padding: .4rem .6rem; border-radius: 999px; background: #fffdfa; color: #665b53; font-size: .72rem; font-weight: 700; }
 .status > span { width: .42rem; height: .42rem; border-radius: 50%; background: #d19c39; }
 .status--live > span { background: #2caa67; }
 .status--completed > span { background: #8e8178; }
-.more-button { position: absolute; top: .65rem; right: .65rem; width: 2rem; height: 2rem; border: 0; border-radius: 50%; background: #ffffffed; color: #38312d; letter-spacing: .08em; cursor: pointer; }
+.more-button { position: absolute; z-index: 8; top: .65rem; right: .65rem; width: 2.5rem; height: 2.5rem; border: 0; border-radius: 50%; background: #ffffffed; color: #38312d; letter-spacing: .08em; cursor: pointer; touch-action: manipulation; }
 .more-button:hover, .more-button[aria-expanded='true'] { background: #292522; color: white; }
-.event-menu { position: absolute; z-index: 5; top: 3rem; right: .65rem; display: grid; width: 12.5rem; padding: .35rem; border: 1px solid #e8dfd7; border-radius: .65rem; background: #fffdfa; box-shadow: 0 .8rem 2rem #29252226; }
+.event-menu { position: absolute; z-index: 9; top: 3.25rem; right: .65rem; display: grid; width: 12.5rem; padding: .35rem; border: 1px solid #e8dfd7; border-radius: .65rem; background: #fffdfa; box-shadow: 0 .8rem 2rem #29252226; }
 .event-menu button { width: 100%; padding: .68rem .7rem; border: 0; border-radius: .4rem; background: transparent; color: #37302b; cursor: pointer; font: inherit; font-size: .78rem; text-align: left; }
 .event-menu button:hover:not(:disabled) { background: #f3ece6; }
 .event-menu button:disabled { color: #a79b91; cursor: not-allowed; }
@@ -46,7 +49,8 @@ h2 { margin: 0; font-size: 1.3rem; letter-spacing: -.03em; }
 .event-card h3 { margin: 0; font-size: 1.15rem; letter-spacing: -.025em; }
 .event-card__footer { display: flex; flex-direction: column; align-items: flex-start; gap: .8rem; margin-top: 1.1rem; padding-top: .8rem; border-top: 1px solid #eee5dd; }
 .photo-count { color: #6e655e; font-size: .8rem; }
-.manage-button { padding: 0; border: 0; background: transparent; color: #76513e; font-size: .78rem; font-weight: 700; text-decoration: none; }
+.manage-button { display: inline-flex; align-items: center; gap: .2rem; padding: 0; color: #76513e; font-size: .78rem; font-weight: 700; }
+.event-card__main:hover .manage-button { text-decoration: underline; text-underline-offset: .2em; }
 .empty-state { display: grid; min-height: 15rem; align-content: center; justify-items: center; padding: 2rem; border: 1px dashed #d9cec4; border-radius: .85rem; text-align: center; }
 .empty-state > span { color: #a5684a; font-size: 2rem; }
 .empty-state h3 { margin: .5rem 0 .3rem; }
