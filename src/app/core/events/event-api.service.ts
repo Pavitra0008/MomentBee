@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 
 const API_BASE_URL = 'https://localhost:7001';
@@ -7,6 +7,8 @@ const API_BASE_URL = 'https://localhost:7001';
 export interface ApiEvent {
   id: string;
   name: string;
+  location: string | null;
+  eventType: string | null;
   eventDate: string | null;
   timezone: string;
   status: string;
@@ -15,15 +17,33 @@ export interface ApiEvent {
 }
 
 export interface PublicGalleryPhoto { id: string; filename: string | null; uploadedAt: string; }
-export interface PublicGallery { id: string; name: string; eventDate: string | null; timezone: string; photos: PublicGalleryPhoto[]; }
+export interface PublicGallery { id: string; name: string; location: string | null; eventType: string | null; eventDate: string | null; timezone: string; photos: PublicGalleryPhoto[]; }
 export interface ShareLinkResponse { token: string; expiresAt: string | null; }
+
+export function eventApiErrorMessage(error: unknown): string {
+  if (!(error instanceof HttpErrorResponse)) return 'An unexpected error occurred. Please try again.';
+  if (error.status === 0) return 'The MomentBee API at https://localhost:7001 could not be reached. Start the backend and accept its local HTTPS certificate, then retry.';
+  if (error.status === 401) return 'Your sign-in has expired. Sign in again, then retry.';
+  if (error.status === 404) return 'The event was not found by the API. Refresh the dashboard and retry.';
+  const detail = typeof error.error?.error === 'string' ? error.error.error : typeof error.error?.title === 'string' ? error.error.title : '';
+  if (error.status >= 500) return detail ? `The backend returned an error: ${detail}` : 'The backend returned a server error. Check that the database migration is applied and the API has restarted.';
+  return detail || `The backend rejected the request (HTTP ${error.status}). Check the event details and try again.`;
+}
 
 @Injectable({ providedIn: 'root' })
 export class EventApiService {
   constructor(private readonly http: HttpClient) {}
 
-  createEvent(request: { name: string; eventDate: string; timezone: string; guestGalleryEnabled: boolean }): Promise<ApiEvent> {
+  createEvent(request: { name: string; location: string | null; eventType: string | null; eventDate: string | null; timezone: string; guestGalleryEnabled: boolean }): Promise<ApiEvent> {
     return firstValueFrom(this.http.post<ApiEvent>(`${API_BASE_URL}/api/events`, request));
+  }
+
+  updateEvent(eventId: string, request: { name: string; location: string | null; eventType: string | null; eventDate: string | null; timezone: string; guestGalleryEnabled: boolean }): Promise<ApiEvent> {
+    return firstValueFrom(this.http.put<ApiEvent>(`${API_BASE_URL}/api/events/${encodeURIComponent(eventId)}`, request));
+  }
+
+  deleteEvent(eventId: string): Promise<void> {
+    return firstValueFrom(this.http.delete<void>(`${API_BASE_URL}/api/events/${encodeURIComponent(eventId)}`));
   }
 
   createShareLink(eventId: string, expiresInDays: number | null): Promise<ShareLinkResponse> {

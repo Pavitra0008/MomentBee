@@ -8,6 +8,7 @@ export interface MomentEvent {
   photoCount: number;
   cover: string;
   eventType?: string;
+  timezone?: string;
   access?: 'link' | 'private';
   sample?: boolean;
 }
@@ -33,6 +34,33 @@ export function saveCreatedEvent(event: MomentEvent): boolean {
   try {
     const existing = readCreatedEvents();
     localStorage.setItem(storageKey, JSON.stringify([event, ...existing]));
+    return true;
+  } catch { return false; }
+}
+
+export function updateCreatedEvent(event: MomentEvent): boolean {
+  if (typeof localStorage === 'undefined') return false;
+  try {
+    const updated = readCreatedEvents().map((item) => item.id === event.id ? event : item);
+    localStorage.setItem(storageKey, JSON.stringify(updated));
+    return true;
+  } catch { return false; }
+}
+
+export function replaceCreatedEvent(previousId: string, event: MomentEvent): boolean {
+  if (typeof localStorage === 'undefined') return false;
+  try {
+    const updated = readCreatedEvents().filter((item) => item.id !== previousId && item.id !== event.id);
+    localStorage.setItem(storageKey, JSON.stringify([event, ...updated]));
+    return true;
+  } catch { return false; }
+}
+
+export function removeCreatedEvent(eventId: string): boolean {
+  if (typeof localStorage === 'undefined') return false;
+  try {
+    const updated = readCreatedEvents().filter((item) => item.id !== eventId);
+    localStorage.setItem(storageKey, JSON.stringify(updated));
     return true;
   } catch { return false; }
 }

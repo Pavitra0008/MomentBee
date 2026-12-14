@@ -38,10 +38,13 @@ export class CreateEventPage {
     this.saving.set(true);
     this.saveError.set('');
     try {
+      const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kolkata';
       const created = await this.eventApi.createEvent({
         name: values.title.trim(),
+        location: values.location.trim(),
+        eventType: values.eventType,
         eventDate: values.date,
-        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kolkata',
+        timezone,
         guestGalleryEnabled: values.access === 'link',
       });
       const event: MomentEvent = {
@@ -53,6 +56,7 @@ export class CreateEventPage {
       photoCount: 0,
       cover: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80',
       eventType: values.eventType,
+      timezone,
       access: values.access,
       };
       if (!saveCreatedEvent(event)) this.storageError.set(true);

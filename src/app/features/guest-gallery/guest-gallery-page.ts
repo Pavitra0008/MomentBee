@@ -47,11 +47,13 @@ export class GuestGalleryPage {
         id: gallery.id,
         title: gallery.name,
         date: eventDate ? eventDate.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) : 'Celebration gallery',
-        location: 'Shared gallery',
+        location: gallery.location ?? 'Shared gallery',
         status: 'live',
         photoCount: gallery.photos.length,
         cover: '',
         access: 'link',
+        eventType: gallery.eventType ?? undefined,
+        timezone: gallery.timezone,
       });
       // Public photo records are listed by the API. Display URLs will arrive with the photo storage integration.
       this.photos.set([]);

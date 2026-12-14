@@ -10,14 +10,23 @@
     <article class="summary-card"><span class="summary-card__icon summary-card__icon--photos" aria-hidden="true">▧</span><div><p>Photos in galleries</p><strong>{{ totalPhotos() }}</strong></div></article>
   </section>
 
-  <section class="events-section" aria-labelledby="events-title">
+  <section class="events-section" aria-labelledby="events-title" (click)="closeMenu()">
     <div class="events-toolbar"><div><h2 id="events-title">Your celebrations</h2><p>Sample events are shown alongside events created in this browser.</p></div><label class="search-box"><span class="sr-only">Search events</span><span aria-hidden="true">⌕</span><input type="search" placeholder="Search events" [value]="searchTerm()" (input)="searchTerm.set($any($event.target).value)" /></label></div>
     <div class="event-filters" role="group" aria-label="Filter events">@for (filter of filters; track filter.value) {<button type="button" [class.event-filter--active]="activeFilter() === filter.value" [attr.aria-pressed]="activeFilter() === filter.value" (click)="setFilter(filter.value)">{{ filter.label }}</button>}</div>
 
     @if (filteredEvents().length) {
       <div class="event-grid">@for (event of filteredEvents(); track event.id) {
         <article class="event-card">
-          <div class="event-card__cover"><img [src]="event.cover" [alt]="(event.sample ? 'Sample cover photo for ' : 'Cover photo for ') + event.title" loading="lazy" /><span class="status" [class.status--live]="event.status === 'live'" [class.status--completed]="event.status === 'completed'"><span></span>{{ statusLabel(event.status) }}</span><button class="more-button" type="button" [attr.aria-label]="'More options for ' + event.title">•••</button></div>
+          <div class="event-card__cover"><img [src]="event.cover" [alt]="(event.sample ? 'Sample cover photo for ' : 'Cover photo for ') + event.title" loading="lazy" /><span class="status" [class.status--live]="event.status === 'live'" [class.status--completed]="event.status === 'completed'"><span></span>{{ statusLabel(event.status) }}</span><button class="more-button" type="button" [attr.aria-label]="'More options for ' + event.title" [attr.aria-expanded]="openMenuId() === event.id" (click)="$event.stopPropagation(); toggleMenu(event.id)">•••</button>
+            @if (openMenuId() === event.id) {
+              <div class="event-menu" role="menu" [attr.aria-label]="'Actions for ' + event.title">
+                <button type="button" role="menuitem" [disabled]="event.sample" (click)="beginEdit(event)">Edit event details</button>
+                <button type="button" role="menuitem" [disabled]="event.sample || actionBusy()" (click)="shareEvent(event)">Share event</button>
+                <button class="event-menu__delete" type="button" role="menuitem" [disabled]="event.sample" (click)="requestDelete(event)">Delete event</button>
+                @if (event.sample) {<p>Sample events can’t be changed.</p>}
+              </div>
+            }
+          </div>
           <div class="event-card__body"><p class="event-card__date">{{ event.date }} <span aria-hidden="true">·</span> {{ event.location }}</p><h3>{{ event.title }}</h3><div class="event-card__footer"><span class="photo-count">▧ &nbsp;{{ event.photoCount }} photos</span><a class="manage-button" [routerLink]="['/dashboard/events', event.id]">Manage gallery <span aria-hidden="true">↗</span></a></div></div>
         </article>
       }</div>
@@ -25,8 +34,50 @@
       <div class="empty-state"><span aria-hidden="true">⌕</span><h3>No matching events</h3><p>Try another search or choose a different filter.</p></div>
     }
   </section>
-  <p class="dashboard-footnote">Your account is signed in. Event management and cloud photo storage are still being connected.</p>
+  @if (actionError() && !editingEvent() && !deletingEvent()) {<p class="dashboard-action-error" role="alert">{{ actionError() }}</p>}
+  <p class="dashboard-footnote">Use each event’s menu to update its details, share guest access, or remove it from your workspace.</p>
 </main>
+
+@if (editingEvent(); as event) {
+  <div class="modal-backdrop" (click)="closeDialogs()" (keydown.escape)="closeDialogs()">
+    <section class="action-modal" role="dialog" aria-modal="true" aria-labelledby="edit-event-title" (click)="$event.stopPropagation()">
+      <button class="action-modal__close" type="button" aria-label="Close" (click)="closeDialogs()">×</button>
+      <p class="eyebrow">Event details</p><h2 id="edit-event-title">Edit {{ event.title }}</h2>
+      <form [formGroup]="editForm" (ngSubmit)="saveEdit()">
+        <label>Event name<input type="text" formControlName="title" maxlength="200" /></label>
+        <label>Event date<input type="date" formControlName="date" /></label>
+        <label>Location<input type="text" formControlName="location" maxlength="160" /></label>
+        <label>Celebration type<select formControlName="eventType"><option value="Wedding">Wedding</option><option value="Reception">Reception</option><option value="Birthday">Birthday</option><option value="Engagement">Engagement</option><option value="Corporate event">Corporate event</option><option value="Other celebration">Other celebration</option></select></label>
+        @if (actionError()) {<p class="dashboard-action-error" role="alert">{{ actionError() }}</p>}
+        <div class="action-modal__buttons"><button type="button" class="secondary-action" (click)="closeDialogs()" [disabled]="actionBusy()">Cancel</button><button type="submit" class="primary-action" [disabled]="actionBusy()">{{ actionBusy() ? 'Saving…' : 'Save changes' }}</button></div>
+      </form>
+    </section>
+  </div>
+}
+
+@if (deletingEvent(); as event) {
+  <div class="modal-backdrop" (click)="closeDialogs()" (keydown.escape)="closeDialogs()">
+    <section class="action-modal" role="alertdialog" aria-modal="true" aria-labelledby="delete-event-title" (click)="$event.stopPropagation()">
+      <button class="action-modal__close" type="button" aria-label="Close" (click)="closeDialogs()">×</button>
+      <p class="eyebrow">Remove event</p><h2 id="delete-event-title">Delete “{{ event.title }}”?</h2>
+      <p class="action-modal__copy">This removes the event from your workspace and revokes its guest links. Stored photo data is retained for the current retention process.</p>
+      @if (actionError()) {<p class="dashboard-action-error" role="alert">{{ actionError() }}</p>}
+      <div class="action-modal__buttons"><button type="button" class="secondary-action" (click)="closeDialogs()" [disabled]="actionBusy()">Keep event</button><button type="button" class="danger-action" (click)="confirmDelete()" [disabled]="actionBusy()">{{ actionBusy() ? 'Deleting…' : 'Delete event' }}</button></div>
+    </section>
+  </div>
+}
+
+@if (shareDialogOpen()) {
+  <div class="modal-backdrop" (click)="closeDialogs()" (keydown.escape)="closeDialogs()">
+    <section class="action-modal share-modal" role="dialog" aria-modal="true" aria-labelledby="share-event-title" (click)="$event.stopPropagation()">
+      <button class="action-modal__close" type="button" aria-label="Close" (click)="closeDialogs()">×</button>
+      <p class="eyebrow">Guest access · 30 days</p><h2 id="share-event-title">Share this event</h2>
+      <p class="action-modal__copy">Copy the guest link or download the QR code. Creating a new link revokes the previous one.</p>
+      <div class="share-modal__content"><div class="share-modal__qr"><img [src]="shareQr()" alt="QR code for this event gallery" /><a [href]="shareQr()" [download]="'momentbee-event-qr.png'">Download QR code</a></div><div class="share-modal__link"><a [href]="shareUrl()" target="_blank" rel="noopener noreferrer">{{ shareUrl() }}</a><button type="button" class="primary-action" (click)="copyShareLink()">{{ shareCopied() ? 'Copied ✓' : 'Copy link' }}</button></div></div>
+      <div class="action-modal__buttons"><button type="button" class="secondary-action" (click)="closeDialogs()">Done</button></div>
+    </section>
+  </div>
+}
 
 
 
