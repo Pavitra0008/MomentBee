@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { EventStatus, MomentEvent, readCreatedEvents, sampleEvents } from '../events/event-data';
+import { EventApiService } from '../../core/events/event-api.service';
 
 interface GuestPhoto { id: string; src: string; alt: string; category: string; }
 const photoSamples: GuestPhoto[] = [
@@ -22,14 +23,44 @@ const photoSamples: GuestPhoto[] = [
 })
 export class GuestGalleryPage {
   private readonly route = inject(ActivatedRoute);
+  private readonly eventApi = inject(EventApiService);
   private readonly eventId = this.route.snapshot.paramMap.get('eventId');
   protected readonly event = signal<MomentEvent | null>([...readCreatedEvents(), ...sampleEvents].find((item) => item.id === this.eventId) ?? null);
+  protected readonly galleryLoading = signal(!this.event() && !!this.eventId);
+  protected readonly galleryError = signal(false);
   protected readonly photos = signal<GuestPhoto[]>(this.event()?.sample ? photoSamples : []);
   protected readonly selectedCategory = signal('All moments');
   protected readonly selectedPhoto = signal<GuestPhoto | null>(null);
   protected readonly copied = signal(false);
   protected readonly categories = computed(() => ['All moments', ...new Set(this.photos().map((photo) => photo.category))]);
   protected readonly visiblePhotos = computed(() => this.selectedCategory() === 'All moments' ? this.photos() : this.photos().filter((photo) => photo.category === this.selectedCategory()));
+
+  constructor() {
+    if (this.galleryLoading() && this.eventId) void this.loadSharedGallery(this.eventId);
+  }
+
+  private async loadSharedGallery(token: string): Promise<void> {
+    try {
+      const gallery = await this.eventApi.getPublicGallery(token);
+      const eventDate = gallery.eventDate ? new Date(`${gallery.eventDate}T12:00:00`) : null;
+      this.event.set({
+        id: gallery.id,
+        title: gallery.name,
+        date: eventDate ? eventDate.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) : 'Celebration gallery',
+        location: 'Shared gallery',
+        status: 'live',
+        photoCount: gallery.photos.length,
+        cover: '',
+        access: 'link',
+      });
+      // Public photo records are listed by the API. Display URLs will arrive with the photo storage integration.
+      this.photos.set([]);
+    } catch {
+      this.galleryError.set(true);
+    } finally {
+      this.galleryLoading.set(false);
+    }
+  }
 
   protected selectCategory(category: string): void { this.selectedCategory.set(category); }
   protected openPhoto(photo: GuestPhoto): void { this.selectedPhoto.set(photo); }

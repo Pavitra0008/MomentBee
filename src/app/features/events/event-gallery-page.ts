@@ -1,18 +1,21 @@
 import { Component, OnDestroy, computed, inject, signal } from '@angular/core';
-import { DecimalPipe } from '@angular/common';
+import { DatePipe, DecimalPipe } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { EventStatus, MomentEvent, readCreatedEvents, sampleEvents } from './event-data';
+import { EventApiService } from '../../core/events/event-api.service';
+import QRCode from 'qrcode';
 
 interface PreviewPhoto { id: string; file: File; url: string; progress: number; state: 'ready' | 'uploading' | 'demo-done'; }
 
 @Component({
   selector: 'app-event-gallery-page',
-  imports: [RouterLink, DecimalPipe],
+  imports: [RouterLink, DecimalPipe, DatePipe],
   templateUrl: './event-gallery-page.html',
   styleUrl: './event-gallery-page.scss',
 })
 export class EventGalleryPage implements OnDestroy {
   private readonly route = inject(ActivatedRoute);
+  private readonly eventApi = inject(EventApiService);
   private readonly eventId = this.route.snapshot.paramMap.get('eventId');
   private demoTimer: ReturnType<typeof setInterval> | undefined;
   protected readonly event = signal<MomentEvent | null>([...readCreatedEvents(), ...sampleEvents].find((item) => item.id === this.eventId) ?? null);
@@ -21,6 +24,47 @@ export class EventGalleryPage implements OnDestroy {
   protected readonly isDemoRunning = signal(false);
   protected readonly readyCount = computed(() => this.photos().filter((photo) => photo.state === 'ready').length);
   protected readonly completedCount = computed(() => this.photos().filter((photo) => photo.state === 'demo-done').length);
+  protected readonly shareUrl = signal('');
+  protected readonly qrCode = signal('');
+  protected readonly shareError = signal('');
+  protected readonly shareBusy = signal(false);
+  protected readonly copiedLink = signal(false);
+  protected readonly shareExpiryDays = signal<number | null>(30);
+  protected readonly shareExpiresAt = signal<string | null>(null);
+
+  protected async createShareLink(): Promise<void> {
+    const currentEvent = this.event();
+    if (!currentEvent || currentEvent.sample || this.shareBusy()) return;
+    this.shareBusy.set(true);
+    this.shareError.set('');
+    try {
+      const result = await this.eventApi.createShareLink(currentEvent.id, this.shareExpiryDays());
+      const isLocalhost = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+      const appOrigin = isLocalhost ? 'https://momentbee.pavitrakadam141.workers.dev' : location.origin;
+      const url = `${appOrigin}/g/${encodeURIComponent(result.token)}`;
+      const qr = await QRCode.toDataURL(url, { width: 240, margin: 2, color: { dark: '#292522', light: '#fffdfa' } });
+      this.shareUrl.set(url);
+      this.qrCode.set(qr);
+      this.shareExpiresAt.set(result.expiresAt);
+    } catch {
+      this.shareError.set('We couldn’t create the guest link. Check your connection and try again.');
+    } finally {
+      this.shareBusy.set(false);
+    }
+  }
+
+  protected setShareExpiry(event: Event): void {
+    const value = (event.target as HTMLSelectElement).value;
+    this.shareExpiryDays.set(value === 'never' ? null : Number(value));
+  }
+
+  protected async copyShareLink(): Promise<void> {
+    const url = this.shareUrl();
+    if (!url || !navigator.clipboard) return;
+    await navigator.clipboard.writeText(url);
+    this.copiedLink.set(true);
+    window.setTimeout(() => this.copiedLink.set(false), 2200);
+  }
 
   protected addFiles(event: Event): void {
     const input = event.target as HTMLInputElement;

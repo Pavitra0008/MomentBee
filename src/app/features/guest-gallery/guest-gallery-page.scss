@@ -9,6 +9,7 @@
 .guest-hero__photo { position: relative; display: grid; min-height: 21rem; align-items: end; overflow: hidden; border-radius: 1rem; background: #41352e; }
 .guest-hero__photo img, .guest-hero__overlay { position: absolute; inset: 0; width: 100%; height: 100%; }
 .guest-hero__photo img { object-fit: cover; }
+.guest-hero__placeholder { position: absolute; inset: 0; display: grid; place-items: center; background: radial-gradient(circle at 50% 38%, #c49375, #74584b 58%, #322a26); color: #f2e3d6; font-size: 5rem; }
 .guest-hero__overlay { background: linear-gradient(0deg, #18120fc9 0%, #18120f00 75%); }
 .guest-hero__content { position: relative; padding: 1.3rem; color: white; }
 .eyebrow { margin: 0 0 .55rem; color: #b07a5b; font-size: .7rem; font-weight: 750; letter-spacing: .15em; text-transform: uppercase; }

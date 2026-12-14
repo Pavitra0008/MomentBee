@@ -10,7 +10,8 @@
 
     <fieldset class="access-field"><legend>Gallery access</legend><p>Choose how guests will be able to reach the gallery.</p><label class="access-option"><input type="radio" formControlName="access" value="link" /><span><strong>Anyone with the link</strong><small>Guests can open the gallery with the event link.</small></span></label><label class="access-option"><input type="radio" formControlName="access" value="private" /><span><strong>Private</strong><small>Keep the gallery private while you finish setting it up.</small></span></label></fieldset>
 
-    @if (storageError()) {<p class="storage-error" role="alert">This browser couldn’t save the event locally. Check that browser storage is available, then try again.</p>}
-    <div class="form-footer"><p>Prototype: this event is saved only in this browser. It isn’t uploaded to an account or server.</p><button class="submit-button" type="submit">Create event <span aria-hidden="true">↗</span></button></div>
+    @if (storageError()) {<p class="storage-error" role="status">The event was created on the server, but this browser could not save its workspace preview. You can still open it from your dashboard.</p>}
+    @if (saveError()) {<p class="storage-error" role="alert">{{ saveError() }}</p>}
+    <div class="form-footer"><p>Events are saved to your MomentBee account. You can create a guest link after setup.</p><button class="submit-button" type="submit" [disabled]="saving()">{{ saving() ? 'Creating event…' : 'Create event' }} <span aria-hidden="true">↗</span></button></div>
   </form>
 </main>

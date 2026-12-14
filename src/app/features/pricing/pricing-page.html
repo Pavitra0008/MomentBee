@@ -1,8 +1,67 @@
-<section class="pricing-hero"><p class="eyebrow">Plans for every kind of memory</p><h1>Choose what fits<br /><em>your way of sharing.</em></h1><p>Pick the experience you need. We’re finalizing plan rates as MomentBee takes shape.</p></section>
-<section class="pricing-content">
-  <div class="pricing-controls"><div class="audience-switch" role="tablist" aria-label="Choose account type"><button type="button" role="tab" [attr.aria-selected]="audience() === 'photographers'" [class.active]="audience() === 'photographers'" (click)="setAudience('photographers')">Photographers</button><button type="button" role="tab" [attr.aria-selected]="audience() === 'personal'" [class.active]="audience() === 'personal'" (click)="setAudience('personal')">Personal & guests</button></div><div class="billing-switch" aria-label="Billing interval"><button type="button" [class.active]="billing() === 'monthly'" [attr.aria-pressed]="billing() === 'monthly'" (click)="setBilling('monthly')">Monthly</button><button type="button" [class.active]="billing() === 'yearly'" [attr.aria-pressed]="billing() === 'yearly'" (click)="setBilling('yearly')">Yearly</button><span class="billing-note">Plan rates coming soon</span></div></div>
-  <div class="plan-grid">@for (plan of plans(); track plan.name) {<article class="plan-card" [class.plan-card--featured]="plan.featured"><p class="plan-card__audience">{{ plan.audience }}</p><h2>{{ plan.name }}</h2><p class="plan-card__price">Let’s talk <span>pricing</span></p><p class="plan-card__description">{{ plan.description }}</p><a class="plan-card__action" [routerLink]="audience() === 'photographers' ? '/help' : '/join'">{{ plan.action }} <span aria-hidden="true">↗</span></a><div class="plan-card__divider"></div><p class="plan-card__includes">Included in this plan</p><ul>@for (feature of plan.features; track feature) {<li>{{ feature }}</li>}</ul></article>}</div>
-  <p class="pricing-footnote">Plan features and rates are placeholders for this prototype. Contact us if you’d like to discuss a use case.</p>
+<section class="pricing-hero">
+  <p class="eyebrow">Simple plans for sharing more</p>
+  <h1>Every moment deserves<br /><em>its own little place.</em></h1>
+  <p>MomentBee helps photographers deliver event photos in a gallery guests can open from a simple link.</p>
+  <a class="hero-link" routerLink="/how-it-works">See how MomentBee works <span aria-hidden="true">↗</span></a>
 </section>
-<section class="pricing-bottom"><p class="eyebrow">Need help choosing?</p><h2>Tell us what you’re<br /><em>hoping to share.</em></h2><a routerLink="/help">Talk to the MomentBee team <span aria-hidden="true">↗</span></a></section>
 
+<main class="pricing-content">
+  <div class="pricing-heading">
+    <div>
+      <p class="eyebrow">Find your fit</p>
+      <h2>Made for the people<br /><em>sharing the memories.</em></h2>
+    </div>
+    <div class="audience-switch" role="tablist" aria-label="Choose who you are">
+      <button type="button" role="tab" [attr.aria-selected]="audience() === 'photographers'" [class.active]="audience() === 'photographers'" (click)="setAudience('photographers')">Photographers</button>
+      <button type="button" role="tab" [attr.aria-selected]="audience() === 'personal'" [class.active]="audience() === 'personal'" (click)="setAudience('personal')">Guests & hosts</button>
+    </div>
+  </div>
+
+  @if (audience() === 'photographers') {
+    <div class="rate-note"><span aria-hidden="true">✳</span><div><strong>Plan prices are coming soon</strong><p>We’re shaping plans around real photographer workflows. Join early access and we’ll share rates before they launch.</p></div></div>
+    <div class="plan-grid">
+      @for (plan of photographerPlans; track plan.name) {
+        <article class="plan-card" [class.plan-card--featured]="plan.featured">
+          @if (plan.featured) { <span class="plan-card__badge">Most popular</span> }
+          <p class="plan-card__audience">{{ plan.audience }}</p>
+          <h3>{{ plan.name }}</h3>
+          <p class="plan-card__price">Coming soon <span>pricing</span></p>
+          <p class="plan-card__description">{{ plan.description }}</p>
+          <a class="plan-card__action" routerLink="/join">{{ plan.action }} <span aria-hidden="true">↗</span></a>
+          <div class="plan-card__divider"></div>
+          <p class="plan-card__includes">Plan features under development</p>
+          <ul>@for (feature of plan.features; track feature) { <li>{{ feature }}</li> }</ul>
+        </article>
+      }
+    </div>
+    <p class="pricing-footnote">Plan names and features are a preview and may change. No payment is collected during early access.</p>
+  } @else {
+    <section class="guest-panel">
+      <div class="guest-panel__mark" aria-hidden="true">✳</div>
+      <div>
+        <p class="plan-card__audience">For guests & hosts</p>
+        <h3>All together in one gallery.</h3>
+        <p>Guests open the photographer’s shared event link to browse and download photos made available to them. No paid guest account is needed to view a shared gallery.</p>
+        <a class="plan-card__action" routerLink="/how-it-works">See how shared galleries work <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="guest-panel__aside"><span>Guest access</span><strong>Free</strong><small>Open a shared gallery by link or QR code</small></div>
+    </section>
+    <p class="pricing-footnote">Gallery access and downloads follow the photographer’s event settings.</p>
+  }
+</main>
+
+<section class="pricing-faq">
+  <div class="pricing-faq__intro"><p class="eyebrow">A few helpful details</p><h2>Good to know<br /><em>before you begin.</em></h2></div>
+  <div class="faq-list">
+    <details open><summary>Are plan prices available yet?</summary><p>Not yet. We’re developing the plans and will publish the rates before paid subscriptions are available.</p></details>
+    <details><summary>Do guests need to pay to view photos?</summary><p>Guests can open a shared gallery without buying a plan. The photographer controls which photos and download options are available.</p></details>
+    <details><summary>Can I try MomentBee before choosing a plan?</summary><p>Yes. You can create an account and explore the event dashboard while we prepare the paid plans.</p></details>
+  </div>
+</section>
+
+<section class="pricing-bottom">
+  <p class="eyebrow">Want to shape what comes next?</p>
+  <h2>Tell us how you<br /><em>share your work.</em></h2>
+  <p>We’re building MomentBee with photographers. We’d love to hear what would make your workflow easier.</p>
+  <a routerLink="/help">Talk to the MomentBee team <span aria-hidden="true">↗</span></a>
+</section>

@@ -1,7 +1,15 @@
 @if (event(); as currentEvent) {
   <main class="gallery-page">
     <a class="back-link" routerLink="/dashboard">← Back to events</a>
-    <header class="gallery-header"><div><p class="eyebrow">{{ currentEvent.sample ? 'Sample event' : 'Photographer workspace' }}</p><h1>{{ currentEvent.title }}</h1><p class="event-meta">{{ currentEvent.date }} <span aria-hidden="true">·</span> {{ currentEvent.location }} <span aria-hidden="true">·</span> {{ currentEvent.eventType || 'Celebration' }}</p></div><a class="share-button" [routerLink]="['/g', currentEvent.id]">Preview guest gallery <span aria-hidden="true">↗</span></a></header>
+    <header class="gallery-header"><div><p class="eyebrow">{{ currentEvent.sample ? 'Sample event' : 'Photographer workspace' }}</p><h1>{{ currentEvent.title }}</h1><p class="event-meta">{{ currentEvent.date }} <span aria-hidden="true">·</span> {{ currentEvent.location }} <span aria-hidden="true">·</span> {{ currentEvent.eventType || 'Celebration' }}</p></div><div class="share-controls"><label for="share-expiry">Link expires<select id="share-expiry" [value]="shareExpiryDays() ?? 'never'" (change)="setShareExpiry($event)"><option value="7">In 7 days</option><option value="30">In 30 days</option><option value="90">In 90 days</option><option value="never">Never</option></select></label><button class="share-button" type="button" (click)="createShareLink()" [disabled]="currentEvent.sample || shareBusy()">{{ shareBusy() ? 'Creating link…' : shareUrl() ? 'Refresh guest link' : 'Create guest link & QR' }} <span aria-hidden="true">↗</span></button></div></header>
+
+    @if (shareError()) {<p class="share-error" role="alert">{{ shareError() }}</p>}
+    @if (qrCode(); as qr) {
+      <section class="share-panel" aria-labelledby="share-panel-title">
+        <div class="share-panel__content"><p class="eyebrow">Ready to share</p><h2 id="share-panel-title">Your gallery link is live.</h2><p>Send this link to guests or let them scan the QR code. Anyone with the link can open this gallery.</p><div class="share-panel__url"><a [href]="shareUrl()" target="_blank" rel="noopener noreferrer">{{ shareUrl() }}</a><button type="button" (click)="copyShareLink()">{{ copiedLink() ? 'Copied ✓' : 'Copy link' }}</button></div><p class="share-panel__expiry">{{ shareExpiresAt() ? 'Link expires ' + (shareExpiresAt() | date:'medium') : 'This link does not expire.' }} Refreshing the link revokes the previous one.</p><p class="share-panel__note">Photo uploads are not connected yet, so guests will see the gallery and any photos added after storage is set up.</p></div>
+        <div class="share-panel__qr"><img [src]="qr" alt="QR code for the guest photo gallery" /><a [href]="qr" [download]="currentEvent.title + '-gallery-qr.png'">Download QR code</a></div>
+      </section>
+    }
 
     <aside class="prototype-banner"><span class="prototype-banner__icon" aria-hidden="true">i</span><p><strong>Upload preview only.</strong> Selected images stay in this browser tab. Progress below is a visual demo; files are not uploaded or saved to cloud storage.</p></aside>
 
