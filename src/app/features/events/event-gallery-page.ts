@@ -4,7 +4,13 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { EventStatus, MomentEvent, readCreatedEvents, sampleEvents } from './event-data';
 import { EventApiService, EventPhoto, eventApiErrorMessage } from '../../core/events/event-api.service';
 
-interface PreviewPhoto { id: string; file: File; url: string; progress: number; state: 'ready' | 'uploading' | 'demo-done'; }
+interface PreviewPhoto { id: string; file: File; contentType: string; url: string; progress: number; state: 'ready' | 'uploading' | 'processing' | 'failed' | 'demo-done'; }
+
+const MAX_PHOTO_BYTES = 25 * 1024 * 1024;
+const MIME_BY_EXTENSION: Record<string, string> = {
+  '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp',
+};
+const SUPPORTED_IMAGE_TYPES = new Set(Object.values(MIME_BY_EXTENSION));
 
 @Component({
   selector: 'app-event-gallery-page',
@@ -72,10 +78,14 @@ export class EventGalleryPage implements OnDestroy {
     const current = this.photos();
     const additions: PreviewPhoto[] = [];
     for (const file of Array.from(input.files ?? [])) {
-      if (!file.type.startsWith('image/')) { rejected.push(`${file.name}: choose an image file.`); continue; }
-      if (file.size > 25 * 1024 * 1024) { rejected.push(`${file.name}: the maximum size is 25 MB per image.`); continue; }
+      const extension = file.name.slice(file.name.lastIndexOf('.')).toLowerCase();
+      const contentType = SUPPORTED_IMAGE_TYPES.has(file.type.toLowerCase())
+        ? file.type.toLowerCase()
+        : MIME_BY_EXTENSION[extension];
+      if (!contentType) { rejected.push(`${file.name}: use a JPEG, PNG, or WebP image. Convert HEIC/HEIF photos to JPEG first.`); continue; }
+      if (file.size < 1 || file.size > MAX_PHOTO_BYTES) { rejected.push(`${file.name}: each image must be 25 MB or smaller.`); continue; }
       if (current.length + additions.length >= 40) { rejected.push('You can preview up to 40 images at a time.'); break; }
-      additions.push({ id: `${file.name}-${file.lastModified}-${Math.random()}`, file, url: URL.createObjectURL(file), progress: 0, state: 'ready' });
+      additions.push({ id: `${file.name}-${file.lastModified}-${Math.random()}`, file, contentType, url: URL.createObjectURL(file), progress: 0, state: 'ready' });
     }
     this.photos.update((photos) => [...photos, ...additions]);
     this.errors.set(rejected);
@@ -113,27 +123,53 @@ export class EventGalleryPage implements OnDestroy {
     this.errors.set([]);
     const failed: string[] = [];
     for (const photo of this.photos().filter((item) => item.state === 'ready')) {
+      let objectUploaded = false;
       this.photos.update((photos) => photos.map((item) => item.id === photo.id ? { ...item, state: 'uploading', progress: 10 } : item));
       try {
-        const target = await this.eventApi.createPhotoUploadUrl(currentEvent.id, photo.file);
+        const target = await this.eventApi.createPhotoUploadUrl(currentEvent.id, photo.file, photo.contentType);
         this.photos.update((photos) => photos.map((item) => item.id === photo.id ? { ...item, progress: 40 } : item));
-        await this.eventApi.uploadPhotoToStorage(target.uploadUrl, photo.file);
-        this.photos.update((photos) => photos.map((item) => item.id === photo.id ? { ...item, progress: 85 } : item));
+        await this.eventApi.uploadPhotoToStorage(target.uploadUrl, photo.file, target.contentType);
+        objectUploaded = true;
+        this.photos.update((photos) => photos.map((item) => item.id === photo.id ? { ...item, state: 'processing', progress: 90 } : item));
         await this.eventApi.completePhotoUpload(currentEvent.id, target.photoId);
-        this.photos.update((photos) => photos.map((item) => item.id === photo.id ? { ...item, state: 'demo-done', progress: 100 } : item));
+        const processingStatus = await this.waitForPhotoProcessing(currentEvent.id, target.photoId);
+        if (processingStatus === 'ready') {
+          this.photos.update((photos) => photos.map((item) => item.id === photo.id ? { ...item, state: 'demo-done', progress: 100 } : item));
+        } else if (processingStatus === 'failed') {
+          failed.push(`${photo.file.name}: the upload arrived, but image processing failed. Check the backend log for the reason. Animated PNGs are processed as still images from their first frame.`);
+          this.photos.update((photos) => photos.map((item) => item.id === photo.id ? { ...item, state: 'failed', progress: 100 } : item));
+        } else {
+          failed.push(`${photo.file.name}: upload is still processing. It will appear in the gallery when ready; don't upload it again.`);
+        }
       } catch (error) {
         const detail = eventApiErrorMessage(error);
         failed.push(`${photo.file.name}: ${detail}`);
-        this.photos.update((photos) => photos.map((item) => item.id === photo.id ? { ...item, state: 'ready', progress: 0 } : item));
+        this.photos.update((photos) => photos.map((item) => item.id === photo.id
+          ? { ...item, state: objectUploaded ? 'processing' : 'ready', progress: objectUploaded ? 90 : 0 }
+          : item));
       }
     }
     this.errors.set(failed);
     this.isDemoRunning.set(false);
-    if (this.photos().some((photo) => photo.state === 'demo-done')) await this.loadSavedPhotos();
+    if (this.photos().some((photo) => photo.state === 'demo-done' || photo.state === 'processing')) await this.loadSavedPhotos();
   }
 
   protected statusLabel(state: PreviewPhoto['state']): string {
-    return state === 'ready' ? 'Ready to upload' : state === 'uploading' ? 'Uploading to gallery' : 'Uploaded';
+    if (state === 'ready') return 'Ready to upload';
+    if (state === 'uploading') return 'Uploading to storage';
+    if (state === 'processing') return 'Preparing gallery versions';
+    if (state === 'failed') return 'Processing failed';
+    return 'Uploaded';
+  }
+
+  private async waitForPhotoProcessing(eventId: string, photoId: string): Promise<'ready' | 'failed' | 'pending'> {
+    for (let attempt = 0; attempt < 120; attempt++) {
+      const status = await this.eventApi.getPhotoProcessingStatus(eventId, photoId);
+      if (status.status === 'ready') return 'ready';
+      if (status.status === 'failed' || status.status === 'deleted' || status.status === 'deleting') return 'failed';
+      await new Promise((resolve) => window.setTimeout(resolve, 1000));
+    }
+    return 'pending';
   }
 
   ngOnDestroy(): void {

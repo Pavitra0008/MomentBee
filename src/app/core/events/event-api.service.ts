@@ -16,12 +16,13 @@ export interface ApiEvent {
   retentionUntil: string | null;
 }
 
-export interface PublicGalleryPhoto { id: string; filename: string | null; uploadedAt: string; imageUrl: string | null; }
-export interface EventPhoto { id: string; filename: string | null; contentType: string; sizeBytes: number; uploadedAt: string; imageUrl: string; }
+export interface PublicGalleryPhoto { id: string; filename: string | null; uploadedAt: string; imageUrl: string | null; thumbnailUrl: string | null; }
+export interface EventPhoto { id: string; filename: string | null; contentType: string; sizeBytes: number; gallerySizeBytes: number | null; uploadedAt: string; imageUrl: string; thumbnailUrl: string; }
 export interface EventPhotoPage { items: EventPhoto[]; nextCursor: string | null; hasMore: boolean; }
 export interface PublicGallery { id: string; name: string; location: string | null; eventType: string | null; eventDate: string | null; timezone: string; photos: PublicGalleryPhoto[]; }
 export interface ShareLinkResponse { token: string; expiresAt: string | null; }
-export interface PhotoUploadUrl { photoId: string; uploadUrl: string; uploadUrlExpiresAt: string; }
+export interface PhotoUploadUrl { photoId: string; uploadUrl: string; contentType: string; uploadUrlExpiresAt: string; }
+export interface PhotoProcessingStatus { status: 'uploading' | 'uploaded' | 'processing' | 'ready' | 'failed' | 'deleting' | 'deleted'; gallerySizeBytes: number | null; }
 export interface DownloadJobResponse { jobId: string; status: 'queued' | 'processing' | 'ready' | 'failed' | 'expired'; photoCount: number; downloadUrl: string | null; expiresAt: string | null; }
 
 export function eventApiErrorMessage(error: unknown): string {
@@ -59,18 +60,22 @@ export class EventApiService {
     return firstValueFrom(this.http.get<PublicGallery>(`${API_BASE_URL}/api/gallery/${eventPath}${encodeURIComponent(token)}`));
   }
 
-  createPhotoUploadUrl(eventId: string, file: File): Promise<PhotoUploadUrl> {
+  createPhotoUploadUrl(eventId: string, file: File, contentType: string): Promise<PhotoUploadUrl> {
     return firstValueFrom(this.http.post<PhotoUploadUrl>(`${API_BASE_URL}/api/events/${encodeURIComponent(eventId)}/photos/upload-url`, {
-      filename: file.name, contentType: file.type || 'image/jpeg', sizeBytes: file.size,
+      filename: file.name, contentType, sizeBytes: file.size,
     }));
   }
 
-  uploadPhotoToStorage(uploadUrl: string, file: File): Promise<void> {
-    return firstValueFrom(this.http.put<void>(uploadUrl, file, { headers: { 'Content-Type': file.type || 'image/jpeg' } }));
+  uploadPhotoToStorage(uploadUrl: string, file: File, contentType: string): Promise<void> {
+    return firstValueFrom(this.http.put<void>(uploadUrl, file, { headers: { 'Content-Type': contentType } }));
   }
 
   completePhotoUpload(eventId: string, photoId: string): Promise<void> {
     return firstValueFrom(this.http.post<void>(`${API_BASE_URL}/api/events/${encodeURIComponent(eventId)}/photos/${encodeURIComponent(photoId)}/complete`, {}));
+  }
+
+  getPhotoProcessingStatus(eventId: string, photoId: string): Promise<PhotoProcessingStatus> {
+    return firstValueFrom(this.http.get<PhotoProcessingStatus>(`${API_BASE_URL}/api/events/${encodeURIComponent(eventId)}/photos/${encodeURIComponent(photoId)}/status`));
   }
 
   getEventPhotos(eventId: string, cursor?: string | null): Promise<EventPhotoPage> {

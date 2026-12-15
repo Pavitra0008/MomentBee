@@ -3,7 +3,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { EventStatus, MomentEvent, readCreatedEvents, sampleEvents } from '../events/event-data';
 import { EventApiService, eventApiErrorMessage } from '../../core/events/event-api.service';
 
-interface GuestPhoto { id: string; src: string; alt: string; category: string; }
+interface GuestPhoto { id: string; src: string; thumbSrc?: string; alt: string; category: string; }
 const photoSamples: GuestPhoto[] = [
   { id: 'p1', src: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1000&q=85', alt: 'Newlyweds sharing a quiet moment after their ceremony', category: 'Couple' },
   { id: 'p2', src: 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=1000&q=85', alt: 'Wedding guests celebrating together', category: 'Celebration' },
@@ -70,6 +70,7 @@ export class GuestGalleryPage {
       this.photos.set(gallery.photos.filter((photo) => !!photo.imageUrl).map((photo) => ({
         id: photo.id,
         src: photo.imageUrl!,
+        thumbSrc: photo.thumbnailUrl ?? photo.imageUrl!,
         alt: photo.filename ?? 'Photo from this event',
         category: 'All moments',
       })));
