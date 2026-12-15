@@ -21,6 +21,7 @@ export class EventGalleryPage implements OnDestroy {
   protected readonly photos = signal<PreviewPhoto[]>([]);
   protected readonly errors = signal<string[]>([]);
   protected readonly isDemoRunning = signal(false);
+  protected readonly isDownloadingAll = signal(false);
   protected readonly readyCount = computed(() => this.photos().filter((photo) => photo.state === 'ready').length);
   protected readonly completedCount = computed(() => this.photos().filter((photo) => photo.state === 'demo-done').length);
   protected readonly shareExpiryDays = signal<number | null>(30);
@@ -61,6 +62,21 @@ export class EventGalleryPage implements OnDestroy {
   }
 
   protected clearErrors(): void { this.errors.set([]); }
+
+  protected async downloadAllPhotos(): Promise<void> {
+    const currentEvent = this.event();
+    if (!currentEvent || currentEvent.sample || this.isDownloadingAll()) return;
+    this.isDownloadingAll.set(true);
+    this.errors.set([]);
+    try {
+      const url = await this.eventApi.downloadAllEventPhotos(currentEvent.id);
+      window.location.assign(url);
+    } catch (error) {
+      this.errors.set([eventApiErrorMessage(error)]);
+    } finally {
+      this.isDownloadingAll.set(false);
+    }
+  }
 
   protected async uploadSelected(): Promise<void> {
     if (this.isDemoRunning() || !this.readyCount()) return;

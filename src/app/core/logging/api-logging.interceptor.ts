@@ -5,6 +5,10 @@ import { tap } from 'rxjs';
 import { ApiDiagnosticsService } from './api-diagnostics.service';
 
 export const apiLoggingInterceptor: HttpInterceptorFn = (request, next) => {
+  // Signed R2 URLs are external storage requests, not API calls. Adding the
+  // correlation header forces an extra CORS preflight that the bucket rejects.
+  if (!request.url.startsWith('https://localhost:7001/')) return next(request);
+
   const diagnostics = inject(ApiDiagnosticsService);
   const requestId = typeof crypto !== 'undefined' && 'randomUUID' in crypto
     ? crypto.randomUUID()

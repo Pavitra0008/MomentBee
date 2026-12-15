@@ -1,7 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { EventStatus, MomentEvent, readCreatedEvents, sampleEvents } from '../events/event-data';
-import { EventApiService } from '../../core/events/event-api.service';
+import { EventApiService, eventApiErrorMessage } from '../../core/events/event-api.service';
 
 interface GuestPhoto { id: string; src: string; alt: string; category: string; }
 const photoSamples: GuestPhoto[] = [
@@ -33,6 +33,9 @@ export class GuestGalleryPage {
   protected readonly selectedCategory = signal('All moments');
   protected readonly selectedPhoto = signal<GuestPhoto | null>(null);
   protected readonly copied = signal(false);
+  protected readonly selectedPhotoIds = signal<string[]>([]);
+  protected readonly downloading = signal(false);
+  protected readonly downloadError = signal('');
   protected readonly categories = computed(() => ['All moments', ...new Set(this.photos().map((photo) => photo.category))]);
   protected readonly visiblePhotos = computed(() => this.selectedCategory() === 'All moments' ? this.photos() : this.photos().filter((photo) => photo.category === this.selectedCategory()));
 
@@ -78,6 +81,36 @@ export class GuestGalleryPage {
   }
 
   protected selectCategory(category: string): void { this.selectedCategory.set(category); }
+  protected isPhotoSelected(photoId: string): boolean { return this.selectedPhotoIds().includes(photoId); }
+
+  protected togglePhotoSelection(photoId: string, event: Event): void {
+    const checked = (event.target as HTMLInputElement).checked;
+    const current = this.selectedPhotoIds();
+    if (checked && current.length >= 300) {
+      (event.target as HTMLInputElement).checked = false;
+      this.downloadError.set('Guests can download up to 300 photos at a time.');
+      return;
+    }
+    this.downloadError.set('');
+    this.selectedPhotoIds.set(checked ? [...current, photoId] : current.filter((id) => id !== photoId));
+  }
+
+  protected downloadSelected(): Promise<void> { return this.downloadPhotos(this.selectedPhotoIds()); }
+  protected downloadOne(photo: GuestPhoto): Promise<void> { return this.downloadPhotos([photo.id]); }
+
+  private async downloadPhotos(photoIds: string[]): Promise<void> {
+    if (!this.shareToken || !photoIds.length || this.downloading()) return;
+    this.downloading.set(true);
+    this.downloadError.set('');
+    try {
+      const url = await this.eventApi.downloadGuestPhotos(this.shareToken, photoIds);
+      window.location.assign(url);
+    } catch (error) {
+      this.downloadError.set(eventApiErrorMessage(error));
+    } finally {
+      this.downloading.set(false);
+    }
+  }
   protected openPhoto(photo: GuestPhoto): void { this.selectedPhoto.set(photo); }
   protected closePhoto(): void { this.selectedPhoto.set(null); }
 

@@ -20,9 +20,10 @@ export interface PublicGalleryPhoto { id: string; filename: string | null; uploa
 export interface PublicGallery { id: string; name: string; location: string | null; eventType: string | null; eventDate: string | null; timezone: string; photos: PublicGalleryPhoto[]; }
 export interface ShareLinkResponse { token: string; expiresAt: string | null; }
 export interface PhotoUploadUrl { photoId: string; uploadUrl: string; uploadUrlExpiresAt: string; }
+export interface DownloadJobResponse { jobId: string; status: 'queued' | 'processing' | 'ready' | 'failed' | 'expired'; photoCount: number; downloadUrl: string | null; expiresAt: string | null; }
 
 export function eventApiErrorMessage(error: unknown): string {
-  if (!(error instanceof HttpErrorResponse)) return 'An unexpected error occurred. Please try again.';
+  if (!(error instanceof HttpErrorResponse)) return error instanceof Error ? error.message : 'An unexpected error occurred. Please try again.';
   if (error.status === 0) return 'The MomentBee API at https://localhost:7001 could not be reached. Start the backend and accept its local HTTPS certificate, then retry.';
   if (error.status === 401) return 'Your sign-in has expired. Sign in again, then retry.';
   if (error.status === 404) return 'The event was not found by the API. Refresh the dashboard and retry.';
@@ -68,5 +69,26 @@ export class EventApiService {
 
   completePhotoUpload(eventId: string, photoId: string): Promise<void> {
     return firstValueFrom(this.http.post<void>(`${API_BASE_URL}/api/events/${encodeURIComponent(eventId)}/photos/${encodeURIComponent(photoId)}/complete`, {}));
+  }
+
+  async downloadAllEventPhotos(eventId: string): Promise<string> {
+    const job = await firstValueFrom(this.http.post<DownloadJobResponse>(`${API_BASE_URL}/api/events/${encodeURIComponent(eventId)}/downloads`, {}));
+    return this.waitForArchive(() => firstValueFrom(this.http.get<DownloadJobResponse>(`${API_BASE_URL}/api/events/${encodeURIComponent(eventId)}/downloads/${encodeURIComponent(job.jobId)}`)));
+  }
+
+  async downloadGuestPhotos(token: string, photoIds: string[]): Promise<string> {
+    const tokenPath = encodeURIComponent(token);
+    const job = await firstValueFrom(this.http.post<DownloadJobResponse>(`${API_BASE_URL}/api/gallery/${tokenPath}/downloads`, { photoIds }));
+    return this.waitForArchive(() => firstValueFrom(this.http.get<DownloadJobResponse>(`${API_BASE_URL}/api/gallery/${tokenPath}/downloads/${encodeURIComponent(job.jobId)}`)));
+  }
+
+  private async waitForArchive(readStatus: () => Promise<DownloadJobResponse>): Promise<string> {
+    for (let attempt = 0; attempt < 180; attempt += 1) {
+      const status = await readStatus();
+      if (status.status === 'ready' && status.downloadUrl) return status.downloadUrl;
+      if (status.status === 'failed' || status.status === 'expired') throw new Error('The photo archive could not be prepared. Please try again.');
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+    }
+    throw new Error('The archive is taking longer than expected. Please try again shortly.');
   }
 }
