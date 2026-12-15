@@ -2,7 +2,7 @@ import { Component, OnDestroy, computed, inject, signal } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { EventStatus, MomentEvent, readCreatedEvents, sampleEvents } from './event-data';
-import { EventApiService, eventApiErrorMessage } from '../../core/events/event-api.service';
+import { EventApiService, EventPhoto, eventApiErrorMessage } from '../../core/events/event-api.service';
 
 interface PreviewPhoto { id: string; file: File; url: string; progress: number; state: 'ready' | 'uploading' | 'demo-done'; }
 
@@ -19,12 +19,39 @@ export class EventGalleryPage implements OnDestroy {
   private readonly eventApi = inject(EventApiService);
   protected readonly event = signal<MomentEvent | null>([...readCreatedEvents(), ...sampleEvents].find((item) => item.id === this.eventId) ?? null);
   protected readonly photos = signal<PreviewPhoto[]>([]);
+  protected readonly savedPhotos = signal<EventPhoto[]>([]);
+  protected readonly savedPhotosLoading = signal(false);
+  protected readonly savedPhotosError = signal('');
+  protected readonly photoCursor = signal<string | null>(null);
+  protected readonly hasMorePhotos = signal(false);
   protected readonly errors = signal<string[]>([]);
   protected readonly isDemoRunning = signal(false);
   protected readonly isDownloadingAll = signal(false);
   protected readonly readyCount = computed(() => this.photos().filter((photo) => photo.state === 'ready').length);
   protected readonly completedCount = computed(() => this.photos().filter((photo) => photo.state === 'demo-done').length);
   protected readonly shareExpiryDays = signal<number | null>(30);
+
+  constructor() {
+    const currentEvent = this.event();
+    if (currentEvent && !currentEvent.sample) void this.loadSavedPhotos();
+  }
+
+  protected async loadSavedPhotos(append = false): Promise<void> {
+    const currentEvent = this.event();
+    if (!currentEvent || currentEvent.sample || this.savedPhotosLoading()) return;
+    this.savedPhotosLoading.set(true);
+    this.savedPhotosError.set('');
+    try {
+      const page = await this.eventApi.getEventPhotos(currentEvent.id, append ? this.photoCursor() : null);
+      this.savedPhotos.update((current) => append ? [...current, ...page.items] : page.items);
+      this.photoCursor.set(page.nextCursor);
+      this.hasMorePhotos.set(page.hasMore);
+    } catch (error) {
+      this.savedPhotosError.set(eventApiErrorMessage(error));
+    } finally {
+      this.savedPhotosLoading.set(false);
+    }
+  }
 
   protected openSharePage(): void {
     const currentEvent = this.event();
@@ -102,6 +129,7 @@ export class EventGalleryPage implements OnDestroy {
     }
     this.errors.set(failed);
     this.isDemoRunning.set(false);
+    if (this.photos().some((photo) => photo.state === 'demo-done')) await this.loadSavedPhotos();
   }
 
   protected statusLabel(state: PreviewPhoto['state']): string {

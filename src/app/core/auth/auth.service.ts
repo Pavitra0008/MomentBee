@@ -5,7 +5,7 @@ import { firstValueFrom } from 'rxjs';
 export interface PhotographerProfile { id: string; displayName: string; email: string | null; }
 interface GoogleLoginResponse { accessToken: string; expiresAt: string; photographer: PhotographerProfile; }
 
-const API_BASE_URL = 'https://localhost:7001';
+const API_BASE_URL = 'http://localhost:7001';
 const GOOGLE_CLIENT_ID = '973623497490-citp6mcnf2u31kpbomfu7p8ol4jjorue.apps.googleusercontent.com';
 
 @Injectable({ providedIn: 'root' })

@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 
-const API_BASE_URL = 'https://localhost:7001';
+const API_BASE_URL = 'http://localhost:7001';
 
 export interface ApiEvent {
   id: string;
@@ -17,6 +17,8 @@ export interface ApiEvent {
 }
 
 export interface PublicGalleryPhoto { id: string; filename: string | null; uploadedAt: string; imageUrl: string | null; }
+export interface EventPhoto { id: string; filename: string | null; contentType: string; sizeBytes: number; uploadedAt: string; imageUrl: string; }
+export interface EventPhotoPage { items: EventPhoto[]; nextCursor: string | null; hasMore: boolean; }
 export interface PublicGallery { id: string; name: string; location: string | null; eventType: string | null; eventDate: string | null; timezone: string; photos: PublicGalleryPhoto[]; }
 export interface ShareLinkResponse { token: string; expiresAt: string | null; }
 export interface PhotoUploadUrl { photoId: string; uploadUrl: string; uploadUrlExpiresAt: string; }
@@ -24,7 +26,7 @@ export interface DownloadJobResponse { jobId: string; status: 'queued' | 'proces
 
 export function eventApiErrorMessage(error: unknown): string {
   if (!(error instanceof HttpErrorResponse)) return error instanceof Error ? error.message : 'An unexpected error occurred. Please try again.';
-  if (error.status === 0) return 'The MomentBee API at https://localhost:7001 could not be reached. Start the backend and accept its local HTTPS certificate, then retry.';
+  if (error.status === 0) return 'The MomentBee API at http://localhost:7001 could not be reached. Start the backend Docker container, then retry.';
   if (error.status === 401) return 'Your sign-in has expired. Sign in again, then retry.';
   if (error.status === 404) return 'The event was not found by the API. Refresh the dashboard and retry.';
   const detail = typeof error.error?.error === 'string' ? error.error.error : typeof error.error?.title === 'string' ? error.error.title : '';
@@ -69,6 +71,12 @@ export class EventApiService {
 
   completePhotoUpload(eventId: string, photoId: string): Promise<void> {
     return firstValueFrom(this.http.post<void>(`${API_BASE_URL}/api/events/${encodeURIComponent(eventId)}/photos/${encodeURIComponent(photoId)}/complete`, {}));
+  }
+
+  getEventPhotos(eventId: string, cursor?: string | null): Promise<EventPhotoPage> {
+    const params: Record<string, string> = { pageSize: '30' };
+    if (cursor) params['cursor'] = cursor;
+    return firstValueFrom(this.http.get<EventPhotoPage>(`${API_BASE_URL}/api/events/${encodeURIComponent(eventId)}/photos`, { params }));
   }
 
   async downloadAllEventPhotos(eventId: string): Promise<string> {

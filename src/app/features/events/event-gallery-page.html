@@ -5,6 +5,21 @@
 
     @if (currentEvent.sample) {<aside class="prototype-banner"><span class="prototype-banner__icon" aria-hidden="true">i</span><p><strong>Sample event.</strong> Create or open one of your own events to upload photos to its gallery.</p></aside>}
 
+    @if (!currentEvent.sample) {
+      <section class="saved-gallery-section" aria-labelledby="saved-photos-title">
+        <div class="photos-heading"><div><h2 id="saved-photos-title">Event photos</h2><p>{{ savedPhotos().length }} photos loaded{{ hasMorePhotos() ? ' · more available' : '' }}</p></div><div class="photos-actions"><button class="demo-upload-button secondary-action" type="button" (click)="loadSavedPhotos()" [disabled]="savedPhotosLoading()">{{ savedPhotosLoading() ? 'Refreshing…' : 'Refresh' }}</button><button class="demo-upload-button" type="button" (click)="downloadAllPhotos()" [disabled]="isDownloadingAll() || !savedPhotos().length">{{ isDownloadingAll() ? 'Preparing archive…' : 'Download all event photos' }} <span aria-hidden="true">↓</span></button></div></div>
+        @if (savedPhotosError()) {<p class="file-errors" role="alert">{{ savedPhotosError() }}</p>}
+        @if (savedPhotos().length) {
+          <div class="photo-grid">@for (photo of savedPhotos(); track photo.id) {<article class="preview-card saved-photo-card"><div class="preview-card__image"><a class="saved-photo-link" [href]="photo.imageUrl" target="_blank" rel="noopener noreferrer" [attr.aria-label]="'Open full size photo ' + (photo.filename || '')"><img [src]="photo.imageUrl" [alt]="photo.filename || 'Event photo'" loading="lazy" /></a></div><div class="preview-card__details"><strong [title]="photo.filename || 'Event photo'">{{ photo.filename || 'Event photo' }}</strong><span>{{ (photo.sizeBytes / 1024 / 1024) | number:'1.1-1' }} MB · Saved to event</span></div></article>}</div>
+        } @else if (savedPhotosLoading()) {
+          <div class="gallery-empty" role="status"><h3>Loading event photos…</h3></div>
+        } @else if (!savedPhotosError()) {
+          <div class="gallery-empty"><span aria-hidden="true">▧</span><h3>No event photos yet</h3><p>Upload photos below and they’ll appear here for you and your guests.</p></div>
+        }
+        @if (hasMorePhotos()) {<div class="load-more-wrap"><button class="demo-upload-button secondary-action" type="button" (click)="loadSavedPhotos(true)" [disabled]="savedPhotosLoading()">{{ savedPhotosLoading() ? 'Loading…' : 'Load more photos' }}</button></div>}
+      </section>
+    }
+
     <section class="upload-panel" aria-labelledby="upload-title">
       <div class="upload-panel__heading"><div><p class="eyebrow">Add photographs</p><h2 id="upload-title">Build your gallery</h2><p>Choose images to upload directly to secure cloud storage.</p></div><span class="photo-total">{{ photos().length }} selected</span></div>
       <label class="dropzone"><input type="file" accept="image/*" multiple [disabled]="isDemoRunning()" (change)="addFiles($event)" /><span class="upload-icon" aria-hidden="true">↑</span><strong>Choose photos</strong><span>JPEG, PNG, WebP or other image formats · up to 25 MB each</span><small>You can preview up to 40 images at a time.</small></label>
@@ -12,13 +27,13 @@
     </section>
 
     <section class="photos-section" aria-labelledby="photos-title">
-      <div class="photos-heading"><div><h2 id="photos-title">Selected photos</h2><p>Photos are saved to this event after upload completes.</p></div><div class="photos-actions">@if (!currentEvent.sample) {<button class="demo-upload-button" type="button" (click)="downloadAllPhotos()" [disabled]="isDownloadingAll()">{{ isDownloadingAll() ? 'Preparing archive…' : 'Download all event photos' }} <span aria-hidden="true">↓</span></button>}@if (readyCount() && !currentEvent.sample) {<button class="demo-upload-button" type="button" (click)="uploadSelected()" [disabled]="isDemoRunning()">{{ isDemoRunning() ? 'Uploading…' : 'Upload ' + readyCount() + (readyCount() === 1 ? ' photo' : ' photos') }} <span aria-hidden="true">↑</span></button>}</div></div>
+      <div class="photos-heading"><div><h2 id="photos-title">Selected for upload</h2><p>These are local previews. Successful uploads appear in Event photos above.</p></div><div class="photos-actions">@if (readyCount() && !currentEvent.sample) {<button class="demo-upload-button" type="button" (click)="uploadSelected()" [disabled]="isDemoRunning()">{{ isDemoRunning() ? 'Uploading…' : 'Upload ' + readyCount() + (readyCount() === 1 ? ' photo' : ' photos') }} <span aria-hidden="true">↑</span></button>}</div></div>
       @if (photos().length) {
         <div class="photo-grid">@for (photo of photos(); track photo.id) {
           <article class="preview-card"><div class="preview-card__image"><img [src]="photo.url" [alt]="'Preview of ' + photo.file.name" /><button type="button" class="remove-photo" [disabled]="isDemoRunning()" [attr.aria-label]="'Remove ' + photo.file.name" (click)="removePhoto(photo.id)">×</button></div><div class="preview-card__details"><strong [title]="photo.file.name">{{ photo.file.name }}</strong><span>{{ (photo.file.size / 1024 / 1024) | number:'1.1-1' }} MB · {{ statusLabel(photo.state) }}</span>@if (photo.state !== 'ready') {<progress [value]="photo.progress" max="100" [attr.aria-label]="'Demo upload progress for ' + photo.file.name"></progress>}</div></article>
         }</div>
       } @else {
-        <div class="gallery-empty"><span aria-hidden="true">▧</span><h3>Your gallery starts here</h3><p>Select photos above to preview and upload them to this event.</p></div>
+        <div class="gallery-empty"><span aria-hidden="true">▧</span><h3>No local previews selected</h3><p>Choose photos above to add more images to this event.</p></div>
       }
       @if (completedCount()) {<p class="demo-success" role="status">Successfully uploaded {{ completedCount() }} {{ completedCount() === 1 ? 'photo' : 'photos' }} to this event.</p>}
     </section>
