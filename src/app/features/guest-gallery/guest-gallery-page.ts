@@ -38,6 +38,8 @@ export class GuestGalleryPage {
   protected readonly downloadError = signal('');
   protected readonly categories = computed(() => ['All moments', ...new Set(this.photos().map((photo) => photo.category))]);
   protected readonly visiblePhotos = computed(() => this.selectedCategory() === 'All moments' ? this.photos() : this.photos().filter((photo) => photo.category === this.selectedCategory()));
+  protected readonly allVisiblePhotosSelected = computed(() => this.visiblePhotos().length > 0
+    && this.visiblePhotos().every((photo) => this.selectedPhotoIds().includes(photo.id)));
 
   constructor() {
     if (this.shareToken && this.eventId) void this.loadSharedGallery(this.shareToken, this.eventId);
@@ -83,6 +85,23 @@ export class GuestGalleryPage {
 
   protected selectCategory(category: string): void { this.selectedCategory.set(category); }
   protected isPhotoSelected(photoId: string): boolean { return this.selectedPhotoIds().includes(photoId); }
+
+  protected toggleVisiblePhotoSelection(): void {
+    const visibleIds = this.visiblePhotos().map((photo) => photo.id);
+    const current = this.selectedPhotoIds();
+    if (this.allVisiblePhotosSelected()) {
+      this.selectedPhotoIds.set(current.filter((id) => !visibleIds.includes(id)));
+      this.downloadError.set('');
+      return;
+    }
+
+    const additions = visibleIds.filter((id) => !current.includes(id));
+    const availableSlots = 300 - current.length;
+    this.selectedPhotoIds.set([...current, ...additions.slice(0, availableSlots)]);
+    this.downloadError.set(additions.length > availableSlots
+      ? 'Guests can download up to 300 photos at a time. The first 300 visible photos are selected.'
+      : '');
+  }
 
   protected togglePhotoSelection(photoId: string, event: Event): void {
     const checked = (event.target as HTMLInputElement).checked;

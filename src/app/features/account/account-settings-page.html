@@ -19,6 +19,11 @@
 
   <section class="settings-section" aria-labelledby="appearance-title">
     <div class="settings-section__heading"><div><h2 id="appearance-title">Appearance</h2><p>Choose how MomentBee looks on this device.</p></div></div>
+    <div class="theme-picker" role="group" aria-label="Account color theme">
+      <button type="button" class="theme-option theme-option--classic" [class.theme-option--selected]="theme.selectedTheme() === 'classic'" [attr.aria-pressed]="theme.selectedTheme() === 'classic'" (click)="theme.selectTheme('classic')"><span class="theme-swatch" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>Classic</strong><small>Warm ivory and terracotta</small></span><span class="theme-check" aria-hidden="true">✓</span></button>
+      <button type="button" class="theme-option theme-option--lily" [class.theme-option--selected]="theme.selectedTheme() === 'lily'" [attr.aria-pressed]="theme.selectedTheme() === 'lily'" (click)="theme.selectTheme('lily')"><span class="theme-swatch" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>Lily Bloom</strong><small>Soft greens and petal cream</small></span><span class="theme-check" aria-hidden="true">✓</span></button>
+      <button type="button" class="theme-option theme-option--ocean" [class.theme-option--selected]="theme.selectedTheme() === 'ocean'" [attr.aria-pressed]="theme.selectedTheme() === 'ocean'" (click)="theme.selectTheme('ocean')"><span class="theme-swatch" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>Ocean Blue</strong><small>Calm blue with cool neutrals</small></span><span class="theme-check" aria-hidden="true">✓</span></button>
+    </div>
     <div class="setting-row"><div><strong>Dark mode</strong><p>Use a darker color theme.</p></div><button class="switch" type="button" role="switch" [attr.aria-checked]="theme.isDark()" (click)="theme.toggle()"><span></span><span class="sr-only">Toggle dark mode</span></button></div>
   </section>
 

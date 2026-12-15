@@ -3,7 +3,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { EventStatus, MomentEvent, readCreatedEvents, removeCreatedEvent, replaceCreatedEvent, sampleEvents, updateCreatedEvent } from '../events/event-data';
 import { AuthService } from '../../core/auth/auth.service';
-import { EventApiService } from '../../core/events/event-api.service';
+import { ApiEvent, EventApiService } from '../../core/events/event-api.service';
 
 type EventFilter = 'all' | EventStatus;
 
@@ -41,8 +41,57 @@ export class DashboardPage {
     return this.events().filter((event) => (filter === 'all' || event.status === filter)
       && (!term || `${event.title} ${event.location}`.toLowerCase().includes(term)));
   });
-  protected readonly liveCount = computed(() => this.events().filter((event) => event.status === 'live').length);
-  protected readonly totalPhotos = computed(() => this.events().reduce((total, event) => total + event.photoCount, 0));
+  protected readonly liveCount = computed(() => this.events().filter((event) => !event.sample && event.status === 'live').length);
+  protected readonly eventCount = computed(() => this.events().filter((event) => !event.sample).length);
+  protected readonly totalPhotos = computed(() => this.events().filter((event) => !event.sample).reduce((total, event) => total + event.photoCount, 0));
+
+  constructor() { void this.loadEvents(); }
+
+  private async loadEvents(): Promise<void> {
+    try {
+      const apiEvents: ApiEvent[] = [];
+      let cursor: string | null = null;
+      let hasMore = true;
+      while (hasMore) {
+        const page = await this.eventApi.getEvents(cursor);
+        apiEvents.push(...page.items);
+        cursor = page.nextCursor;
+        hasMore = page.hasMore;
+      }
+
+      const savedEvents = readCreatedEvents();
+      const savedById = new Map(savedEvents.map((event) => [event.id, event]));
+      const serverEvents = apiEvents.map((event) => this.toMomentEvent(event, savedById.get(event.id)));
+      const browserOnlyEvents = savedEvents.filter((event) => !this.isApiEventId(event.id));
+      this.events.set([...browserOnlyEvents, ...serverEvents, ...sampleEvents]);
+    } catch {
+      // Keep locally cached events visible if the API is temporarily unavailable.
+    }
+  }
+
+  private toMomentEvent(apiEvent: ApiEvent, saved?: MomentEvent): MomentEvent {
+    const parsedDate = apiEvent.eventDate ? new Date(`${apiEvent.eventDate}T12:00:00`) : null;
+    const date = parsedDate && !Number.isNaN(parsedDate.getTime())
+      ? parsedDate.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })
+      : 'Date not set';
+    const status: EventStatus = apiEvent.status === 'live' || apiEvent.status === 'published'
+      ? 'live'
+      : apiEvent.status === 'completed' || apiEvent.status === 'archived' ? 'completed' : 'upcoming';
+    return {
+      ...saved,
+      id: apiEvent.id,
+      title: apiEvent.name,
+      date,
+      location: apiEvent.location ?? '',
+      eventType: apiEvent.eventType ?? undefined,
+      timezone: apiEvent.timezone,
+      status,
+      access: apiEvent.guestGalleryEnabled ? 'link' : 'private',
+      photoCount: apiEvent.photoCount,
+      cover: saved?.cover ?? sampleEvents[0].cover,
+      sample: false,
+    };
+  }
 
   protected setFilter(value: EventFilter): void { this.activeFilter.set(value); }
   protected statusLabel(status: EventStatus): string { return status === 'upcoming' ? 'Upcoming' : status === 'live' ? 'Live gallery' : 'Completed'; }

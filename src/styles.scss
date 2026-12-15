@@ -97,3 +97,90 @@ html[data-theme='dark'] .hero h1,
 html[data-theme='dark'] .section-heading h2,
 html[data-theme='dark'] .home-cta h2 { color: #f3ede7; }
 html[data-theme='dark'] .button--dark { background: #f3ede7; color: #292522; }
+
+/* Photographer-selectable account palettes. Classic keeps the original MomentBee look. */
+html[data-palette='lily']:not([data-theme='dark']) { color-scheme:light; background:#f5f7ef; color:#29372d; }
+html[data-palette='lily']:not([data-theme='dark']) body { background:#f5f7ef; color:#29372d; }
+html[data-palette='lily']:not([data-theme='dark']) .site-header,
+html[data-palette='lily']:not([data-theme='dark']) .navigation,
+html[data-palette='lily']:not([data-theme='dark']) .hero,
+html[data-palette='lily']:not([data-theme='dark']) .intro-band,
+html[data-palette='lily']:not([data-theme='dark']) .portfolio-intro,
+html[data-palette='lily']:not([data-theme='dark']) .profile-hero,
+html[data-palette='lily']:not([data-theme='dark']) .services-hero,
+html[data-palette='lily']:not([data-theme='dark']) .pricing-hero,
+html[data-palette='lily']:not([data-theme='dark']) .contact-copy,
+html[data-palette='lily']:not([data-theme='dark']) .section-heading,
+html[data-palette='lily']:not([data-theme='dark']) .gallery-section,
+html[data-palette='lily']:not([data-theme='dark']) .detail-page { background-color:#f5f7ef; color:#29372d; }
+html[data-palette='lily'] .eyebrow,
+html[data-palette='lily'] .back-link,
+html[data-palette='lily'] .hero-link,
+html[data-palette='lily'] .read-link { color:#587652; }
+html[data-palette='lily'] :focus-visible { outline-color:#607b5d; }
+html[data-palette='lily'] .button,
+html[data-palette='lily'] .button--primary,
+html[data-palette='lily'] .create-button,
+html[data-palette='lily'] .manage-button,
+html[data-palette='lily'] .save-button,
+html[data-palette='lily'] .demo-upload-button:not(.secondary-action),
+html[data-palette='lily'] .submit-button,
+html[data-palette='lily'] .share-button,
+html[data-palette='lily'] .filter-chip--active,
+html[data-palette='lily'] .category-filter--active,
+html[data-palette='lily'] .event-filter--active { border-color:#607b5d; background-color:#607b5d; color:#fff; }
+html[data-palette='lily'] .photo-card,
+html[data-palette='lily'] .plan-card,
+html[data-palette='lily'] .event-card,
+html[data-palette='lily'] .profile-card,
+html[data-palette='lily'] .settings-section,
+html[data-palette='lily'] .upload-panel,
+html[data-palette='lily'] .preview-card { border-color:#dfe6d7; background-color:#fcfdf9; }
+html[data-palette='lily'] .home-cta,
+html[data-palette='lily'] .services-cta { background-color:#e7ead8; color:#29372d; }
+html[data-palette='lily'][data-theme='dark'] .filter-chip--active,
+html[data-palette='lily'][data-theme='dark'] .category-filter--active,
+html[data-palette='lily'][data-theme='dark'] .event-filter--active { border-color:#789574; background-color:#607b5d; }
+
+html[data-palette='ocean']:not([data-theme='dark']) { color-scheme:light; background:#f1f6fa; color:#233541; }
+html[data-palette='ocean']:not([data-theme='dark']) body { background:#f1f6fa; color:#233541; }
+html[data-palette='ocean']:not([data-theme='dark']) .site-header,
+html[data-palette='ocean']:not([data-theme='dark']) .navigation,
+html[data-palette='ocean']:not([data-theme='dark']) .hero,
+html[data-palette='ocean']:not([data-theme='dark']) .intro-band,
+html[data-palette='ocean']:not([data-theme='dark']) .portfolio-intro,
+html[data-palette='ocean']:not([data-theme='dark']) .profile-hero,
+html[data-palette='ocean']:not([data-theme='dark']) .services-hero,
+html[data-palette='ocean']:not([data-theme='dark']) .pricing-hero,
+html[data-palette='ocean']:not([data-theme='dark']) .contact-copy,
+html[data-palette='ocean']:not([data-theme='dark']) .section-heading,
+html[data-palette='ocean']:not([data-theme='dark']) .gallery-section,
+html[data-palette='ocean']:not([data-theme='dark']) .detail-page { background-color:#f1f6fa; color:#233541; }
+html[data-palette='ocean'] .eyebrow,
+html[data-palette='ocean'] .back-link,
+html[data-palette='ocean'] .hero-link,
+html[data-palette='ocean'] .read-link { color:#416982; }
+html[data-palette='ocean'] :focus-visible { outline-color:#416982; }
+html[data-palette='ocean'] .button,
+html[data-palette='ocean'] .button--primary,
+html[data-palette='ocean'] .create-button,
+html[data-palette='ocean'] .manage-button,
+html[data-palette='ocean'] .save-button,
+html[data-palette='ocean'] .demo-upload-button:not(.secondary-action),
+html[data-palette='ocean'] .submit-button,
+html[data-palette='ocean'] .share-button,
+html[data-palette='ocean'] .filter-chip--active,
+html[data-palette='ocean'] .category-filter--active,
+html[data-palette='ocean'] .event-filter--active { border-color:#416982; background-color:#416982; color:#fff; }
+html[data-palette='ocean'] .photo-card,
+html[data-palette='ocean'] .plan-card,
+html[data-palette='ocean'] .event-card,
+html[data-palette='ocean'] .profile-card,
+html[data-palette='ocean'] .settings-section,
+html[data-palette='ocean'] .upload-panel,
+html[data-palette='ocean'] .preview-card { border-color:#d8e5ed; background-color:#fbfdff; }
+html[data-palette='ocean'] .home-cta,
+html[data-palette='ocean'] .services-cta { background-color:#d8e7ef; color:#233541; }
+html[data-palette='ocean'][data-theme='dark'] .filter-chip--active,
+html[data-palette='ocean'][data-theme='dark'] .category-filter--active,
+html[data-palette='ocean'][data-theme='dark'] .event-filter--active { border-color:#6890aa; background-color:#416982; }

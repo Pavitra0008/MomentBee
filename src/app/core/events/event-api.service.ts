@@ -14,7 +14,10 @@ export interface ApiEvent {
   status: string;
   guestGalleryEnabled: boolean;
   retentionUntil: string | null;
+  photoCount: number;
 }
+
+export interface ApiEventPage { items: ApiEvent[]; nextCursor: string | null; hasMore: boolean; }
 
 export interface PublicGalleryPhoto { id: string; filename: string | null; uploadedAt: string; imageUrl: string | null; thumbnailUrl: string | null; }
 export interface EventPhoto { id: string; filename: string | null; contentType: string; sizeBytes: number; gallerySizeBytes: number | null; uploadedAt: string; imageUrl: string; thumbnailUrl: string; }
@@ -38,6 +41,12 @@ export function eventApiErrorMessage(error: unknown): string {
 @Injectable({ providedIn: 'root' })
 export class EventApiService {
   constructor(private readonly http: HttpClient) {}
+
+  getEvents(cursor?: string | null): Promise<ApiEventPage> {
+    const params: Record<string, string> = { pageSize: '100' };
+    if (cursor) params['cursor'] = cursor;
+    return firstValueFrom(this.http.get<ApiEventPage>(`${API_BASE_URL}/api/events`, { params }));
+  }
 
   createEvent(request: { name: string; location: string | null; eventType: string | null; eventDate: string | null; timezone: string; guestGalleryEnabled: boolean }): Promise<ApiEvent> {
     return firstValueFrom(this.http.post<ApiEvent>(`${API_BASE_URL}/api/events`, request));
@@ -84,8 +93,8 @@ export class EventApiService {
     return firstValueFrom(this.http.get<EventPhotoPage>(`${API_BASE_URL}/api/events/${encodeURIComponent(eventId)}/photos`, { params }));
   }
 
-  async downloadAllEventPhotos(eventId: string): Promise<string> {
-    const job = await firstValueFrom(this.http.post<DownloadJobResponse>(`${API_BASE_URL}/api/events/${encodeURIComponent(eventId)}/downloads`, {}));
+  async downloadSelectedEventPhotos(eventId: string, photoIds: string[]): Promise<string> {
+    const job = await firstValueFrom(this.http.post<DownloadJobResponse>(`${API_BASE_URL}/api/events/${encodeURIComponent(eventId)}/downloads/selected`, { photoIds }));
     return this.waitForArchive(() => firstValueFrom(this.http.get<DownloadJobResponse>(`${API_BASE_URL}/api/events/${encodeURIComponent(eventId)}/downloads/${encodeURIComponent(job.jobId)}`)));
   }
 
@@ -98,7 +107,7 @@ export class EventApiService {
   private async waitForArchive(readStatus: () => Promise<DownloadJobResponse>): Promise<string> {
     for (let attempt = 0; attempt < 180; attempt += 1) {
       const status = await readStatus();
-      if (status.status === 'ready' && status.downloadUrl) return status.downloadUrl;
+      if (status.status === 'ready' && status.downloadUrl) return new URL(status.downloadUrl, `${API_BASE_URL}/`).toString();
       if (status.status === 'failed' || status.status === 'expired') throw new Error('The photo archive could not be prepared. Please try again.');
       await new Promise((resolve) => setTimeout(resolve, 2000));
     }

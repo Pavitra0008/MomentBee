@@ -5,13 +5,13 @@
   </header>
 
 <section class="summary" aria-label="Event overview">
-    <article class="summary-card"><span class="summary-card__icon" aria-hidden="true">✳</span><div><p>Events</p><strong>{{ events().length }}</strong></div></article>
+    <article class="summary-card"><span class="summary-card__icon" aria-hidden="true">✳</span><div><p>Events</p><strong>{{ eventCount() }}</strong></div></article>
     <article class="summary-card"><span class="summary-card__icon summary-card__icon--live" aria-hidden="true">◉</span><div><p>Live right now</p><strong>{{ liveCount() }}</strong></div></article>
     <article class="summary-card"><span class="summary-card__icon summary-card__icon--photos" aria-hidden="true">▧</span><div><p>Photos in galleries</p><strong>{{ totalPhotos() }}</strong></div></article>
   </section>
 
   <section class="events-section" aria-labelledby="events-title" (click)="closeMenu()">
-    <div class="events-toolbar"><div><h2 id="events-title">Your celebrations</h2><p>Sample events are shown alongside events created in this browser.</p></div><label class="search-box"><span class="sr-only">Search events</span><span aria-hidden="true">⌕</span><input type="search" placeholder="Search events" [value]="searchTerm()" (input)="searchTerm.set($any($event.target).value)" /></label></div>
+    <div class="events-toolbar"><div><h2 id="events-title">Your celebrations</h2><p>Sample events are shown alongside your events.</p></div><label class="search-box"><span class="sr-only">Search events</span><span aria-hidden="true">⌕</span><input type="search" placeholder="Search events" [value]="searchTerm()" (input)="searchTerm.set($any($event.target).value)" /></label></div>
     <div class="event-filters" role="group" aria-label="Filter events">@for (filter of filters; track filter.value) {<button type="button" [class.event-filter--active]="activeFilter() === filter.value" [attr.aria-pressed]="activeFilter() === filter.value" (click)="setFilter(filter.value)">{{ filter.label }}</button>}</div>
 
     @if (filteredEvents().length) {

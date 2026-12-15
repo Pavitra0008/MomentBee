@@ -27,6 +27,10 @@
 .download-all, .lightbox__caption button { min-height: 2.45rem; padding: .55rem .8rem; border: 1px solid #e5dcd4; border-radius: .55rem; background: #292522; color: #fffdfa; font-size: .8rem; font-weight: 700; cursor: pointer; }
 .download-all:disabled, .lightbox__caption button:disabled { background: #f4f0ec; color: #8a8079; cursor: not-allowed; }
 .selection-hint { margin: 0 0 .65rem; color: #81766e; font-size: .82rem; }
+.guest-selection-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; margin-bottom: .65rem; }
+.guest-selection-toolbar .selection-hint { margin: 0; }
+.select-visible { min-height: 2.25rem; padding: .45rem .7rem; border: 1px solid #e5dcd4; border-radius: .5rem; background: #fffdfa; color: #473a32; font-size: .78rem; font-weight: 700; cursor: pointer; }
+.select-visible:disabled { opacity: .6; cursor: not-allowed; }
 .guest-download-error { padding: .7rem .85rem; border-radius: .55rem; background: #fff0ee; color: #a52d24; font-size: .85rem; }
 .category-filters { display: flex; gap: .45rem; overflow-x: auto; margin: .2rem 0 1rem; padding-bottom: .35rem; }
 .category-filters button { flex: 0 0 auto; padding: .48rem .72rem; border: 1px solid #e6ddd5; border-radius: 999px; background: #fffdfa; color: #675e57; font-size: .78rem; cursor: pointer; }

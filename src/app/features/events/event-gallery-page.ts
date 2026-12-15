@@ -30,32 +30,79 @@ export class EventGalleryPage implements OnDestroy {
   protected readonly savedPhotosError = signal('');
   protected readonly photoCursor = signal<string | null>(null);
   protected readonly hasMorePhotos = signal(false);
+  protected readonly photoPageIndex = signal(0);
+  protected readonly selectedPhotoIds = signal<string[]>([]);
+  protected readonly hasPreviousPhotos = computed(() => this.photoPageIndex() > 0);
+  protected readonly allCurrentPageSelected = computed(() => this.savedPhotos().length > 0
+    && this.savedPhotos().every((photo) => this.selectedPhotoIds().includes(photo.id)));
   protected readonly errors = signal<string[]>([]);
   protected readonly isDemoRunning = signal(false);
   protected readonly isDownloadingAll = signal(false);
   protected readonly readyCount = computed(() => this.photos().filter((photo) => photo.state === 'ready').length);
   protected readonly completedCount = computed(() => this.photos().filter((photo) => photo.state === 'demo-done').length);
   protected readonly shareExpiryDays = signal<number | null>(30);
+  private photoPageCursors: Array<string | null> = [null];
 
   constructor() {
     const currentEvent = this.event();
     if (currentEvent && !currentEvent.sample) void this.loadSavedPhotos();
   }
 
-  protected async loadSavedPhotos(append = false): Promise<void> {
+  protected async loadSavedPhotos(direction: 'first' | 'next' | 'previous' = 'first'): Promise<void> {
     const currentEvent = this.event();
     if (!currentEvent || currentEvent.sample || this.savedPhotosLoading()) return;
+    const currentIndex = this.photoPageIndex();
+    if (direction === 'next' && !this.hasMorePhotos()) return;
+    if (direction === 'previous' && currentIndex === 0) return;
+    const targetIndex = direction === 'next' ? currentIndex + 1 : direction === 'previous' ? currentIndex - 1 : 0;
+    const cursor = direction === 'next' ? this.photoCursor() : direction === 'previous' ? this.photoPageCursors[targetIndex] ?? null : null;
     this.savedPhotosLoading.set(true);
     this.savedPhotosError.set('');
     try {
-      const page = await this.eventApi.getEventPhotos(currentEvent.id, append ? this.photoCursor() : null);
-      this.savedPhotos.update((current) => append ? [...current, ...page.items] : page.items);
+      const page = await this.eventApi.getEventPhotos(currentEvent.id, cursor);
+      this.savedPhotos.set(page.items);
       this.photoCursor.set(page.nextCursor);
       this.hasMorePhotos.set(page.hasMore);
+      if (direction === 'first') this.photoPageCursors = [null];
+      else if (direction === 'next') this.photoPageCursors[targetIndex] = cursor;
+      this.photoPageIndex.set(targetIndex);
+      this.selectedPhotoIds.set([]);
     } catch (error) {
       this.savedPhotosError.set(eventApiErrorMessage(error));
     } finally {
       this.savedPhotosLoading.set(false);
+    }
+  }
+
+  protected isPhotoSelected(photoId: string): boolean { return this.selectedPhotoIds().includes(photoId); }
+
+  protected togglePhotoSelection(photoId: string, event: Event): void {
+    const checked = (event.target as HTMLInputElement).checked;
+    const selected = this.selectedPhotoIds();
+    this.selectedPhotoIds.set(checked ? [...new Set([...selected, photoId])] : selected.filter((id) => id !== photoId));
+  }
+
+  protected toggleCurrentPageSelection(): void {
+    const pageIds = this.savedPhotos().map((photo) => photo.id);
+    const selected = this.selectedPhotoIds();
+    this.selectedPhotoIds.set(this.allCurrentPageSelected()
+      ? selected.filter((id) => !pageIds.includes(id))
+      : [...new Set([...selected, ...pageIds])]);
+  }
+
+  protected async downloadSelectedPhotos(): Promise<void> {
+    const currentEvent = this.event();
+    const photoIds = this.selectedPhotoIds();
+    if (!currentEvent || currentEvent.sample || !photoIds.length || this.isDownloadingAll()) return;
+    this.isDownloadingAll.set(true);
+    this.savedPhotosError.set('');
+    try {
+      const url = await this.eventApi.downloadSelectedEventPhotos(currentEvent.id, photoIds);
+      window.location.assign(url);
+    } catch (error) {
+      this.savedPhotosError.set(eventApiErrorMessage(error));
+    } finally {
+      this.isDownloadingAll.set(false);
     }
   }
 
@@ -99,21 +146,6 @@ export class EventGalleryPage implements OnDestroy {
   }
 
   protected clearErrors(): void { this.errors.set([]); }
-
-  protected async downloadAllPhotos(): Promise<void> {
-    const currentEvent = this.event();
-    if (!currentEvent || currentEvent.sample || this.isDownloadingAll()) return;
-    this.isDownloadingAll.set(true);
-    this.errors.set([]);
-    try {
-      const url = await this.eventApi.downloadAllEventPhotos(currentEvent.id);
-      window.location.assign(url);
-    } catch (error) {
-      this.errors.set([eventApiErrorMessage(error)]);
-    } finally {
-      this.isDownloadingAll.set(false);
-    }
-  }
 
   protected async uploadSelected(): Promise<void> {
     if (this.isDemoRunning() || !this.readyCount()) return;
