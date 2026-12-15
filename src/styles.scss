@@ -116,12 +116,12 @@ html[data-palette='lily']:not([data-theme='dark']) .detail-page { background-col
 html[data-palette='lily'] .eyebrow,
 html[data-palette='lily'] .back-link,
 html[data-palette='lily'] .hero-link,
-html[data-palette='lily'] .read-link { color:#587652; }
+html[data-palette='lily'] .read-link,
+html[data-palette='lily'] .manage-button { color:#587652; }
 html[data-palette='lily'] :focus-visible { outline-color:#607b5d; }
 html[data-palette='lily'] .button,
 html[data-palette='lily'] .button--primary,
 html[data-palette='lily'] .create-button,
-html[data-palette='lily'] .manage-button,
 html[data-palette='lily'] .save-button,
 html[data-palette='lily'] .demo-upload-button:not(.secondary-action),
 html[data-palette='lily'] .submit-button,
@@ -159,12 +159,12 @@ html[data-palette='ocean']:not([data-theme='dark']) .detail-page { background-co
 html[data-palette='ocean'] .eyebrow,
 html[data-palette='ocean'] .back-link,
 html[data-palette='ocean'] .hero-link,
-html[data-palette='ocean'] .read-link { color:#416982; }
+html[data-palette='ocean'] .read-link,
+html[data-palette='ocean'] .manage-button { color:#416982; }
 html[data-palette='ocean'] :focus-visible { outline-color:#416982; }
 html[data-palette='ocean'] .button,
 html[data-palette='ocean'] .button--primary,
 html[data-palette='ocean'] .create-button,
-html[data-palette='ocean'] .manage-button,
 html[data-palette='ocean'] .save-button,
 html[data-palette='ocean'] .demo-upload-button:not(.secondary-action),
 html[data-palette='ocean'] .submit-button,
@@ -184,3 +184,253 @@ html[data-palette='ocean'] .services-cta { background-color:#d8e7ef; color:#2335
 html[data-palette='ocean'][data-theme='dark'] .filter-chip--active,
 html[data-palette='ocean'][data-theme='dark'] .category-filter--active,
 html[data-palette='ocean'][data-theme='dark'] .event-filter--active { border-color:#6890aa; background-color:#416982; }
+
+html[data-palette='serenity']:not([data-theme='dark']) { color-scheme:light; background:#fbfdff; color:#293744; }
+html[data-palette='serenity']:not([data-theme='dark']) body { background:#fbfdff; color:#293744; }
+html[data-palette='serenity']:not([data-theme='dark']) .site-header,
+html[data-palette='serenity']:not([data-theme='dark']) .navigation,
+html[data-palette='serenity']:not([data-theme='dark']) .hero,
+html[data-palette='serenity']:not([data-theme='dark']) .intro-band,
+html[data-palette='serenity']:not([data-theme='dark']) .portfolio-intro,
+html[data-palette='serenity']:not([data-theme='dark']) .profile-hero,
+html[data-palette='serenity']:not([data-theme='dark']) .services-hero,
+html[data-palette='serenity']:not([data-theme='dark']) .pricing-hero,
+html[data-palette='serenity']:not([data-theme='dark']) .contact-copy,
+html[data-palette='serenity']:not([data-theme='dark']) .section-heading,
+html[data-palette='serenity']:not([data-theme='dark']) .gallery-section,
+html[data-palette='serenity']:not([data-theme='dark']) .detail-page { background-color:#fbfdff; color:#293744; }
+html[data-palette='serenity'] .eyebrow,
+html[data-palette='serenity'] .back-link,
+html[data-palette='serenity'] .hero-link,
+html[data-palette='serenity'] .read-link,
+html[data-palette='serenity'] .manage-button { color:#6688a3; }
+html[data-palette='serenity'] :focus-visible { outline-color:#7297b4; }
+html[data-palette='serenity'] .button,
+html[data-palette='serenity'] .button--primary,
+html[data-palette='serenity'] .create-button,
+html[data-palette='serenity'] .save-button,
+html[data-palette='serenity'] .demo-upload-button:not(.secondary-action),
+html[data-palette='serenity'] .submit-button,
+html[data-palette='serenity'] .share-button,
+html[data-palette='serenity'] .filter-chip--active,
+html[data-palette='serenity'] .category-filter--active,
+html[data-palette='serenity'] .event-filter--active { border-color:#7297b4; background-color:#7297b4; color:#fff; }
+html[data-palette='serenity'] .photo-card,
+html[data-palette='serenity'] .plan-card,
+html[data-palette='serenity'] .event-card,
+html[data-palette='serenity'] .profile-card,
+html[data-palette='serenity'] .settings-section,
+html[data-palette='serenity'] .upload-panel,
+html[data-palette='serenity'] .preview-card { border-color:#e5edf3; background-color:#fff; }
+html[data-palette='serenity'] .home-cta,
+html[data-palette='serenity'] .services-cta { background-color:#eaf2f7; color:#293744; }
+html[data-palette='serenity'][data-theme='dark'] .filter-chip--active,
+html[data-palette='serenity'][data-theme='dark'] .category-filter--active,
+html[data-palette='serenity'][data-theme='dark'] .event-filter--active { border-color:#91b0c8; background-color:#7297b4; }
+
+/* Hostinger palette 27: white, sunset orange, and red-violet. */
+html[data-palette='orchid']:not([data-theme='dark']) { color-scheme:light; background:#fff; color:#302b30; }
+html[data-palette='orchid']:not([data-theme='dark']) body { background:#fff; color:#302b30; }
+html[data-palette='orchid']:not([data-theme='dark']) .site-header,
+html[data-palette='orchid']:not([data-theme='dark']) .navigation,
+html[data-palette='orchid']:not([data-theme='dark']) .hero,
+html[data-palette='orchid']:not([data-theme='dark']) .intro-band,
+html[data-palette='orchid']:not([data-theme='dark']) .portfolio-intro,
+html[data-palette='orchid']:not([data-theme='dark']) .profile-hero,
+html[data-palette='orchid']:not([data-theme='dark']) .services-hero,
+html[data-palette='orchid']:not([data-theme='dark']) .pricing-hero,
+html[data-palette='orchid']:not([data-theme='dark']) .contact-copy,
+html[data-palette='orchid']:not([data-theme='dark']) .section-heading,
+html[data-palette='orchid']:not([data-theme='dark']) .gallery-section,
+html[data-palette='orchid']:not([data-theme='dark']) .detail-page { background-color:#fff; color:#302b30; }
+html[data-palette='orchid'] .eyebrow,
+html[data-palette='orchid'] .back-link,
+html[data-palette='orchid'] .hero-link,
+html[data-palette='orchid'] .read-link,
+html[data-palette='orchid'] .manage-button { color:#c53678; }
+html[data-palette='orchid'] :focus-visible { outline-color:#ff5841; }
+html[data-palette='orchid'] .button,
+html[data-palette='orchid'] .button--primary,
+html[data-palette='orchid'] .create-button,
+html[data-palette='orchid'] .save-button,
+html[data-palette='orchid'] .demo-upload-button:not(.secondary-action),
+html[data-palette='orchid'] .submit-button,
+html[data-palette='orchid'] .share-button,
+html[data-palette='orchid'] .filter-chip--active,
+html[data-palette='orchid'] .category-filter--active,
+html[data-palette='orchid'] .event-filter--active { border-color:#ff5841; background-color:#ff5841; color:#fff; }
+html[data-palette='orchid'] .photo-card,
+html[data-palette='orchid'] .plan-card,
+html[data-palette='orchid'] .event-card,
+html[data-palette='orchid'] .profile-card,
+html[data-palette='orchid'] .settings-section,
+html[data-palette='orchid'] .upload-panel,
+html[data-palette='orchid'] .preview-card { border-color:#f0e7ed; background-color:#fff; }
+html[data-palette='orchid'] .home-cta,
+html[data-palette='orchid'] .services-cta { background-color:#faedf3; color:#302b30; }
+html[data-palette='orchid'] .theme-option--selected .theme-check,
+html[data-palette='orchid'] .switch[aria-checked='true'] { border-color:#ff5841; background-color:#ff5841; }
+
+/* Hostinger palette 19: white and blue-grey. */
+html[data-palette='bluegrey']:not([data-theme='dark']) { color-scheme:light; background:#fff; color:#293944; }
+html[data-palette='bluegrey']:not([data-theme='dark']) body { background:#fff; color:#293944; }
+html[data-palette='bluegrey']:not([data-theme='dark']) .site-header,
+html[data-palette='bluegrey']:not([data-theme='dark']) .navigation,
+html[data-palette='bluegrey']:not([data-theme='dark']) .hero,
+html[data-palette='bluegrey']:not([data-theme='dark']) .intro-band,
+html[data-palette='bluegrey']:not([data-theme='dark']) .portfolio-intro,
+html[data-palette='bluegrey']:not([data-theme='dark']) .profile-hero,
+html[data-palette='bluegrey']:not([data-theme='dark']) .services-hero,
+html[data-palette='bluegrey']:not([data-theme='dark']) .pricing-hero,
+html[data-palette='bluegrey']:not([data-theme='dark']) .contact-copy,
+html[data-palette='bluegrey']:not([data-theme='dark']) .section-heading,
+html[data-palette='bluegrey']:not([data-theme='dark']) .gallery-section,
+html[data-palette='bluegrey']:not([data-theme='dark']) .detail-page { background-color:#f7fafc; color:#293944; }
+html[data-palette='bluegrey'] .eyebrow,
+html[data-palette='bluegrey'] .back-link,
+html[data-palette='bluegrey'] .hero-link,
+html[data-palette='bluegrey'] .read-link,
+html[data-palette='bluegrey'] .manage-button { color:#587f99; }
+html[data-palette='bluegrey'] :focus-visible { outline-color:#587f99; }
+html[data-palette='bluegrey'] .button,
+html[data-palette='bluegrey'] .button--primary,
+html[data-palette='bluegrey'] .create-button,
+html[data-palette='bluegrey'] .save-button,
+html[data-palette='bluegrey'] .demo-upload-button:not(.secondary-action),
+html[data-palette='bluegrey'] .submit-button,
+html[data-palette='bluegrey'] .share-button,
+html[data-palette='bluegrey'] .filter-chip--active,
+html[data-palette='bluegrey'] .category-filter--active,
+html[data-palette='bluegrey'] .event-filter--active { border-color:#587f99; background-color:#587f99; color:#fff; }
+html[data-palette='bluegrey'] .photo-card,
+html[data-palette='bluegrey'] .plan-card,
+html[data-palette='bluegrey'] .event-card,
+html[data-palette='bluegrey'] .profile-card,
+html[data-palette='bluegrey'] .settings-section,
+html[data-palette='bluegrey'] .upload-panel,
+html[data-palette='bluegrey'] .preview-card { border-color:#e5edf1; background-color:#fff; }
+html[data-palette='bluegrey'] .home-cta,
+html[data-palette='bluegrey'] .services-cta { background-color:#e5edf1; color:#293944; }
+html[data-palette='bluegrey'] .theme-option--selected .theme-check,
+html[data-palette='bluegrey'] .switch[aria-checked='true'] { border-color:#587f99; background-color:#587f99; }
+
+/* Hostinger palette 7: dark pink and white. */
+html[data-palette='berry']:not([data-theme='dark']) { color-scheme:light; background:#fff; color:#382b32; }
+html[data-palette='berry']:not([data-theme='dark']) body { background:#fff; color:#382b32; }
+html[data-palette='berry']:not([data-theme='dark']) .site-header,
+html[data-palette='berry']:not([data-theme='dark']) .navigation,
+html[data-palette='berry']:not([data-theme='dark']) .hero,
+html[data-palette='berry']:not([data-theme='dark']) .intro-band,
+html[data-palette='berry']:not([data-theme='dark']) .portfolio-intro,
+html[data-palette='berry']:not([data-theme='dark']) .profile-hero,
+html[data-palette='berry']:not([data-theme='dark']) .services-hero,
+html[data-palette='berry']:not([data-theme='dark']) .pricing-hero,
+html[data-palette='berry']:not([data-theme='dark']) .contact-copy,
+html[data-palette='berry']:not([data-theme='dark']) .section-heading,
+html[data-palette='berry']:not([data-theme='dark']) .gallery-section,
+html[data-palette='berry']:not([data-theme='dark']) .detail-page { background-color:#fff; color:#382b32; }
+html[data-palette='berry'] .eyebrow,
+html[data-palette='berry'] .back-link,
+html[data-palette='berry'] .hero-link,
+html[data-palette='berry'] .read-link,
+html[data-palette='berry'] .manage-button { color:#970747; }
+html[data-palette='berry'] :focus-visible { outline-color:#970747; }
+html[data-palette='berry'] .button,
+html[data-palette='berry'] .button--primary,
+html[data-palette='berry'] .create-button,
+html[data-palette='berry'] .save-button,
+html[data-palette='berry'] .demo-upload-button:not(.secondary-action),
+html[data-palette='berry'] .submit-button,
+html[data-palette='berry'] .share-button,
+html[data-palette='berry'] .filter-chip--active,
+html[data-palette='berry'] .category-filter--active,
+html[data-palette='berry'] .event-filter--active { border-color:#970747; background-color:#970747; color:#fff; }
+html[data-palette='berry'] .photo-card,
+html[data-palette='berry'] .plan-card,
+html[data-palette='berry'] .event-card,
+html[data-palette='berry'] .profile-card,
+html[data-palette='berry'] .settings-section,
+html[data-palette='berry'] .upload-panel,
+html[data-palette='berry'] .preview-card { border-color:#f1e4e9; background-color:#fff; }
+html[data-palette='berry'] .home-cta,
+html[data-palette='berry'] .services-cta { background-color:#f8edf2; color:#382b32; }
+html[data-palette='berry'] .theme-option--selected .theme-check,
+html[data-palette='berry'] .switch[aria-checked='true'] { border-color:#970747; background-color:#970747; }
+
+/* Hostinger palette 21 is the app-wide dark mode: navy, turquoise, and gold. */
+html[data-theme='dark'] { color-scheme:dark; background:#0a1828; color:#f5f7fa; }
+html[data-theme='dark'] body,
+html[data-theme='dark'] .section-heading,
+html[data-theme='dark'] .home-cta,
+html[data-theme='dark'] .detail-page,
+html[data-theme='dark'] .gallery-section,
+html[data-theme='dark'] .services-cta { background:#0a1828; color:#f5f7fa; }
+html[data-theme='dark'] .site-header,
+html[data-theme='dark'] .navigation,
+html[data-theme='dark'] .hero,
+html[data-theme='dark'] .intro-band,
+html[data-theme='dark'] .portfolio-intro,
+html[data-theme='dark'] .profile-hero,
+html[data-theme='dark'] .services-hero,
+html[data-theme='dark'] .pricing-hero,
+html[data-theme='dark'] .contact-copy,
+html[data-theme='dark'] .event-card,
+html[data-theme='dark'] .photo-card,
+html[data-theme='dark'] .plan-card,
+html[data-theme='dark'] .profile-card,
+html[data-theme='dark'] .settings-section,
+html[data-theme='dark'] .upload-panel,
+html[data-theme='dark'] .preview-card,
+html[data-theme='dark'] .account-menu__panel { border-color:#254158; background:#102337; color:#f5f7fa; }
+html[data-theme='dark'] .navigation { background:rgba(16,35,55,.94); }
+html[data-theme='dark'] .navigation > a,
+html[data-theme='dark'] .brand,
+html[data-theme='dark'] .theme-toggle,
+html[data-theme='dark'] .account-menu__trigger { color:#f5f7fa; }
+html[data-theme='dark'] .navigation > a:hover,
+html[data-theme='dark'] .navigation > a.navigation__link--active,
+html[data-theme='dark'] .account-menu__panel a:hover,
+html[data-theme='dark'] .account-menu__panel button:hover { background:#17394b; color:#64c6bc; }
+html[data-theme='dark'] .navigation .navigation__contact,
+html[data-theme='dark'] .button,
+html[data-theme='dark'] .button--primary,
+html[data-theme='dark'] .create-button,
+html[data-theme='dark'] .save-button,
+html[data-theme='dark'] .demo-upload-button:not(.secondary-action),
+html[data-theme='dark'] .submit-button,
+html[data-theme='dark'] .share-button,
+html[data-theme='dark'] .filter-chip--active,
+html[data-theme='dark'] .category-filter--active,
+html[data-theme='dark'] .event-filter--active,
+html[data-theme='dark'] .switch[aria-checked='true'] { border-color:#178582; background:#178582; color:#fff; }
+html[data-theme='dark'] .eyebrow,
+html[data-theme='dark'] .back-link,
+html[data-theme='dark'] .hero-link,
+html[data-theme='dark'] .read-link,
+html[data-theme='dark'] .manage-button,
+html[data-theme='dark'] .brand__name span { color:#bfa181; }
+html[data-theme='dark'] .navigation__actions,
+html[data-theme='dark'] .event-card__footer { border-color:#254158; }
+html[data-theme='dark'] .menu-toggle,
+html[data-theme='dark'] .account-menu__trigger { border-color:#254158; background:#102337; }
+html[data-theme='dark'] .menu-toggle span { background:#f5f7fa; }
+html[data-theme='dark'] .form-wrap input,
+html[data-theme='dark'] .form-wrap select,
+html[data-theme='dark'] .form-wrap textarea { border-color:#31516a; background:#0a1828; color:#f5f7fa; }
+html[data-theme='dark'] .form-wrap label,
+html[data-theme='dark'] .setting-row strong,
+html[data-theme='dark'] .account-menu__panel a,
+html[data-theme='dark'] .account-menu__panel button { color:#f5f7fa; }
+html[data-theme='dark'] .hero h1,
+html[data-theme='dark'] .section-heading h2,
+html[data-theme='dark'] .home-cta h2,
+html[data-theme='dark'] .services-hero h1,
+html[data-theme='dark'] .pricing-hero h1,
+html[data-theme='dark'] .contact-copy h1 { color:#f5f7fa; }
+html[data-theme='dark'] .theme-option { border-color:#254158; background:#102337; color:#f5f7fa; }
+html[data-theme='dark'] .theme-option--selected { border-color:#178582; }
+html[data-theme='dark'] .theme-option--selected .theme-check { border-color:#178582; background:#178582; }
+html[data-theme='dark'] .theme-option small,
+html[data-theme='dark'] .settings-section__heading p,
+html[data-theme='dark'] .setting-row p { color:#bdcbd5; }
+html[data-theme='dark'] .switch[aria-checked='true'] { background:#178582; }

@@ -1,7 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { Injectable, inject, signal } from '@angular/core';
 
-export type AccountTheme = 'classic' | 'lily' | 'ocean';
+export type AccountTheme = 'classic' | 'orchid' | 'bluegrey' | 'berry';
 
 @Injectable({ providedIn: 'root' })
 export class ThemeService {
@@ -39,7 +39,7 @@ export class ThemeService {
   }
 
   private isAccountTheme(value: string | null): value is AccountTheme {
-    return value === 'classic' || value === 'lily' || value === 'ocean';
+    return value === 'classic' || value === 'orchid' || value === 'bluegrey' || value === 'berry';
   }
 
   private applyTheme(isDark: boolean, persist: boolean): void {

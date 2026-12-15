@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard } from './core/auth/auth.guard';
+import { accountCreationGuard, authGuard } from './core/auth/auth.guard';
 
 export const routes: Routes = [
   { path: '', title: 'MomentBee 🐝 | Photo sharing for every celebration', loadComponent: () => import('./features/home/home-page').then((page) => page.HomePage) },
@@ -18,7 +18,7 @@ export const routes: Routes = [
   { path: 'g/:eventId', title: 'Shared Event Gallery | MomentBee 🐝', loadComponent: () => import('./features/guest-gallery/guest-gallery-page').then((page) => page.GuestGalleryPage) },
   { path: 'dashboard', canActivate: [authGuard], title: 'Your Events | MomentBee 🐝', loadComponent: () => import('./features/dashboard/dashboard-page').then((page) => page.DashboardPage) },
   { path: 'account/settings', canActivate: [authGuard], title: 'Account Settings | MomentBee 🐝', loadComponent: () => import('./features/account/account-settings-page').then((page) => page.AccountSettingsPage) },
-  { path: 'join', title: 'Create a MomentBee 🐝 account', loadComponent: () => import('./features/auth/join-page').then((page) => page.JoinPage) },
+  { path: 'join', canActivate: [accountCreationGuard], title: 'Create a MomentBee 🐝 account', loadComponent: () => import('./features/auth/join-page').then((page) => page.JoinPage) },
   { path: 'login', title: 'Log in | MomentBee 🐝', loadComponent: () => import('./features/auth/login-page').then((page) => page.LoginPage) },
   { path: 'privacy', title: 'Privacy Policy | MomentBee 🐝', data: { policy: { eyebrow: 'Privacy & trust', title: 'Privacy Policy', updated: 'December 2026', intro: 'MomentBee is being designed to help photographers share event photos with the people who matter. This draft explains the information the service may handle and the choices that should be available to you.', sections: [
     { heading: 'Information you provide', paragraphs: ['Account details such as your name, email address and account preferences may be used to create and manage an account.', 'Photographers and event hosts may upload images, gallery details and guest access settings. Photos can include people and embedded camera metadata; define the handling and removal rules before launch.'] },

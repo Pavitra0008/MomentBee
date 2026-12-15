@@ -25,7 +25,8 @@
         @if (auth.isAuthenticated) {
           <div class="account-menu" [class.account-menu--open]="accountMenuOpen()">
             <button class="account-menu__trigger" type="button" aria-haspopup="true" [attr.aria-expanded]="accountMenuOpen()" (click)="toggleAccountMenu()">
-              {{ auth.firstName }} <span class="account-menu__chevron" aria-hidden="true">⌄</span>
+              <img class="account-menu__icon" src="user-solid-full.svg" alt="" aria-hidden="true" />
+              {{ auth.firstName }} <span class="account-menu__chevron" aria-hidden="true"></span>
             </button>
             <div class="account-menu__panel" role="menu">
               <a routerLink="/account/settings" role="menuitem" (click)="closeMenu()"><span aria-hidden="true">⚙</span> Account settings</a>

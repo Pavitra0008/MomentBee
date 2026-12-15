@@ -7,3 +7,9 @@ export const authGuard: CanActivateFn = (_route, state) => {
   if (auth.isAuthenticated) return true;
   return inject(Router).createUrlTree(['/login'], { queryParams: { returnUrl: state.url } });
 };
+
+export const accountCreationGuard: CanActivateFn = () => {
+  const auth = inject(AuthService);
+  if (!auth.isAuthenticated) return true;
+  return inject(Router).createUrlTree(['/dashboard/events/new']);
+};
