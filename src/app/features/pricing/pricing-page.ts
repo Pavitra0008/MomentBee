@@ -5,6 +5,8 @@ interface Plan {
   name: string;
   audience: string;
   description: string;
+  annualPrice: string;
+  photoLimit: string;
   features: string[];
   featured?: boolean;
   action: string;
@@ -21,25 +23,40 @@ export class PricingPage {
 
   protected readonly photographerPlans: Plan[] = [
     {
-      name: 'Solo',
+      name: 'Basic',
       audience: 'For independent photographers',
-      description: 'The essentials for sharing a beautiful gallery after every event.',
-      features: ['Create and share event galleries', 'Invite guests with a link or QR code', 'Choose guest download access', 'Manage your events in one dashboard'],
+      description: 'A simple starting point for sharing galleries with clients and guests.',
+      annualPrice: '₹3,490',
+      photoLimit: '20,000 photos / year',
+      features: ['Create and manage event galleries', 'Share galleries by link or QR code', 'Guest browsing and selected downloads', 'Optimized photo storage'],
       action: 'Get started',
     },
     {
-      name: 'Studio',
-      audience: 'For busy studios and teams',
-      description: 'A smoother workflow when you are photographing more celebrations.',
-      features: ['Everything in Solo', 'More events and storage', 'Studio branding options', 'Tools for working with a team'],
+      name: 'Standard',
+      audience: 'For growing photography businesses',
+      description: 'More room for a busy calendar of weddings and celebrations.',
+      annualPrice: '₹7,490',
+      photoLimit: '100,000 photos / year',
+      features: ['Create and manage event galleries', 'Share galleries by link or QR code', 'Guest browsing and selected downloads', 'Optimized photo storage'],
       featured: true,
       action: 'Join the early access list',
     },
     {
-      name: 'Custom',
+      name: 'Essential',
+      audience: 'For established studios',
+      description: 'A larger annual photo allowance for high-volume event coverage.',
+      annualPrice: '₹14,990',
+      photoLimit: '200,000 photos / year',
+      features: ['Create and manage event galleries', 'Share galleries by link or QR code', 'Guest browsing and selected downloads', 'Optimized photo storage'],
+      action: 'Talk to us',
+    },
+    {
+      name: 'Premium',
       audience: 'For high-volume studios',
-      description: 'A plan shaped around your gallery volume and studio workflow.',
-      features: ['Flexible storage requirements', 'Multiple photographer accounts', 'Custom onboarding', 'Priority support'],
+      description: 'The largest annual photo allowance for photographers with a full calendar.',
+      annualPrice: '₹29,990',
+      photoLimit: '500,000 photos / year',
+      features: ['Create and manage event galleries', 'Share galleries by link or QR code', 'Guest browsing and selected downloads', 'Optimized photo storage'],
       action: 'Talk to us',
     },
   ];

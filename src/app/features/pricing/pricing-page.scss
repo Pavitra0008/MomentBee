@@ -69,6 +69,7 @@ h1, h2, h3 { margin: 0; font-family: Georgia, 'Times New Roman', serif; font-wei
 .plan-card h3 { font-size: 2rem; }
 .plan-card__price { margin: 1rem 0 .45rem; font-family: Georgia, 'Times New Roman', serif; font-size: 1.65rem; }
 .plan-card__price span { color: #81776f; font-family: system-ui, sans-serif; font-size: .68rem; }
+.plan-card__limit { margin:0 0 .7rem; color:#76513e; font-size:.78rem; font-weight:700; }
 .plan-card__description { min-height: 3rem; margin: 0; color: #766d66; font-size: .81rem; line-height: 1.6; }
 .plan-card__action { display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin: 1rem 0; padding: .8rem 0; color: #9c6248; font-size: .78rem; text-decoration: none; }
 .plan-card__action:hover { color: #704630; }
@@ -103,12 +104,16 @@ h1, h2, h3 { margin: 0; font-family: Georgia, 'Times New Roman', serif; font-wei
   .pricing-content { padding: 4.5rem 2rem 5rem; }
   .pricing-heading { grid-template-columns: 1fr auto; align-items: end; margin-bottom: 2rem; }
   .audience-switch { justify-self: end; }
-  .plan-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; align-items: stretch; }
+  .plan-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: stretch; }
   .plan-card { padding: 1.7rem; }
   .plan-card--featured { transform: translateY(-.45rem); }
   .guest-panel { grid-template-columns: auto minmax(0, 1fr) 12rem; align-items: center; gap: 1.4rem; padding: 2rem; }
   .pricing-faq { grid-template-columns: minmax(15rem, .8fr) minmax(0, 1.2fr); gap: 4rem; padding: 4.5rem max(2rem, calc((100% - 80rem) / 2)); }
   .pricing-bottom { padding: 4.5rem 2rem; }
+}
+
+@media (min-width:1200px) {
+  .plan-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
 @media (max-width: 380px) {
