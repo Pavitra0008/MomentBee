@@ -17,6 +17,35 @@
     </div>
   </section>
 
+  <section class="settings-section" aria-labelledby="plan-title">
+    <div class="settings-section__heading"><div><h2 id="plan-title">Current plan</h2><p>View your subscription dates and photo allowance.</p></div></div>
+    @if (!auth.isAuthenticated) {
+      <p class="settings-note">Sign in to view your plan.</p>
+    } @else if (planLoading()) {
+      <p class="settings-note" role="status">Loading your plan…</p>
+    } @else if (planError()) {
+      <div class="plan-content"><p role="alert">We couldn’t load your plan.</p><button class="secondary-button" type="button" (click)="loadPlan()">Try again</button></div>
+    } @else if (plan(); as current) {
+      <div class="plan-content">
+        <div class="plan-heading"><strong class="plan-name">{{ current.planCode }}</strong><span class="plan-status" [class.plan-status--active]="current.status === 'active'">{{ current.status }}</span></div>
+        <dl class="plan-dates">
+          <div><dt>Plan start date</dt><dd>{{ current.startsAt | date:'mediumDate' }}</dd></div>
+          <div><dt>Plan end date</dt><dd>{{ current.endsAt ? (current.endsAt | date:'mediumDate') : 'No end date' }}</dd></div>
+        </dl>
+        @if (current.photoLimit !== null) {
+          <div class="plan-usage">
+            <p><strong>Photo usage</strong><span>{{ current.photosUsed | number }} / {{ current.photoLimit | number }}</span></p>
+            <progress [value]="current.photosUsed" [max]="current.photoLimit" aria-label="Photo allowance used"></progress>
+            <small>{{ current.photosRemaining | number }} photos remaining</small>
+          </div>
+        }
+        <a class="plan-link" routerLink="/pricing">View plans</a>
+      </div>
+    } @else {
+      <div class="plan-content"><p>No plan has been assigned to this account yet.</p><a class="plan-link" routerLink="/pricing">View plans</a></div>
+    }
+  </section>
+
   <section class="settings-section" aria-labelledby="appearance-title">
     <div class="settings-section__heading"><div><h2 id="appearance-title">Appearance</h2><p>Choose how MomentBee looks on this device.</p></div></div>
     <div class="theme-picker" role="group" aria-label="Account color theme">

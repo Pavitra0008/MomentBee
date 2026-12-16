@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 
-const API_BASE_URL = 'http://localhost:7001';
+import { API_BASE_URL } from '../api-config';
 
 export interface ApiEvent {
   id: string;
@@ -30,7 +30,7 @@ export interface DownloadJobResponse { jobId: string; status: 'queued' | 'proces
 
 export function eventApiErrorMessage(error: unknown): string {
   if (!(error instanceof HttpErrorResponse)) return error instanceof Error ? error.message : 'An unexpected error occurred. Please try again.';
-  if (error.status === 0) return 'The MomentBee API at http://localhost:7001 could not be reached. Start the backend Docker container, then retry.';
+  if (error.status === 0) return 'The MomentBee API could not be reached. Check your connection and try again.';
   if (error.status === 401) return 'Your sign-in has expired. Sign in again, then retry.';
   if (error.status === 404) return 'The event was not found by the API. Refresh the dashboard and retry.';
   const detail = typeof error.error?.error === 'string' ? error.error.error : typeof error.error?.title === 'string' ? error.error.title : '';

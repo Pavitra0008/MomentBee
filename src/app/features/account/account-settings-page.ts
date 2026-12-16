@@ -1,7 +1,9 @@
 import { Component, inject, signal } from '@angular/core';
+import { DatePipe, DecimalPipe } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { ThemeService } from '../../core/theme.service';
+import { AccountPlan, AccountPlanService } from '../../core/account/account-plan.service';
 
 interface AccountPreferences {
   eventUpdates: boolean;
@@ -10,7 +12,7 @@ interface AccountPreferences {
 
 @Component({
   selector: 'app-account-settings-page',
-  imports: [RouterLink],
+  imports: [RouterLink, DatePipe, DecimalPipe],
   templateUrl: './account-settings-page.html',
   styleUrl: './account-settings-page.scss',
 })
@@ -18,8 +20,28 @@ export class AccountSettingsPage {
   protected readonly auth = inject(AuthService);
   protected readonly theme = inject(ThemeService);
   private readonly router = inject(Router);
+  private readonly planService = inject(AccountPlanService);
+  protected readonly plan = signal<AccountPlan | null>(null);
+  protected readonly planLoading = signal(false);
+  protected readonly planError = signal(false);
   protected readonly preferences = signal<AccountPreferences>(this.readPreferences());
   protected readonly saved = signal(false);
+
+  constructor() {
+    if (this.auth.isAuthenticated) void this.loadPlan();
+  }
+
+  protected async loadPlan(): Promise<void> {
+    this.planLoading.set(true);
+    this.planError.set(false);
+    try {
+      this.plan.set(await this.planService.getPlan());
+    } catch {
+      this.planError.set(true);
+    } finally {
+      this.planLoading.set(false);
+    }
+  }
 
   protected togglePreference(key: keyof AccountPreferences): void {
     this.preferences.update((current) => ({ ...current, [key]: !current[key] }));

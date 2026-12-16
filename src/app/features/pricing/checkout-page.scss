@@ -64,6 +64,17 @@
 .checkout-invalid { max-width:38rem; margin:3rem auto; padding:2rem; }
 .checkout-invalid>span { color:#a5684a; font-size:1.5rem; }
 .checkout-invalid h1 { margin-top:.7rem; font-size:2.5rem; }
+.billing-form { display:grid; gap:1rem; margin-top:1.2rem; }
+.billing-field { display:grid; gap:.4rem; }
+.billing-field label { font-size:.85rem; font-weight:650; }
+.billing-field label span { color:#956047; }
+.billing-field .optional { color:#746b64; font-weight:400; }
+.billing-field input { box-sizing:border-box; width:100%; min-height:2.75rem; padding:.65rem .8rem; border:1px solid #d8ccc2; border-radius:.6rem; background:#fffdfa; color:#292522; font:inherit; }
+.billing-field input:focus { outline:2px solid #a5684a; outline-offset:2px; }
+.billing-field input[aria-invalid="true"] { border-color:#a83131; }
+.field-error { color:#a83131; font-size:.75rem; }
+.billing-review { justify-self:start; padding:.7rem 1rem; border:0; border-radius:.6rem; background:#88543c; color:white; font:inherit; font-weight:650; cursor:pointer; }
+.billing-success { margin:0; color:#35603d; font-size:.85rem; }
 
 @media(min-width:760px) {
   .checkout-page { padding:2rem 2rem 5rem; }

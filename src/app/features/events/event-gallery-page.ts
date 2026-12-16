@@ -1,4 +1,5 @@
 import { Component, OnDestroy, computed, inject, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { DecimalPipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { EventStatus, MomentEvent, readCreatedEvents, sampleEvents } from './event-data';
@@ -179,6 +180,7 @@ export class EventGalleryPage implements OnDestroy {
         this.photos.update((photos) => photos.map((item) => item.id === photo.id
           ? { ...item, state: objectUploaded ? 'processing' : 'ready', progress: objectUploaded ? 90 : 0 }
           : item));
+        if (!objectUploaded && error instanceof HttpErrorResponse && (error.status === 403 || error.status === 409)) break;
       }
     }
     this.errors.set(failed);
@@ -208,5 +210,3 @@ export class EventGalleryPage implements OnDestroy {
     for (const photo of this.photos()) URL.revokeObjectURL(photo.url);
   }
 }
-
-

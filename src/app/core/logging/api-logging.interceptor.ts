@@ -3,11 +3,12 @@ import { HttpErrorResponse, HttpEvent, HttpInterceptorFn, HttpResponse } from '@
 import { inject } from '@angular/core';
 import { tap } from 'rxjs';
 import { ApiDiagnosticsService } from './api-diagnostics.service';
+import { isMomentBeeApiUrl } from '../api-config';
 
 export const apiLoggingInterceptor: HttpInterceptorFn = (request, next) => {
   // Signed R2 URLs are external storage requests, not API calls. Adding the
   // correlation header forces an extra CORS preflight that the bucket rejects.
-  if (!request.url.startsWith('http://localhost:7001/')) return next(request);
+  if (!isMomentBeeApiUrl(request.url)) return next(request);
 
   const diagnostics = inject(ApiDiagnosticsService);
   const requestId = typeof crypto !== 'undefined' && 'randomUUID' in crypto
