@@ -434,3 +434,15 @@ html[data-theme='dark'] .theme-option small,
 html[data-theme='dark'] .settings-section__heading p,
 html[data-theme='dark'] .setting-row p { color:#bdcbd5; }
 html[data-theme='dark'] .switch[aria-checked='true'] { background:#178582; }
+html[data-palette='orchid'] .plan-card__action { border-color:#ff5841; background:#ff5841; }
+html[data-palette='orchid'] .plan-card-link:hover .plan-card__action { background:#e84934; }
+html[data-palette='orchid'] .plan-card-link:hover .plan-card { border-color:#c53678; }
+html[data-palette='bluegrey'] .plan-card__action { border-color:#587f99; background:#587f99; }
+html[data-palette='bluegrey'] .plan-card-link:hover .plan-card__action { background:#466b84; }
+html[data-palette='bluegrey'] .plan-card-link:hover .plan-card { border-color:#96c2db; }
+html[data-palette='berry'] .plan-card__action { border-color:#970747; background:#970747; }
+html[data-palette='berry'] .plan-card-link:hover .plan-card__action { background:#7d063b; }
+html[data-palette='berry'] .plan-card-link:hover .plan-card { border-color:#970747; }
+html[data-theme='dark'] .plan-card__action { border-color:#178582; background:#178582; }
+html[data-theme='dark'] .plan-card-link:hover .plan-card__action { background:#116f6c; }
+html[data-theme='dark'] .plan-card-link:hover .plan-card { border-color:#bfa181; }

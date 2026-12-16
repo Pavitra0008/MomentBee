@@ -21,6 +21,7 @@
     <div class="rate-note"><span aria-hidden="true">✳</span><div><strong>Draft annual pricing</strong><p>These annual prices and photo allowances are planning figures. MomentBee checkout, billing, and plan limits are not active yet.</p></div></div>
     <div class="plan-grid">
       @for (plan of photographerPlans; track plan.name) {
+        <a class="plan-card-link" [routerLink]="['/checkout']" [queryParams]="{ plan: plan.id }" [attr.aria-label]="'Choose the ' + plan.name + ' plan'">
         <article class="plan-card" [class.plan-card--featured]="plan.featured">
           @if (plan.featured) { <span class="plan-card__badge">Most popular</span> }
           <p class="plan-card__audience">{{ plan.audience }}</p>
@@ -28,11 +29,12 @@
           <p class="plan-card__price">{{ plan.annualPrice }} <span>/ year</span></p>
           <p class="plan-card__limit">{{ plan.photoLimit }}</p>
           <p class="plan-card__description">{{ plan.description }}</p>
-          <a class="plan-card__action" routerLink="/join">{{ plan.action }} <span aria-hidden="true">↗</span></a>
+          <span class="plan-card__action">Choose plan <span aria-hidden="true">↗</span></span>
           <div class="plan-card__divider"></div>
           <p class="plan-card__includes">Gallery tools included</p>
           <ul>@for (feature of plan.features; track feature) { <li>{{ feature }}</li> }</ul>
         </article>
+        </a>
       }
     </div>
     <p class="pricing-footnote">Prices are annual planning rates. No payment is collected and photo limits are not yet enforced.</p>

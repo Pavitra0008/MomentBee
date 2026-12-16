@@ -6,6 +6,7 @@ export const routes: Routes = [
   { path: 'how-it-works', title: 'How It Works | MomentBee 🐝', loadComponent: () => import('./features/how-it-works/how-it-works-page').then((page) => page.HowItWorksPage) },
   { path: 'photographer-benefits', title: 'For Photographers | MomentBee 🐝', loadComponent: () => import('./features/photographer/photographer-benefits-page').then((page) => page.PhotographerBenefitsPage) },
   { path: 'pricing', title: 'Plans & Pricing | MomentBee 🐝', loadComponent: () => import('./features/pricing/pricing-page').then((page) => page.PricingPage) },
+  { path: 'checkout', title: 'Review Your Plan | MomentBee 🐝', loadComponent: () => import('./features/pricing/checkout-page').then((page) => page.CheckoutPage) },
   { path: 'about', title: 'About MomentBee 🐝', loadComponent: () => import('./features/about/about-page').then((page) => page.AboutPage) },
   { path: 'faqs', title: 'Frequently Asked Questions | MomentBee 🐝', loadComponent: () => import('./features/faqs/faqs-page').then((page) => page.FaqsPage) },
   { path: 'help', title: 'Help & Support | MomentBee 🐝', loadComponent: () => import('./features/help/help-page').then((page) => page.HelpPage) },

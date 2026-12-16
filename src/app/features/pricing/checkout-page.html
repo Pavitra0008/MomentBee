@@ -1,0 +1,54 @@
+<main class="checkout-page">
+  <div class="checkout-shell">
+    <a class="checkout-back" routerLink="/pricing">← Back to plans</a>
+
+    @if (selectedPlan(); as plan) {
+      <header class="checkout-heading">
+        <p class="eyebrow">Plan selection</p>
+        <h1>Review your <em>plan.</em></h1>
+        <p>Check the details below. Your selection won’t activate or charge you while payments are being prepared.</p>
+      </header>
+
+      <ol class="checkout-steps" aria-label="Checkout progress">
+        <li class="checkout-step checkout-step--active"><span>1</span><div><strong>Plan</strong><small>Selected</small></div></li>
+        <li class="checkout-step"><span>2</span><div><strong>Payment</strong><small>Coming soon</small></div></li>
+        <li class="checkout-step"><span>3</span><div><strong>Confirmation</strong><small>Not started</small></div></li>
+      </ol>
+
+      <div class="checkout-layout">
+        <section class="checkout-main" aria-labelledby="payment-title">
+          <article class="checkout-panel">
+            <div class="panel-heading"><span class="panel-icon" aria-hidden="true">01</span><div><h2 id="payment-title">Payment method</h2><p>Payment is not available in this preview.</p></div></div>
+            <div class="payment-coming-soon"><span class="payment-lock" aria-hidden="true">⌑</span><div><strong>Secure checkout is being prepared</strong><p>Card and UPI payment will be added here after MomentBee billing is connected. You won’t be charged or subscribed from this page.</p></div></div>
+            <div class="payment-options" aria-label="Planned payment methods"><span class="payment-option payment-option--muted">Card</span><span class="payment-option payment-option--muted">UPI</span><span class="payment-option payment-option--muted">Net banking</span></div>
+            <button class="checkout-submit" type="button" disabled>Payments coming soon <span aria-hidden="true">→</span></button>
+            <p class="checkout-legal">Final billing details and applicable taxes will be shown before any payment is collected.</p>
+          </article>
+
+          <article class="checkout-panel billing-panel">
+            <div class="panel-heading"><span class="panel-icon" aria-hidden="true">02</span><div><h2>Account</h2><p>Plan access will belong to the photographer account.</p></div></div>
+            @if (auth.isAuthenticated) {
+              <div class="account-summary"><span class="account-avatar" aria-hidden="true">{{ auth.firstName?.charAt(0)?.toUpperCase() || 'M' }}</span><div><strong>{{ auth.photographer()?.displayName }}</strong><span>{{ auth.photographer()?.email || 'No email provided' }}</span></div><span class="account-connected">Signed in</span></div>
+            } @else {
+              <div class="account-summary account-summary--guest"><span class="account-avatar" aria-hidden="true">@</span><div><strong>Sign-in will be needed at launch</strong><span>You can review this plan without an account for now.</span></div></div>
+            }
+          </article>
+        </section>
+
+        <aside class="order-summary" aria-labelledby="summary-title">
+          <div class="summary-heading"><p class="eyebrow">Order summary</p><h2 id="summary-title">{{ plan.name }} plan</h2><p>{{ plan.audience }}</p></div>
+          <div class="summary-price"><strong>{{ plan.annualPrice }}</strong><span>per year</span></div>
+          <div class="summary-volume"><span aria-hidden="true">▧</span><div><strong>{{ plan.photoLimit }}</strong><small>Annual photo allowance</small></div></div>
+          <div class="summary-divider"></div>
+          <p class="summary-includes">Included with this plan</p>
+          <ul>@for (feature of plan.features; track feature) { <li><span aria-hidden="true">✓</span>{{ feature }}</li> }</ul>
+          <div class="summary-total"><span>Due today</span><strong>₹0</strong></div>
+          <p class="summary-note">No payment will be collected. The displayed annual price is a draft until MomentBee subscriptions launch.</p>
+          <a class="summary-change" routerLink="/pricing">Change plan</a>
+        </aside>
+      </div>
+    } @else {
+      <section class="checkout-invalid"><span aria-hidden="true">✳</span><h1>Choose a plan to continue.</h1><p>We couldn’t find that plan selection. Return to pricing and select one of the available plans.</p><a class="checkout-submit checkout-submit--link" routerLink="/pricing">View plans <span aria-hidden="true">→</span></a></section>
+    }
+  </div>
+</main>
