@@ -89,3 +89,13 @@ h2 { margin: 0; font-size: 1.25rem; letter-spacing: -.03em; }
 .cover-help { font-size: .85rem; line-height: 1.5; }
 .cover-action { justify-self: start; margin-top: .5rem; padding: .45rem .7rem; border: 1px solid currentColor; border-radius: .55rem; background: transparent; color: inherit; font-size: .78rem; font-weight: 700; cursor: pointer; }
 .cover-action:disabled { opacity: .6; cursor: default; }
+.photo-scroll {
+  max-height: min(65vh, 34rem);
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-gutter: stable;
+  padding: .2rem .35rem .2rem .2rem;
+  align-content: start;
+}
+.photo-scroll:focus-visible { outline: 2px solid #087f83; outline-offset: 2px; }
+@media (max-width: 600px) { .photo-scroll { max-height: 55vh; } }
