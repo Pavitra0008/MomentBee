@@ -18,7 +18,7 @@
   </div>
 
   @if (audience() === 'photographers') {
-    <div class="rate-note"><span aria-hidden="true">✳</span><div><strong>Draft annual pricing</strong><p>These annual prices and photo allowances are planning figures. MomentBee checkout, billing, and plan limits are not active yet.</p></div></div>
+    <div class="rate-note"><span aria-hidden="true">✳</span><div><strong>Annual plans</strong><p>Choose a plan for 12 months of access. Payment is collected securely through Razorpay.</p></div></div>
     <div class="plan-grid">
       @for (plan of photographerPlans; track plan.name) {
         <a class="plan-card-link" [routerLink]="['/checkout']" [queryParams]="{ plan: plan.id }" [attr.aria-label]="'Choose the ' + plan.name + ' plan'">
@@ -37,7 +37,7 @@
         </a>
       }
     </div>
-    <p class="pricing-footnote">Prices are annual planning rates. No payment is collected and photo limits are not yet enforced.</p>
+    <p class="pricing-footnote">Prices are for one year of access. Photo allowances apply to your active plan.</p>
   } @else {
     <section class="guest-panel">
       <div class="guest-panel__mark" aria-hidden="true">✳</div>
@@ -56,9 +56,9 @@
 <section class="pricing-faq">
   <div class="pricing-faq__intro"><p class="eyebrow">A few helpful details</p><h2>Good to know<br /><em>before you begin.</em></h2></div>
   <div class="faq-list">
-    <details open><summary>Can I purchase a plan now?</summary><p>Not yet. The prices shown are draft annual rates. Checkout, billing, and photo-limit enforcement will be enabled before subscriptions launch.</p></details>
+    <details open><summary>How do I purchase a plan?</summary><p>Choose a plan, sign in and complete Razorpay checkout. Your plan becomes available after payment is verified.</p></details>
     <details><summary>Do guests need to pay to view photos?</summary><p>Guests can open a shared gallery without buying a plan. The photographer controls which photos and download options are available.</p></details>
-    <details><summary>Can I try MomentBee before choosing a plan?</summary><p>Yes. You can create an account and explore the event dashboard while we prepare the paid plans.</p></details>
+    <details><summary>Can I explore before choosing a plan?</summary><p>You can create an account and explore the dashboard. An active plan is required to upload photos.</p></details>
   </div>
 </section>
 
