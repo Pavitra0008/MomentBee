@@ -1,3 +1,4 @@
+import { mergeGalleryItems } from './gallery-items';
 import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { EventStatus, MomentEvent, readCreatedEvents, sampleEvents } from '../events/event-data';
@@ -32,6 +33,9 @@ export class GuestGalleryPage {
   protected readonly event = signal<MomentEvent | null>(this.shareToken ? null : [...readCreatedEvents(), ...sampleEvents].find((item) => item.id === this.eventId) ?? null);
   protected readonly galleryLoading = signal(!this.event() && !!this.eventId);
   protected readonly galleryError = signal(false);
+  protected readonly nextCursor = signal<string | null>(null);
+  protected readonly loadingMore = signal(false);
+  protected readonly moreError = signal(false);
   protected readonly studio = signal<PublicStudio | null>(null);
   protected logoSrc(path: string): string { return new URL(path, API_BASE_URL).toString(); }
   protected readonly photos = signal<GuestPhoto[]>(this.event()?.sample ? photoSamples : []);
@@ -69,13 +73,14 @@ export class GuestGalleryPage {
         date: eventDate ? eventDate.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) : 'Celebration gallery',
         location: gallery.location ?? 'Shared gallery',
         status: 'live',
-        photoCount: gallery.photos.length,
+        photoCount: gallery.photoCount ?? gallery.photos.length,
         cover: gallery.coverUrl ? new URL(gallery.coverUrl, API_BASE_URL).toString() : '',
         access: 'link',
         eventType: gallery.eventType ?? undefined,
         timezone: gallery.timezone,
       });
       this.studio.set(gallery.studio ?? null);
+      this.nextCursor.set(gallery.nextCursor ?? null);
       this.photos.set(gallery.photos.filter((photo) => !!photo.imageUrl).map((photo) => ({
         id: photo.id,
         src: new URL(photo.imageUrl!, API_BASE_URL).toString(),
@@ -90,6 +95,29 @@ export class GuestGalleryPage {
     }
   }
 
+  protected async loadMore(): Promise<void> {
+    const cursor = this.nextCursor();
+    if (!cursor || !this.eventId || !this.shareToken || this.loadingMore()) return;
+    this.loadingMore.set(true);
+    this.moreError.set(false);
+    try {
+      const gallery = await this.eventApi.getPublicGallery(this.shareToken, this.eventId, cursor);
+      if (gallery.id.toLowerCase() !== this.eventId.toLowerCase()) throw new Error('Gallery mismatch.');
+      const additions = gallery.photos.filter(photo => !!photo.imageUrl).map(photo => ({
+        id: photo.id,
+        src: new URL(photo.imageUrl!, API_BASE_URL).toString(),
+        thumbSrc: new URL(photo.thumbnailUrl ?? photo.imageUrl!, API_BASE_URL).toString(),
+        alt: photo.filename ?? 'Photo from this event',
+        category: 'All moments',
+      }));
+      this.photos.update(current => mergeGalleryItems(current, additions));
+      this.nextCursor.set(gallery.nextCursor ?? null);
+    } catch {
+      this.moreError.set(true);
+    } finally {
+      this.loadingMore.set(false);
+    }
+  }
   protected selectCategory(category: string): void { this.selectedCategory.set(category); }
   protected isPhotoSelected(photoId: string): boolean { return this.selectedPhotoIds().includes(photoId); }
 
@@ -151,4 +179,3 @@ export class GuestGalleryPage {
 
   protected statusLabel(status: EventStatus): string { return status === 'upcoming' ? 'Coming up' : status === 'live' ? 'Happening now' : 'Celebration'; }
 }
-

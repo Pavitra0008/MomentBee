@@ -25,7 +25,7 @@ export interface PublicGalleryPhoto { id: string; filename: string | null; uploa
 export interface EventPhoto { id: string; filename: string | null; contentType: string; sizeBytes: number; gallerySizeBytes: number | null; uploadedAt: string; imageUrl: string; thumbnailUrl: string; }
 export interface EventPhotoPage { items: EventPhoto[]; nextCursor: string | null; hasMore: boolean; }
 export interface PublicStudio { name: string | null; contactEmail: string | null; website: string | null; logoUrl: string | null; }
-export interface PublicGallery { id: string; name: string; location: string | null; eventType: string | null; eventDate: string | null; timezone: string; photos: PublicGalleryPhoto[]; studio: PublicStudio | null; coverUrl: string | null; }
+export interface PublicGallery { id: string; name: string; location: string | null; eventType: string | null; eventDate: string | null; timezone: string; photos: PublicGalleryPhoto[]; studio: PublicStudio | null; coverUrl: string | null; photoCount?: number; nextCursor?: string | null; hasMore?: boolean; }
 export interface ShareLinkResponse { token: string; expiresAt: string | null; }
 export interface PhotoUploadUrl { photoId: string; uploadUrl: string; contentType: string; uploadUrlExpiresAt: string; }
 export interface PhotoProcessingStatus { status: 'uploading' | 'uploaded' | 'processing' | 'ready' | 'failed' | 'deleting' | 'deleted'; gallerySizeBytes: number | null; }
@@ -76,9 +76,11 @@ export class EventApiService {
     return firstValueFrom(this.http.post<ShareLinkResponse>(`${API_BASE_URL}/api/events/${encodeURIComponent(eventId)}/share-link`, { expiresInDays }));
   }
 
-  getPublicGallery(token: string, eventId?: string): Promise<PublicGallery> {
+  getPublicGallery(token: string, eventId?: string, cursor?: string | null): Promise<PublicGallery> {
     const eventPath = eventId ? `${encodeURIComponent(eventId)}/` : '';
-    return firstValueFrom(this.http.get<PublicGallery>(`${API_BASE_URL}/api/gallery/${eventPath}${encodeURIComponent(token)}`));
+    const params: Record<string, string> = { pageSize: '50' };
+    if (cursor) params['cursor'] = cursor;
+    return firstValueFrom(this.http.get<PublicGallery>(`${API_BASE_URL}/api/gallery/${eventPath}${encodeURIComponent(token)}`, { params }));
   }
 
   createPhotoUploadUrl(eventId: string, file: File, contentType: string): Promise<PhotoUploadUrl> {

@@ -93,4 +93,4 @@
 .guest-studio { display:flex; align-items:center; gap:.7rem; min-width:0; }
 .guest-studio img { width:2.75rem; height:2.75rem; object-fit:contain; border-radius:.5rem; }
 .guest-studio strong { overflow-wrap:anywhere; font-size:1.1rem; }
-.guest-footer { flex-wrap:wrap; gap:.8rem; }
+.guest-footer { flex-wrap:wrap; gap:.8rem; }.gallery-pagination { display: grid; justify-items: center; gap: .75rem; margin: 2rem 0; }
