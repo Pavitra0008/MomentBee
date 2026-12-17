@@ -25,14 +25,15 @@
         <label>Public contact email <input type="email" formControlName="contactEmail" maxlength="320" placeholder="hello@studio.com" /></label>
         <label>Website <input type="url" formControlName="website" maxlength="500" placeholder="https://studio.com" /></label>
         @if (brandingForm.invalid && brandingForm.touched) { <p role="alert">Enter a valid email and an HTTPS website URL.</p> }
-        <button class="save-button" type="submit" [disabled]="brandingBusy()">Save branding</button>
+        <div class="branding-logo">
+          @if (logoPreview(); as preview) { <img [src]="preview" alt="Selected studio logo preview" /> }
+          @else if (showSavedLogo) { <img [src]="logoUrl()" alt="Your studio logo" /> }
+          <label>Studio logo or photo <input type="file" accept="image/png,image/jpeg,image/webp" [disabled]="brandingBusy()" (change)="selectLogo($event)" /></label>
+          <small>PNG, JPEG or WebP · up to 2 MB. Appears on shared guest galleries.</small>
+          @if (logoPreview() || showSavedLogo) { <button class="secondary-button" type="button" [disabled]="brandingBusy()" (click)="removeLogo()">Remove logo</button> }
+        </div>
+        <button class="save-button" type="submit" [disabled]="brandingBusy()">{{ brandingBusy() ? 'Saving…' : 'Save branding' }}</button>
       </form>
-      <div class="branding-logo">
-        @if (hasLogo()) { <img [src]="logoUrl()" alt="Your studio logo" /> }
-        <label>Upload logo <input type="file" accept="image/png,image/jpeg,image/webp" [disabled]="brandingBusy()" (change)="uploadLogo($event)" /></label>
-        <small>PNG, JPEG or WebP · up to 2 MB</small>
-        @if (hasLogo()) { <button class="secondary-button" type="button" [disabled]="brandingBusy()" (click)="removeLogo()">Remove logo</button> }
-      </div>
     } @else if (auth.isAuthenticated) {
       <button class="secondary-button branding-retry" type="button" [disabled]="brandingBusy()" (click)="loadBranding()">Retry loading branding</button>
     }
