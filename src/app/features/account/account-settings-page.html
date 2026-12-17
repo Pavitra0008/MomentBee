@@ -59,7 +59,7 @@
     @if (watermarkMessage()) { <p class="settings-note" role="status">{{ watermarkMessage() }}</p> }
   </section>
   <section class="settings-section" aria-labelledby="plan-title">
-    <div class="settings-section__heading"><div><h2 id="plan-title">Current plan</h2><p>View your subscription dates and photo allowance.</p></div></div>
+    <div class="settings-section__heading"><div><h2 id="plan-title">Current plan</h2><p>View your subscription, benefits and photo allowance.</p></div></div>
     @if (!auth.isAuthenticated) {
       <p class="settings-note">Sign in to view your plan.</p>
     } @else if (planLoading()) {
@@ -68,8 +68,15 @@
       <div class="plan-content"><p role="alert">We couldn’t load your plan.</p><button class="secondary-button" type="button" (click)="loadPlan()">Try again</button></div>
     } @else if (plan(); as current) {
       <div class="plan-content">
-        <div class="plan-heading"><strong class="plan-name">{{ current.planCode }}</strong><span class="plan-status" [class.plan-status--active]="current.status === 'active'">{{ current.status }}</span></div>
+        <div class="plan-heading"><strong class="plan-name">{{ planDetails()?.name || current.planCode }}</strong><span class="plan-status" [class.plan-status--active]="current.status === 'active'">{{ current.status }}</span></div>
+        @if (planDetails(); as details) {
+          <p class="plan-description">{{ details.description }}</p>
+        }
         <dl class="plan-dates">
+          @if (planDetails(); as details) {
+            <div><dt>Billing period</dt><dd>Annual</dd></div>
+            <div><dt>Standard list price</dt><dd>{{ details.annualPrice }} / year</dd></div>
+          }
           <div><dt>Plan start date</dt><dd>{{ current.startsAt | date:'mediumDate' }}</dd></div>
           <div><dt>Plan end date</dt><dd>{{ current.endsAt ? (current.endsAt | date:'mediumDate') : 'No end date' }}</dd></div>
         </dl>
@@ -78,6 +85,16 @@
             <p><strong>Photo usage</strong><span>{{ current.photosUsed | number }} / {{ current.photoLimit | number }}</span></p>
             <progress [value]="current.photosUsed" [max]="current.photoLimit" aria-label="Photo allowance used"></progress>
             <small>{{ current.photosRemaining | number }} photos remaining</small>
+          </div>
+        }
+        @if (planDetails(); as details) {
+          <div class="plan-benefits"><strong>Included benefits</strong>
+            <ul>@for (feature of details.features; track feature) { <li>{{ feature }}</li> }</ul>
+          </div>
+        }
+        @if (current.nextPlan; as next) {
+          <div class="plan-next"><strong>Upcoming plan · {{ next.planCode }}</strong>
+            <p>Starts {{ next.startsAt | date:'mediumDate' }}{{ next.endsAt ? ' · Ends ' + (next.endsAt | date:'mediumDate') : '' }}</p>
           </div>
         }
         <a class="plan-link" routerLink="/pricing">View plans</a>

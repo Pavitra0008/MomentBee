@@ -11,6 +11,7 @@ export interface AccountPlan {
   photoLimit: number | null;
   photosUsed: number;
   photosRemaining: number | null;
+  nextPlan?: { planCode: string; startsAt: string; endsAt: string | null } | null;
 }
 
 @Injectable({ providedIn: 'root' })

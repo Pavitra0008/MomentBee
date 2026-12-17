@@ -1,5 +1,6 @@
+import { PHOTOGRAPHER_PLANS } from '../pricing/pricing-plans';
 import { WatermarkService } from '../../core/watermark.service';
-import { Component, inject, OnDestroy, signal } from '@angular/core';
+import { Component, computed, inject, OnDestroy, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { StudioBrandingService } from '../../core/branding/studio-branding.service';
 import { DatePipe, DecimalPipe } from '@angular/common';
@@ -155,6 +156,7 @@ export class AccountSettingsPage implements OnDestroy {
 
   protected get showSavedLogo(): boolean { return this.hasLogo() && !this.removeSavedLogo; }
   protected readonly plan = signal<AccountPlan | null>(null);
+  protected readonly planDetails = computed(() => PHOTOGRAPHER_PLANS.find(p => p.id === this.plan()?.planCode.toLowerCase()) ?? null);
   protected readonly planLoading = signal(false);
   protected readonly planError = signal(false);
   protected readonly preferences = signal<AccountPreferences>(this.readPreferences());
@@ -169,6 +171,7 @@ export class AccountSettingsPage implements OnDestroy {
   }
 
   protected async loadPlan(): Promise<void> {
+    if (this.planLoading()) return;
     this.planLoading.set(true);
     this.planError.set(false);
     try {

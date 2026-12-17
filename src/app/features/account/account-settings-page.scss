@@ -75,3 +75,11 @@ dd { margin:0; overflow-wrap:anywhere; color:#272e2e; }
 .branding-form .save-button, .branding-logo .secondary-button { justify-self:start; }
 .branding-logo img { width:4rem; height:4rem; object-fit:contain; border-radius:.6rem; }
 .branding-retry { margin:0 1.5rem 1rem; }
+.plan-description { margin: 0; color: #596c80; line-height: 1.5; font-size: .9rem; }
+.plan-benefits ul { margin: .5rem 0 0; padding-left: 1.25rem; color: #596c80; font-size: .88rem; line-height: 1.7; }
+.plan-next { padding: .85rem 1rem; border: 1px solid #d8e8e9; background: #eaf5f4; color: #253447; border-radius: .75rem; }
+.plan-next strong { text-transform: capitalize; }
+.plan-next p { margin: .35rem 0 0; font-size: .85rem; }
+:host-context(html[data-theme='dark']) .plan-description,
+:host-context(html[data-theme='dark']) .plan-benefits ul { color: #bac9d2; }
+:host-context(html[data-theme='dark']) .plan-next { background: #29474d; color: #f2f5f7; border-color: #304754; }
