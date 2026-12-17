@@ -1,5 +1,6 @@
-<div class="site-shell" [class.site-shell--guest]="guestView()">
-  @if (!guestView() && !dashboardView()) { <app-site-header /> }
-  <main class="site-shell__content"><router-outlet /></main>
-  @if (!guestView() && !dashboardView()) { <app-site-footer /> }
+<div class="site-shell" [class.site-shell--guest]="guestView()" [class.site-shell--workspace]="workspaceView()">
+  @if (workspaceView()) { <app-workspace-nav /> }
+  @if (!guestView() && !workspaceView()) { <app-site-header /> }
+  <div class="site-shell__content"><router-outlet /></div>
+  @if (!guestView() && !workspaceView()) { <app-site-footer /> }
 </div>

@@ -3,26 +3,33 @@ import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { SiteFooter } from '../site-footer/site-footer';
+import { WorkspaceNav } from '../workspace-nav/workspace-nav';
+import { AuthService } from '../../core/auth/auth.service';
 import { SiteHeader } from '../site-header/site-header';
 
 @Component({
   selector: 'app-site-layout',
-  imports: [RouterOutlet, SiteHeader, SiteFooter],
+  imports: [RouterOutlet, SiteHeader, SiteFooter, WorkspaceNav],
   templateUrl: './site-layout.html',
   styleUrl: './site-layout.scss',
 })
 export class SiteLayout {
   private readonly router = inject(Router);
+  private readonly auth = inject(AuthService);
   private readonly destroyRef = inject(DestroyRef);
   protected readonly guestView = signal(this.router.url.startsWith('/g/'));
-  protected readonly dashboardView = signal(this.isDashboard(this.router.url));
-  private isDashboard(url: string): boolean { return url.split(/[?#]/, 1)[0].replace(/\/$/, '') === '/dashboard'; }
+  protected readonly workspaceView = signal(this.isWorkspace(this.router.url));
+  private isWorkspace(url: string): boolean {
+    const path = url.split(/[?#]/, 1)[0].replace(/\/$/, '');
+    return this.auth.isAuthenticated && (path === '/dashboard' || path.startsWith('/dashboard/')
+      || path.startsWith('/account/') || ['/pricing', '/checkout', '/help'].includes(path));
+  }
 
   constructor() {
     this.router.events.pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd), takeUntilDestroyed(this.destroyRef))
       .subscribe((event) => {
         this.guestView.set(event.urlAfterRedirects.startsWith('/g/'));
-        this.dashboardView.set(this.isDashboard(event.urlAfterRedirects));
+        this.workspaceView.set(this.isWorkspace(event.urlAfterRedirects));
       });
   }
 }

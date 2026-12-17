@@ -1,3 +1,8 @@
 :host { display: block; min-height: 100%; }
 .site-shell { display: flex; min-height: 100dvh; flex-direction: column; }
 .site-shell__content { flex: 1; }
+
+.site-shell--workspace { display: block; min-height: 100dvh; background: #f2f5f8; }
+.site-shell--workspace .site-shell__content { margin-left: 15rem; padding-top: 4.5rem; min-height: 100dvh; min-width: 0; }
+:host-context(html[data-theme='dark']) .site-shell--workspace { background: #14232e; }
+@media (max-width: 899px) { .site-shell--workspace .site-shell__content { margin-left: 0; } }

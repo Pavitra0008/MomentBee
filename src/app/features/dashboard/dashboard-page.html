@@ -1,47 +1,4 @@
-<div class="workspace" (keydown.escape)="closeNavigation()">
-  @if (sidebarOpen()) {
-    <button class="sidebar-scrim" type="button" aria-label="Close navigation" (click)="closeNavigation()"></button>
-  }
-  <aside class="workspace-sidebar" [class.workspace-sidebar--open]="sidebarOpen()">
-    <a class="workspace-brand" routerLink="/dashboard" (click)="closeNavigation()">
-      <img src="favicon.png" alt="" /><span>Moment<strong>Bee</strong></span>
-    </a>
-    <p class="sidebar-label">Workspace</p>
-    <nav class="sidebar-nav" aria-label="Workspace navigation">
-      @for (link of sidebarLinks; track link.url) {
-        <a [routerLink]="link.url" routerLinkActive="sidebar-nav__active" [routerLinkActiveOptions]="{ exact: true }" (click)="closeNavigation()">
-          <span class="sidebar-nav__icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path [attr.d]="icons[link.icon]" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-          {{ link.label }}
-        </a>
-      }
-    </nav>
-    <div class="sidebar-help">
-      <span class="sidebar-help__icon" aria-hidden="true">?</span>
-      <strong>Need a hand?</strong>
-      <p>Find help with galleries and sharing.</p>
-      <a routerLink="/help" (click)="closeNavigation()">Visit help center <span aria-hidden="true">→</span></a>
-    </div>
-  </aside>
-  <div class="workspace-body">
-    <header class="workspace-topbar">
-      <button class="sidebar-toggle" type="button" aria-label="Open workspace navigation" [attr.aria-expanded]="sidebarOpen()" (click)="sidebarOpen.set(!sidebarOpen())">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path [attr.d]="icons['menu']" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-      </button>
-      <div class="workspace-breadcrumb"><span>Workspace</span><span aria-hidden="true">/</span><strong>Dashboard</strong></div>
-      <div class="workspace-profile">
-        <button type="button" class="workspace-profile__button" [attr.aria-expanded]="profileOpen()" (click)="profileOpen.set(!profileOpen())">
-          <span class="workspace-avatar" aria-hidden="true">{{ auth.firstName?.slice(0, 1) || 'M' }}</span>
-          <span>{{ auth.firstName || 'Account' }}</span><span aria-hidden="true">⌄</span>
-        </button>
-        @if (profileOpen()) {
-          <div class="workspace-profile__menu">
-            <a routerLink="/account/settings" (click)="closeNavigation()">Account settings</a>
-            <button type="button" (click)="signOut()">Log out</button>
-          </div>
-        }
-      </div>
-    </header>
-    <main class="dashboard">
+<div class="dashboard">
   <header class="dashboard-head">
     <div class="dashboard-head__copy">
       <p class="eyebrow"><span class="eyebrow__dot"></span> Photographer workspace</p>
@@ -144,7 +101,7 @@
     }
   </section>
   @if (actionError() && !editingEvent() && !deletingEvent()) { <p class="dashboard-action-error" role="alert">{{ actionError() }}</p> }
-</main></div></div>
+</div>
 @if (editingEvent(); as event) {
   <div class="modal-backdrop" (click)="closeDialogs()" (keydown.escape)="closeDialogs()">
     <section class="action-modal" role="dialog" aria-modal="true" aria-labelledby="edit-event-title" (click)="$event.stopPropagation()">
