@@ -157,3 +157,17 @@
 @media (prefers-reduced-motion: reduce) {
   .auth-page--login .companion-bee { display: none; }
 }
+
+.auth-page--login .auth-form-wrap {
+  background-color: var(--auth-surface);
+  background-image:
+    radial-gradient(ellipse at 100% 0%, #a8dedc55, transparent 48%),
+    radial-gradient(ellipse at 0% 100%, #c7e6e344, transparent 42%),
+    radial-gradient(#6eaaaa30 1px, transparent 1px);
+  background-size: auto, auto, 18px 18px;
+}
+:host-context(html[data-theme='dark']) .auth-page--login .auth-form-wrap {
+  background-image: radial-gradient(ellipse at 100% 0%, #39716e55, transparent 48%),
+    radial-gradient(#9ccac523 1px, transparent 1px);
+  background-size: auto, 18px 18px;
+}
