@@ -446,3 +446,12 @@ html[data-palette='berry'] .plan-card-link:hover .plan-card { border-color:#9707
 html[data-theme='dark'] .plan-card__action { border-color:#178582; background:#178582; }
 html[data-theme='dark'] .plan-card-link:hover .plan-card__action { background:#116f6c; }
 html[data-theme='dark'] .plan-card-link:hover .plan-card { border-color:#bfa181; }
+
+/* Default workspace palette */
+html:not([data-theme='dark']):not([data-palette='orchid']):not([data-palette='bluegrey']):not([data-palette='berry']):not([data-palette='lily']):not([data-palette='ocean']):not([data-palette='serenity']) {
+  background: #f2f5f8;
+  color: #253447;
+}
+html:not([data-theme='dark']):not([data-palette='orchid']):not([data-palette='bluegrey']):not([data-palette='berry']):not([data-palette='lily']):not([data-palette='ocean']):not([data-palette='serenity']) body { background: #f2f5f8; color: #253447; }
+:focus-visible { outline-color: #087f83; }
+::selection { background: #c5e9e5; color: #253447; }

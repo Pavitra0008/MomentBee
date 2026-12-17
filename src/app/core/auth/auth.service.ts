@@ -1,7 +1,7 @@
 import { Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, timeout } from 'rxjs';
 import { API_BASE_URL } from '../api-config';
 
 export interface PhotographerProfile { id: string; displayName: string; email: string | null; }
@@ -36,7 +36,7 @@ export class AuthService {
   }
 
   async signInWithGoogle(credential: string): Promise<void> {
-    const result = await firstValueFrom(this.http.post<GoogleLoginResponse>(`${API_BASE_URL}/api/auth/google`, { credential }));
+    const result = await firstValueFrom(this.http.post<GoogleLoginResponse>(`${API_BASE_URL}/api/auth/google`, { credential }).pipe(timeout(30000)));
     if (!result.photographer || this.expiryTime(result.accessToken) <= Date.now()) {
       throw new Error('The server returned an invalid session.');
     }
