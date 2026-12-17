@@ -1,62 +1,47 @@
 <main class="checkout-page">
   <div class="checkout-shell">
     <a class="checkout-back" routerLink="/pricing">← Back to plans</a>
-
     @if (selectedPlan(); as plan) {
       <header class="checkout-heading">
         <p class="eyebrow">Plan selection</p>
         <h1>Review your <em>plan.</em></h1>
-        <p>Check the details below. Your selection won’t activate or charge you while payments are being prepared.</p>
+        <p>Pay securely with Razorpay for one year of MomentBee access.</p>
       </header>
-
       <ol class="checkout-steps" aria-label="Checkout progress">
-        <li class="checkout-step checkout-step--active"><span>1</span><div><strong>Plan</strong><small>Selected</small></div></li>
-        <li class="checkout-step"><span>2</span><div><strong>Payment</strong><small>Coming soon</small></div></li>
-        <li class="checkout-step"><span>3</span><div><strong>Confirmation</strong><small>Not started</small></div></li>
+        <li class="checkout-step"><span>1</span><div><strong>Plan</strong><small>Selected</small></div></li>
+        <li class="checkout-step checkout-step--active"><span>2</span><div><strong>Payment</strong><small>Secure checkout</small></div></li>
+        <li class="checkout-step"><span>3</span><div><strong>Confirmation</strong><small>Verified by server</small></div></li>
       </ol>
-
       <div class="checkout-layout">
-        <section class="checkout-main" aria-labelledby="payment-title">
+        <section class="checkout-main">
           <article class="checkout-panel">
-            <div class="panel-heading"><span class="panel-icon" aria-hidden="true">01</span><div><h2 id="payment-title">Payment method</h2><p>Payment is not available in this preview.</p></div></div>
-            <div class="payment-coming-soon"><span class="payment-lock" aria-hidden="true">⌑</span><div><strong>Secure checkout is being prepared</strong><p>Card and UPI payment will be added here after MomentBee billing is connected. You won’t be charged or subscribed from this page.</p></div></div>
-            <div class="payment-options" aria-label="Planned payment methods"><span class="payment-option payment-option--muted">Card</span><span class="payment-option payment-option--muted">UPI</span><span class="payment-option payment-option--muted">Net banking</span></div>
-            <button class="checkout-submit" type="button" disabled>Payments coming soon <span aria-hidden="true">→</span></button>
-            <p class="checkout-legal">Final billing details and applicable taxes will be shown before any payment is collected.</p>
-          </article>
-
-          <article class="checkout-panel billing-panel">
-            <div class="panel-heading"><span class="panel-icon" aria-hidden="true">02</span><div><h2>Account</h2><p>Plan access will belong to the photographer account.</p></div></div>
+            <div class="panel-heading"><span class="panel-icon" aria-hidden="true">01</span><div><h2>Payment method</h2><p>Choose an available method in Razorpay checkout.</p></div></div>
+            <div class="payment-options"><span class="payment-option">Card</span><span class="payment-option">UPI</span><span class="payment-option">Net banking</span></div>
             @if (auth.isAuthenticated) {
-              <div class="account-summary"><span class="account-avatar" aria-hidden="true">{{ auth.firstName?.charAt(0)?.toUpperCase() || 'M' }}</span><div><strong>{{ auth.photographer()?.displayName }}</strong><span>{{ auth.photographer()?.email || 'No email provided' }}</span></div><span class="account-connected">Signed in</span></div>
+              <form class="billing-form" [formGroup]="billingForm" (ngSubmit)="pay()" novalidate>
+                <div class="billing-field">
+                  <label for="billing-name">Contact name</label>
+                  <input id="billing-name" formControlName="name" autocomplete="name" maxlength="100" [attr.aria-invalid]="invalid('name')">
+                  @if (invalid('name')) { <small class="field-error">Enter a name of at least two characters.</small> }
+                </div>
+                <div class="billing-field">
+                  <label for="billing-email">Contact email</label>
+                  <input id="billing-email" type="email" formControlName="email" autocomplete="email" maxlength="254" [attr.aria-invalid]="invalid('email')">
+                  @if (invalid('email')) { <small class="field-error">Enter a valid email address.</small> }
+                </div>
+                <button class="checkout-submit" type="submit" [disabled]="state() === 'opening' || state() === 'verifying' || state() === 'paid' || state() === 'pending'">
+                  {{ state() === 'opening' ? 'Opening checkout…' : 'Pay ' + plan.annualPrice }} <span aria-hidden="true">→</span>
+                </button>
+              </form>
+              @if (message()) { <p class="checkout-legal" role="status">{{ message() }}</p> }
+              @if (state() === 'paid' || state() === 'pending') { <a class="summary-change" routerLink="/account/settings">View account plan</a> }
             } @else {
-              <div class="account-summary account-summary--guest"><span class="account-avatar" aria-hidden="true">@</span><div><strong>Sign-in will be needed at launch</strong><span>You can review this plan without an account for now.</span></div></div>
+              <p>Sign in to purchase a plan for your photographer account.</p>
+              <a class="checkout-submit checkout-submit--link" routerLink="/login" [queryParams]="{ returnUrl: '/checkout?plan=' + plan.id }">Sign in to pay →</a>
             }
-          </article>
-          <article class="checkout-panel">
-            <div class="panel-heading"><span class="panel-icon" aria-hidden="true">03</span><div><h2>Billing details</h2><p>Enter the details you want on your invoice.</p></div></div>
-            <form class="billing-form" [formGroup]="billingForm" (ngSubmit)="reviewBilling()" novalidate>
-              <div class="billing-field">
-                <label for="billing-name">Full name <span aria-hidden="true">*</span></label>
-                <input id="billing-name" formControlName="name" autocomplete="name" maxlength="100" required [attr.aria-invalid]="invalid('name')" [attr.aria-describedby]="invalid('name') ? 'name-error' : null">
-                @if (invalid('name')) { <small id="name-error" class="field-error">Enter a name between 2 and 100 characters.</small> }
-              </div>
-              <div class="billing-field">
-                <label for="billing-email">Billing email <span aria-hidden="true">*</span></label>
-                <input id="billing-email" type="email" formControlName="email" autocomplete="email" maxlength="254" required [attr.aria-invalid]="invalid('email')" [attr.aria-describedby]="invalid('email') ? 'email-error' : null">
-                @if (invalid('email')) { <small id="email-error" class="field-error">Enter a valid email address.</small> }
-              </div>
-              <div class="billing-field">
-                <label for="billing-gstin">GSTIN <span class="optional">(optional)</span></label>
-                <input id="billing-gstin" formControlName="gstin" maxlength="15" autocapitalize="characters" spellcheck="false" placeholder="15 character GSTIN" [attr.aria-invalid]="invalid('gstin')" [attr.aria-describedby]="invalid('gstin') ? 'gstin-error' : null">
-                @if (invalid('gstin')) { <small id="gstin-error" class="field-error">Enter a valid 15 character GSTIN format.</small> }
-              </div>
-              <button class="billing-review" type="submit">Review billing details</button>
-              @if (billingReviewed()) { <p class="billing-success" role="status">Billing details are valid for this preview.</p> }
-            </form>
+            <p class="checkout-legal">Payment is processed securely by Razorpay. Your plan activates after payment verification.</p>
           </article>
         </section>
-
         <aside class="order-summary" aria-labelledby="summary-title">
           <div class="summary-heading"><p class="eyebrow">Order summary</p><h2 id="summary-title">{{ plan.name }} plan</h2><p>{{ plan.audience }}</p></div>
           <div class="summary-price"><strong>{{ plan.annualPrice }}</strong><span>per year</span></div>
@@ -64,13 +49,13 @@
           <div class="summary-divider"></div>
           <p class="summary-includes">Included with this plan</p>
           <ul>@for (feature of plan.features; track feature) { <li><span aria-hidden="true">✓</span>{{ feature }}</li> }</ul>
-          <div class="summary-total"><span>Due today</span><strong>₹0</strong></div>
-          <p class="summary-note">No payment will be collected. The displayed annual price is a draft until MomentBee subscriptions launch.</p>
+          <div class="summary-total"><span>Due today</span><strong>{{ plan.annualPrice }}</strong></div>
+          <p class="summary-note">One-time payment for 12 months. Additional taxes are not added at checkout.</p>
           <a class="summary-change" routerLink="/pricing">Change plan</a>
         </aside>
       </div>
     } @else {
-      <section class="checkout-invalid"><span aria-hidden="true">✳</span><h1>Choose a plan to continue.</h1><p>We couldn’t find that plan selection. Return to pricing and select one of the available plans.</p><a class="checkout-submit checkout-submit--link" routerLink="/pricing">View plans <span aria-hidden="true">→</span></a></section>
+      <section class="checkout-invalid"><h1>Choose a plan to continue.</h1><a class="checkout-submit checkout-submit--link" routerLink="/pricing">View plans →</a></section>
     }
   </div>
 </main>
