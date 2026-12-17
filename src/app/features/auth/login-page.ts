@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild, signal } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, HostListener, OnDestroy, ViewChild, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { Router } from '@angular/router';
@@ -12,6 +12,11 @@ interface GoogleIdentityApi {
 
 @Component({ selector: 'app-login-page', imports: [RouterLink], templateUrl: './login-page.html', styleUrl: './auth-pages.scss' })
 export class LoginPage implements AfterViewInit, OnDestroy {
+  @ViewChild('page') private page!: ElementRef<HTMLElement>;
+  @ViewChild('landing') private landing!: ElementRef<HTMLElement>;
+  @ViewChild('bee') private bee!: ElementRef<HTMLElement>;
+  protected readonly eyeTransform = signal('translate(0 0)');
+  private resizeObserver?: ResizeObserver;
   @ViewChild('googleButton') private googleButton!: ElementRef<HTMLElement>;
   protected readonly error = signal('');
   protected readonly loading = signal(false);
@@ -19,8 +24,49 @@ export class LoginPage implements AfterViewInit, OnDestroy {
 
   constructor(private readonly auth: AuthService, private readonly router: Router) {}
 
-  ngAfterViewInit(): void { this.initializeGoogleButton(); }
-  ngOnDestroy(): void { if (this.retryTimer) window.clearTimeout(this.retryTimer); }
+  ngAfterViewInit(): void {
+    this.positionBee();
+    this.resizeObserver = new ResizeObserver(() => this.positionBee());
+    this.resizeObserver.observe(this.page.nativeElement);
+    void document.fonts.ready.then(() => this.positionBee());
+    this.initializeGoogleButton();
+  }
+
+  private positionBee(): void {
+    const aside = this.page.nativeElement.getBoundingClientRect();
+    const target = this.landing.nativeElement.getBoundingClientRect();
+    const bee = this.bee.nativeElement;
+    this.page.nativeElement.style.setProperty('--flight-w', `${aside.width}px`);
+    this.page.nativeElement.style.setProperty('--flight-h', `${aside.height}px`);
+    this.page.nativeElement.style.setProperty('--land-x', `${target.left - aside.left + target.width / 2 - bee.offsetWidth / 2}px`);
+    this.page.nativeElement.style.setProperty('--land-y', `${target.top - aside.top - bee.offsetHeight * .72}px`);
+
+    // Cubic curves keep velocity continuous through each turn.
+    const w = aside.width, h = aside.height;
+    const x = target.left - aside.left + target.width / 2;
+    const y = target.top - aside.top - bee.offsetHeight * .22;
+    const paths = [
+      `M ${w*.9} ${h*.16} C ${w*.65} ${h*.02}, ${w*.15} ${h*.16}, ${w*.22} ${h*.48} S ${w*.7} ${h*.75}, ${w*.61} ${h*.42} S ${x+50} ${y-35}, ${x} ${y}`,
+      `M ${w*.8} ${h*.2} C ${w*.4} ${h*.05}, ${w*.1} ${h*.35}, ${w*.35} ${h*.55} S ${w*.2} ${h*.8}, -60 ${h*.55}`,
+      `M -50 ${h*.65} C ${w*.2} ${h*.9}, ${w*.35} ${h*.1}, ${w*.65} ${h*.35} S ${w*.8} ${h*.7}, ${w+60} ${h*.4}`,
+      `M ${w*.4} ${h*.9} C ${w*.8} ${h*.7}, ${w*.7} ${h*.3}, ${w*.3} ${h*.32} S ${w*.15} ${h*.1}, ${w*.35} -60`,
+      `M ${w*.9} ${h*.2} C ${w*.5} ${h*.05}, ${w*.1} ${h*.4}, ${w*.4} ${h*.65} S ${w*.6} ${h*.9}, ${w*.55} ${h+60}`,
+      `M ${w*.08} ${h*.2} C ${w*.35} ${h*.05}, ${w*.8} ${h*.2}, ${w*.65} ${h*.55} S ${w*.55} ${h*.4}, ${w+60} -50`
+    ];
+    const bees = this.page.nativeElement.querySelectorAll<HTMLElement>('.login-bee');
+    bees.forEach((item, index) => item.style.setProperty('offset-path', `path("${paths[index]}")`));
+  }
+
+  @HostListener('document:pointermove', ['$event'])
+  protected followPointer(event: PointerEvent): void {
+    if (event.pointerType === 'touch' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const rect = this.bee.nativeElement.getBoundingClientRect();
+    const dx = event.clientX - (rect.left + rect.width * .7);
+    const dy = event.clientY - (rect.top + rect.height * .54);
+    const distance = Math.hypot(dx, dy) || 1;
+    this.eyeTransform.set(`translate(${(dx / distance * 2).toFixed(2)} ${(dy / distance * 2).toFixed(2)})`);
+  }
+  ngOnDestroy(): void { this.resizeObserver?.disconnect(); if (this.retryTimer) window.clearTimeout(this.retryTimer); }
 
   private initializeGoogleButton(attempt = 0): void {
     const google = (window as Window & { google?: GoogleIdentityApi }).google;

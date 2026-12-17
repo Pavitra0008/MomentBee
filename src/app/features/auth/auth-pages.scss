@@ -21,3 +21,139 @@
 .auth-notice p { margin: .25rem 0 0; }
 :host-context(html[data-theme='dark']) { --auth-ink: #f2f5f7; --auth-muted: #bac9d2; --auth-line: #304754; --auth-accent: #76d7cb; --auth-surface: #1d303c; }
 @media (min-width: 760px) { .auth-page { grid-template-columns: 1fr 1fr; } .auth-brand { margin-bottom: 4rem; } }
+
+.login-bee { position: absolute !important; z-index: 2 !important; top: 12%; right: 12%; width: clamp(3.5rem, 7vw, 5.6rem); pointer-events: none; filter: drop-shadow(0 4px 5px #102e3855); animation: bee-flight 4s ease-in-out infinite; }
+.login-bee svg { display: block; width: 100%; overflow: visible; }
+@keyframes bee-flight {
+  0%, 100% { transform: translate(0, 0) rotate(-7deg); }
+  25% { transform: translate(8px, -10px) rotate(4deg); }
+  50% { transform: translate(0, -16px) rotate(-3deg); }
+  75% { transform: translate(-8px, -6px) rotate(-12deg); }
+}
+@media (prefers-reduced-motion: reduce) { .login-bee { animation: none; } }
+
+.login-bee {
+  top: var(--land-y, 12%) !important;
+  left: var(--land-x, 75%) !important;
+  right: auto !important;
+  width: 3rem;
+  animation: bee-land 3.5s ease-out both;
+}
+@keyframes bee-land {
+  0% { transform: translate(28vw, 8vh) rotate(-18deg); opacity: 0; }
+  12% { opacity: 1; }
+  30% { transform: translate(12vw, -4vh) rotate(8deg); }
+  55% { transform: translate(19vw, 2vh) rotate(-12deg); }
+  78% { transform: translate(5vw, -2vh) rotate(5deg); }
+  92% { transform: translate(3px, -5px) rotate(-5deg); }
+  100% { transform: translate(0, 0) rotate(0); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .login-bee { animation: none; } }
+
+.auth-page--login { position: relative; }
+.auth-page--login .login-bee { z-index: 10 !important; animation-duration: 10s; }
+@keyframes bee-land {
+  0% { transform: translate(calc(var(--flight-w) * .75 - var(--land-x)), calc(var(--flight-h) * .15 - var(--land-y))) rotate(-15deg); opacity: 0; }
+  5% { opacity: 1; }
+  18% { transform: translate(calc(var(--flight-w) * .1 - var(--land-x)), calc(var(--flight-h) * .35 - var(--land-y))) rotate(10deg); }
+  36% { transform: translate(calc(var(--flight-w) * .85 - var(--land-x)), calc(var(--flight-h) * .65 - var(--land-y))) rotate(-12deg); }
+  55% { transform: translate(calc(var(--flight-w) * .3 - var(--land-x)), calc(var(--flight-h) * .78 - var(--land-y))) rotate(8deg); }
+  73% { transform: translate(calc(var(--flight-w) * .65 - var(--land-x)), calc(var(--flight-h) * .25 - var(--land-y))) rotate(-10deg); }
+  90% { transform: translate(8px, -12px) rotate(5deg); }
+  96% { transform: translate(2px, -4px) rotate(-4deg); }
+  100% { transform: translate(0, 0) rotate(0); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .auth-page--login .login-bee { animation: none; } }
+
+.auth-page--login .login-bee { animation-duration: 5s; }
+.auth-page--login .companion-bee {
+  width: 2rem;
+  top: var(--land-y, 12%) !important;
+  left: var(--land-x, 75%) !important;
+  animation-name: companion-land;
+  --offset-x: 0px;
+  --offset-y: 0px;
+  --start-x: .8;
+}
+.companion-bee--1 { --offset-x: -52px !important; --offset-y: -24px !important; --start-x: .15 !important; }
+.companion-bee--2 { --offset-x: 48px !important; --offset-y: -35px !important; --start-x: .9 !important; }
+.companion-bee--3 { --offset-x: -82px !important; --offset-y: -52px !important; --start-x: .35 !important; }
+.companion-bee--4 { --offset-x: 78px !important; --offset-y: -62px !important; --start-x: .7 !important; }
+.companion-bee--5 { --offset-x: 10px !important; --offset-y: -75px !important; --start-x: .05 !important; }
+@keyframes companion-land {
+  0% { opacity: 0; transform: translate(calc(var(--flight-w) * var(--start-x) - var(--land-x)), calc(var(--flight-h) * .12 - var(--land-y))) rotate(-18deg); }
+  8% { opacity: 1; }
+  30% { transform: translate(calc(var(--flight-w) * .12 - var(--land-x)), calc(var(--flight-h) * .52 - var(--land-y))) rotate(12deg); }
+  55% { transform: translate(calc(var(--flight-w) * .83 - var(--land-x)), calc(var(--flight-h) * .7 - var(--land-y))) rotate(-12deg); }
+  80% { transform: translate(var(--offset-x), calc(var(--offset-y) - 16px)) rotate(8deg); }
+  100% { opacity: 1; transform: translate(var(--offset-x), var(--offset-y)) rotate(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-page--login .companion-bee { animation: none; transform: translate(var(--offset-x), var(--offset-y)); }
+}
+@media (max-width: 540px) {
+  .auth-page--login .companion-bee { width: 1.4rem; }
+}
+
+.auth-page--login { clip-path: inset(0); }
+.auth-page--login .companion-bee--1 { animation-name: bee-exit-left; }
+.auth-page--login .companion-bee--2 { animation-name: bee-exit-right; }
+.auth-page--login .companion-bee--3 { animation-name: bee-exit-top; }
+.auth-page--login .companion-bee--4 { animation-name: bee-exit-bottom; }
+.auth-page--login .companion-bee--5 { animation-name: companion-land; --offset-x: 30px !important; --offset-y: -28px !important; }
+@keyframes bee-exit-left {
+  0% { opacity: 0; transform: translate(calc(var(--flight-w) * .75 - var(--land-x)), calc(var(--flight-h) * .12 - var(--land-y))) rotate(-12deg); }
+  8% { opacity: 1; }
+  32% { transform: translate(calc(var(--flight-w) * .3 - var(--land-x)), calc(var(--flight-h) * .45 - var(--land-y))) rotate(12deg); }
+  62% { transform: translate(calc(var(--flight-w) * .55 - var(--land-x)), calc(var(--flight-h) * .28 - var(--land-y))) rotate(-18deg); }
+  100% { opacity: 0; transform: translate(calc(0px - var(--land-x) - 70px), 20px) rotate(-20deg); }
+}
+@keyframes bee-exit-right {
+  0% { opacity: 0; transform: translate(calc(var(--flight-w) * .1 - var(--land-x)), calc(var(--flight-h) * .65 - var(--land-y))) rotate(12deg); }
+  8% { opacity: 1; }
+  35% { transform: translate(calc(var(--flight-w) * .7 - var(--land-x)), calc(var(--flight-h) * .5 - var(--land-y))) rotate(-8deg); }
+  68% { transform: translate(calc(var(--flight-w) * .4 - var(--land-x)), calc(var(--flight-h) * .7 - var(--land-y))) rotate(15deg); }
+  100% { opacity: 0; transform: translate(calc(var(--flight-w) - var(--land-x) + 70px), 10px) rotate(18deg); }
+}
+@keyframes bee-exit-top {
+  0% { opacity: 0; transform: translate(calc(var(--flight-w) * .4 - var(--land-x)), calc(var(--flight-h) * .85 - var(--land-y))) rotate(-8deg); }
+  8% { opacity: 1; }
+  28% { transform: translate(calc(var(--flight-w) * .8 - var(--land-x)), calc(var(--flight-h) * .55 - var(--land-y))) rotate(15deg); }
+  65% { transform: translate(calc(var(--flight-w) * .3 - var(--land-x)), calc(var(--flight-h) * .3 - var(--land-y))) rotate(-15deg); }
+  100% { opacity: 0; transform: translate(0, calc(0px - var(--land-y) - 70px)) rotate(-22deg); }
+}
+@keyframes bee-exit-bottom {
+  0% { opacity: 0; transform: translate(calc(var(--flight-w) * .85 - var(--land-x)), calc(var(--flight-h) * .2 - var(--land-y))) rotate(8deg); }
+  8% { opacity: 1; }
+  38% { transform: translate(calc(var(--flight-w) * .45 - var(--land-x)), calc(var(--flight-h) * .42 - var(--land-y))) rotate(-14deg); }
+  70% { transform: translate(calc(var(--flight-w) * .2 - var(--land-x)), calc(var(--flight-h) * .7 - var(--land-y))) rotate(12deg); }
+  100% { opacity: 0; transform: translate(10px, calc(var(--flight-h) - var(--land-y) + 70px)) rotate(20deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-page--login .companion-bee--1, .auth-page--login .companion-bee--2,
+  .auth-page--login .companion-bee--3, .auth-page--login .companion-bee--4 { display: none; }
+}
+
+.auth-page--login .login-bee {
+  top: 0 !important;
+  left: 0 !important;
+  right: auto !important;
+  offset-anchor: center;
+  offset-rotate: 0deg;
+  animation: smooth-flight 5s cubic-bezier(.35, .05, .25, 1) both !important;
+}
+.auth-page--login .login-bee svg { animation: gentle-hover .45s ease-in-out infinite alternate; }
+@keyframes smooth-flight {
+  0% { offset-distance: 0%; opacity: 0; }
+  5% { opacity: 1; }
+  100% { offset-distance: 100%; opacity: 1; }
+}
+@keyframes gentle-hover { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .auth-page--login .login-bee { animation: none !important; top: var(--land-y, 12%) !important; left: var(--land-x, 75%) !important; }
+  .auth-page--login .login-bee svg { animation: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-page--login .companion-bee { display: none; }
+}
