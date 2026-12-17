@@ -15,6 +15,10 @@ h1 { margin: 0; font-size: clamp(2rem, 8vw, 3.4rem); letter-spacing: -.06em; }
 .prototype-banner__icon { display: grid; width: 1.4rem; height: 1.4rem; flex: 0 0 auto; place-items: center; border-radius: 50%; background: #ead9cc; color: #70452f; font-size: .8rem; font-weight: 800; }
 .prototype-banner p { margin: 0; color: #62574f; font-size: .88rem; line-height: 1.6; }
 .upload-panel { margin-top: 1.6rem; padding: 1rem; border: 1px solid #eee5dd; border-radius: .9rem; background: #fffdfa; }
+.plan-prompt { padding: 1rem; border: 1px solid #e5d1c2; border-radius: .75rem; background: #f8f1eb; color: #473a32; }
+.plan-prompt p, .plan-allowance { font-size: .85rem; line-height: 1.5; }
+.plan-prompt .demo-upload-button { margin: .25rem .5rem .25rem 0; }
+.plan-allowance { color: #527048; }
 .upload-panel__heading { display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start; margin-bottom: 1rem; }
 h2 { margin: 0; font-size: 1.25rem; letter-spacing: -.03em; }
 .upload-panel__heading .eyebrow { margin-bottom: .35rem; }

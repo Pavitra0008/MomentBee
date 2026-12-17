@@ -4,6 +4,7 @@ import { DecimalPipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { EventStatus, MomentEvent, readCreatedEvents, sampleEvents } from './event-data';
 import { EventApiService, EventPhoto, eventApiErrorMessage } from '../../core/events/event-api.service';
+import { AccountPlan, AccountPlanService } from '../../core/account/account-plan.service';
 
 interface PreviewPhoto { id: string; file: File; contentType: string; url: string; progress: number; state: 'ready' | 'uploading' | 'processing' | 'failed' | 'demo-done'; }
 
@@ -24,6 +25,17 @@ export class EventGalleryPage implements OnDestroy {
   private readonly router = inject(Router);
   private readonly eventId = this.route.snapshot.paramMap.get('eventId');
   private readonly eventApi = inject(EventApiService);
+  private readonly planService = inject(AccountPlanService);
+  protected readonly plan = signal<AccountPlan | null>(null);
+  protected readonly planLoading = signal(false);
+  protected readonly planError = signal(false);
+  protected readonly canUpload = computed(() => {
+    const plan = this.plan();
+    const now = Date.now();
+    return !!plan && plan.status === 'active' && Date.parse(plan.startsAt) <= now
+      && (!plan.endsAt || Date.parse(plan.endsAt) > now)
+      && plan.photosRemaining !== null && plan.photosRemaining > 0;
+  });
   protected readonly event = signal<MomentEvent | null>([...readCreatedEvents(), ...sampleEvents].find((item) => item.id === this.eventId) ?? null);
   protected readonly photos = signal<PreviewPhoto[]>([]);
   protected readonly savedPhotos = signal<EventPhoto[]>([]);
@@ -46,7 +58,26 @@ export class EventGalleryPage implements OnDestroy {
 
   constructor() {
     const currentEvent = this.event();
-    if (currentEvent && !currentEvent.sample) void this.loadSavedPhotos();
+    if (currentEvent && !currentEvent.sample) {
+      void this.loadSavedPhotos();
+      void this.refreshPlan();
+    }
+  }
+
+  protected async refreshPlan(): Promise<boolean> {
+    if (this.planLoading()) return false;
+    this.planLoading.set(true);
+    this.planError.set(false);
+    try {
+      this.plan.set(await this.planService.getPlan());
+      return this.canUpload();
+    } catch {
+      this.plan.set(null);
+      this.planError.set(true);
+      return false;
+    } finally {
+      this.planLoading.set(false);
+    }
   }
 
   protected async loadSavedPhotos(direction: 'first' | 'next' | 'previous' = 'first'): Promise<void> {
@@ -122,6 +153,7 @@ export class EventGalleryPage implements OnDestroy {
 
   protected addFiles(event: Event): void {
     const input = event.target as HTMLInputElement;
+    if (!this.canUpload() || this.planLoading()) { input.value = ''; return; }
     const rejected: string[] = [];
     const current = this.photos();
     const additions: PreviewPhoto[] = [];
@@ -154,6 +186,17 @@ export class EventGalleryPage implements OnDestroy {
     if (!currentEvent || currentEvent.sample) return;
     this.isDemoRunning.set(true);
     this.errors.set([]);
+    // Recheck immediately before sending files, since the plan may have changed.
+    if (!await this.refreshPlan()) {
+      this.errors.set(['Your plan could not be confirmed for upload. Check your plan or try again.']);
+      this.isDemoRunning.set(false);
+      return;
+    }
+    if (this.readyCount() > (this.plan()?.photosRemaining ?? 0)) {
+      this.errors.set(['These photos exceed your remaining allowance. Remove some photos or choose a larger plan.']);
+      this.isDemoRunning.set(false);
+      return;
+    }
     const failed: string[] = [];
     for (const photo of this.photos().filter((item) => item.state === 'ready')) {
       let objectUploaded = false;
@@ -185,6 +228,7 @@ export class EventGalleryPage implements OnDestroy {
     }
     this.errors.set(failed);
     this.isDemoRunning.set(false);
+    await this.refreshPlan();
     if (this.photos().some((photo) => photo.state === 'demo-done' || photo.state === 'processing')) await this.loadSavedPhotos();
   }
 

@@ -22,10 +22,31 @@
 
     <section class="upload-panel" aria-labelledby="upload-title">
       <div class="upload-panel__heading"><div><p class="eyebrow">Add photographs</p><h2 id="upload-title">Build your gallery</h2><p>Original uploads are temporary. MomentBee keeps optimized gallery and thumbnail copies.</p></div><span class="photo-total">{{ photos().length }} selected</span></div>
-      <label class="dropzone"><input type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" multiple [disabled]="isDemoRunning()" (change)="addFiles($event)" /><span class="upload-icon" aria-hidden="true">↑</span><strong>Choose photos</strong><span>JPEG, PNG or WebP · up to 25 MB each</span><small>Convert HEIC or HEIF photos to JPEG before uploading. You can preview up to 40 images at a time.</small></label>
+      @if (currentEvent.sample) {
+        <p>Open one of your own events to upload photos.</p>
+      } @else if (planLoading()) {
+        <p role="status">Checking your active plan…</p>
+      } @else if (planError()) {
+        <div class="plan-prompt" role="alert">
+          <strong>We couldn’t check your plan.</strong>
+          <p>Check your connection and try again before uploading.</p>
+          <button class="demo-upload-button secondary-action" type="button" (click)="refreshPlan()">Retry plan check</button>
+        </div>
+      } @else if (!canUpload()) {
+        <div class="plan-prompt" role="status">
+          <strong>{{ plan()?.status === 'active' && plan()?.photosRemaining === 0 ? 'Photo allowance reached' : 'An active plan is required' }}</strong>
+          <p>Choose a plan to upload more photos to your gallery.</p>
+          <a class="demo-upload-button" routerLink="/pricing">View plans &amp; buy →</a>
+          <button class="demo-upload-button secondary-action" type="button" (click)="refreshPlan()">Refresh plan</button>
+        </div>
+      } @else {
+        <p class="plan-allowance">Active plan · {{ plan()?.photosRemaining | number }} photos remaining</p>
+        <label class="dropzone"><input type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" multiple [disabled]="isDemoRunning()" (change)="addFiles($event)" /><span class="upload-icon" aria-hidden="true">↑</span><strong>Choose photos</strong><span>JPEG, PNG or WebP · up to 25 MB each</span><small>Convert HEIC or HEIF photos to JPEG before uploading. You can preview up to 40 images at a time.</small></label>
+      }
       @if (errors().length) {<div class="file-errors" role="alert"><div class="file-errors__head"><strong>Some files need attention</strong><button type="button" (click)="clearErrors()" aria-label="Dismiss file errors">×</button></div><ul>@for (message of errors(); track $index) {<li>{{ message }}</li>}</ul><p>Fix the issue and choose those files again to retry.</p></div>}
     </section>
 
+    @if (canUpload() || photos().length) {
     <section class="photos-section" aria-labelledby="photos-title">
       <div class="photos-heading"><div><h2 id="photos-title">Selected for upload</h2><p>These are local previews. Successful uploads appear in Event photos above.</p></div><div class="photos-actions">@if (readyCount() && !currentEvent.sample) {<button class="demo-upload-button" type="button" (click)="uploadSelected()" [disabled]="isDemoRunning()">{{ isDemoRunning() ? 'Uploading…' : 'Upload ' + readyCount() + (readyCount() === 1 ? ' photo' : ' photos') }} <span aria-hidden="true">↑</span></button>}</div></div>
       @if (photos().length) {
@@ -37,6 +58,7 @@
       }
       @if (completedCount()) {<p class="demo-success" role="status">Successfully uploaded {{ completedCount() }} {{ completedCount() === 1 ? 'photo' : 'photos' }} to this event.</p>}
     </section>
+    }
 
     <p class="gallery-footnote">Gallery access is set to <strong>{{ currentEvent.access === 'private' ? 'private' : 'anyone with the link' }}</strong>. Photos are transferred directly to the configured R2 bucket.</p>
   </main>
