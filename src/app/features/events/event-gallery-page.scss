@@ -99,3 +99,33 @@ h2 { margin: 0; font-size: 1.25rem; letter-spacing: -.03em; }
 }
 .photo-scroll:focus-visible { outline: 2px solid #087f83; outline-offset: 2px; }
 @media (max-width: 600px) { .photo-scroll { max-height: 55vh; } }
+
+.photo-done-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #075e5b80;
+  color: white;
+  font-size: clamp(1rem, 2vw, 1.5rem);
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-shadow: 0 1px 4px #1239;
+  pointer-events: none;
+}
+
+.photo-progress-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: grid;
+  gap: .3rem;
+  padding: .65rem;
+  background: #123a;
+  color: white;
+  font-size: .75rem;
+  font-weight: 700;
+  pointer-events: none;
+}
+.photo-progress-overlay progress { width: 100%; height: .45rem; accent-color: #56d3c3; }
