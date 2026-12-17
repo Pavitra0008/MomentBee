@@ -75,6 +75,11 @@
 .field-error { color:#a83131; font-size:.75rem; }
 .billing-review { justify-self:start; padding:.7rem 1rem; border:0; border-radius:.6rem; background:#88543c; color:white; font:inherit; font-weight:650; cursor:pointer; }
 .billing-success { margin:0; color:#35603d; font-size:.85rem; }
+.offer-entry { display:flex; gap:.5rem; }
+.offer-entry input { min-width:0; }
+.offer-apply { padding:.6rem .9rem; border:1px solid #a5684a; border-radius:.6rem; background:transparent; color:#88543c; font:inherit; cursor:pointer; }
+.offer-apply:disabled { opacity:.6; cursor:not-allowed; }
+.checkout-submit:not(:disabled) { border-color:#a5684a; background:#a5684a; color:white; cursor:pointer; }
 
 @media(min-width:760px) {
   .checkout-page { padding:2rem 2rem 5rem; }

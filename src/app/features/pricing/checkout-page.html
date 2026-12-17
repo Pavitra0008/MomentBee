@@ -29,8 +29,19 @@
                   <input id="billing-email" type="email" formControlName="email" autocomplete="email" maxlength="254" [attr.aria-invalid]="invalid('email')">
                   @if (invalid('email')) { <small class="field-error">Enter a valid email address.</small> }
                 </div>
-                <button class="checkout-submit" type="submit" [disabled]="state() === 'opening' || state() === 'verifying' || state() === 'paid' || state() === 'pending'">
-                  {{ state() === 'opening' ? 'Opening checkout…' : 'Pay ' + plan.annualPrice }} <span aria-hidden="true">→</span>
+                <div class="billing-field">
+                  <label for="offer-code">Offer code</label>
+                  <div class="offer-entry">
+                    <input id="offer-code" [formControl]="offerInput" (input)="clearOffer()" maxlength="32" placeholder="Enter code" autocapitalize="characters">
+                    <button type="button" class="offer-apply" (click)="applyOffer()" [disabled]="applyingOffer() || !offerInput.value.trim()">
+                      {{ applyingOffer() ? 'Applying…' : 'Apply' }}
+                    </button>
+                  </div>
+                  <small>Use KRITI99 for a ₹1 annual plan.</small>
+                  @if (offerMessage()) { <small role="status">{{ offerMessage() }}</small> }
+                </div>
+                <button class="checkout-submit" type="submit" [disabled]="applyingOffer() || state() === 'opening' || state() === 'verifying' || state() === 'paid' || state() === 'pending'">
+                  {{ state() === 'opening' ? 'Opening checkout…' : 'Pay ' + (appliedOffer() ? formatPaise(appliedOffer()!.amount) : plan.annualPrice) }} <span aria-hidden="true">→</span>
                 </button>
               </form>
               @if (message()) { <p class="checkout-legal" role="status">{{ message() }}</p> }
@@ -49,7 +60,10 @@
           <div class="summary-divider"></div>
           <p class="summary-includes">Included with this plan</p>
           <ul>@for (feature of plan.features; track feature) { <li><span aria-hidden="true">✓</span>{{ feature }}</li> }</ul>
-          <div class="summary-total"><span>Due today</span><strong>{{ plan.annualPrice }}</strong></div>
+          @if (appliedOffer(); as offer) {
+            <div class="summary-total"><span>Offer {{ offer.offerCode }}</span><strong>−{{ formatPaise(offer.originalAmount - offer.amount) }}</strong></div>
+          }
+          <div class="summary-total"><span>Due today</span><strong>{{ appliedOffer() ? formatPaise(appliedOffer()!.amount) : plan.annualPrice }}</strong></div>
           <p class="summary-note">One-time payment for 12 months. Additional taxes are not added at checkout.</p>
           <a class="summary-change" routerLink="/pricing">Change plan</a>
         </aside>

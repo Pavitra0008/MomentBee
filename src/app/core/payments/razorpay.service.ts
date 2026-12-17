@@ -4,6 +4,7 @@ import { firstValueFrom } from 'rxjs';
 import { API_BASE_URL } from '../api-config';
 
 interface Order { id: string; orderId: string; keyId: string; amount: number; currency: string; }
+export interface OfferQuote { offerCode: string; originalAmount: number; amount: number; currency: string; }
 interface CheckoutResponse { razorpay_payment_id: string; razorpay_order_id: string; razorpay_signature: string; }
 interface CheckoutOptions {
   key: string; amount: number; currency: string; order_id: string; name: string; description: string;
@@ -22,10 +23,14 @@ export class RazorpayService {
   private scriptPromise: Promise<void> | null = null;
   private readonly endpoint = `${API_BASE_URL}/api/payments/razorpay`;
 
-  async pay(planCode: string, planName: string, contact: { name: string; email: string },
+  async quote(planCode: string, offerCode: string): Promise<OfferQuote> {
+    return firstValueFrom(this.http.post<OfferQuote>(`${this.endpoint}/quote`, { planCode, offerCode }));
+  }
+
+  async pay(planCode: string, planName: string, contact: { name: string; email: string }, offerCode: string | null,
     onState: (state: 'cancelled' | 'failed' | 'verifying' | 'paid' | 'pending') => void): Promise<void> {
     await this.loadCheckout();
-    const order = await firstValueFrom(this.http.post<Order>(`${this.endpoint}/orders`, { planCode }));
+    const order = await firstValueFrom(this.http.post<Order>(`${this.endpoint}/orders`, { planCode, offerCode }));
     const checkout = new window.Razorpay!({
       key: order.keyId, amount: order.amount, currency: order.currency, order_id: order.orderId,
       name: 'MomentBee', description: `${planName} · 1 year`, prefill: contact,
