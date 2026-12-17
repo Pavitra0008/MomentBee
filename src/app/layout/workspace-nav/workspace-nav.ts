@@ -20,7 +20,15 @@ export class WorkspaceNav {
     if (path === '/pricing') return 'Plans';
     if (path === '/checkout') return 'Checkout';
     if (path === '/help') return 'Help & support';
-    return 'Workspace';
+    const titles: Record<string, string> = {
+      '/': 'Dashboard', '/how-it-works': 'How it works',
+      '/photographer-benefits': 'For photographers', '/about': 'About',
+      '/faqs': 'FAQs', '/blog': 'Journal', '/photographer': 'Photographer profile',
+      '/portfolio': 'Portfolio', '/services': 'Services', '/contact': 'Contact',
+      '/privacy': 'Privacy policy', '/terms': 'Terms', '/refund': 'Refund policy',
+    };
+    return titles[path] ?? (path.startsWith('/blog/') ? 'Journal article'
+      : path.startsWith('/photos/') ? 'Photo details' : 'Workspace');
   });
   protected readonly sidebarOpen = signal(false);
   protected readonly profileOpen = signal(false);

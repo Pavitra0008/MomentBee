@@ -78,3 +78,27 @@
 @media (prefers-reduced-motion:reduce) {
   *,*::before,*::after { scroll-behavior:auto !important; transition-duration:.01ms !important; }
 }
+
+/* Keep action links consistent with the primary navigation typography. */
+.navigation .navigation__login,
+.navigation .navigation__contact {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .35rem;
+  min-height: 2.75rem;
+  padding: .65rem .8rem;
+  border-radius: .7rem;
+  font-family: inherit;
+  font-size: .88rem;
+  font-weight: 550;
+  line-height: 1.25;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.navigation .navigation__login:hover { background: #edf3f3; color: #467e82; }
+.navigation .navigation__contact { font-weight: 650; }
+@media (min-width: 1024px) {
+  .navigation .navigation__login,
+  .navigation .navigation__contact { min-height: 2.5rem; font-size: .79rem; border-radius: 999px; }
+}

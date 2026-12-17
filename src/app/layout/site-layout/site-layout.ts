@@ -21,8 +21,10 @@ export class SiteLayout {
   protected readonly workspaceView = signal(this.isWorkspace(this.router.url));
   private isWorkspace(url: string): boolean {
     const path = url.split(/[?#]/, 1)[0].replace(/\/$/, '');
-    return this.auth.isAuthenticated && (path === '/dashboard' || path.startsWith('/dashboard/')
-      || path.startsWith('/account/') || ['/pricing', '/checkout', '/help'].includes(path));
+    // Every signed-in page shares the workspace shell. Guest galleries and
+    // authentication screens retain their own public presentation.
+    return this.auth.isAuthenticated && !path.startsWith('/g/')
+      && !['/login', '/join'].includes(path);
   }
 
   constructor() {
