@@ -87,17 +87,6 @@
     }
   </section>
 
-  <section class="settings-section" aria-labelledby="appearance-title">
-    <div class="settings-section__heading"><div><h2 id="appearance-title">Appearance</h2><p>Choose how MomentBee looks on this device.</p></div></div>
-    <div class="theme-picker" role="group" aria-label="Account color theme">
-      <button type="button" class="theme-option theme-option--classic" [class.theme-option--selected]="theme.selectedTheme() === 'classic'" [attr.aria-pressed]="theme.selectedTheme() === 'classic'" (click)="theme.selectTheme('classic')"><span class="theme-swatch" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>Classic</strong><small>Warm ivory and terracotta</small></span><span class="theme-check" aria-hidden="true">✓</span></button>
-      <button type="button" class="theme-option theme-option--orchid" [class.theme-option--selected]="theme.selectedTheme() === 'orchid'" [attr.aria-pressed]="theme.selectedTheme() === 'orchid'" (click)="theme.selectTheme('orchid')"><span class="theme-swatch" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>Orchid &amp; Citrus</strong><small>White, sunset orange, and purple</small></span><span class="theme-check" aria-hidden="true">✓</span></button>
-      <button type="button" class="theme-option theme-option--bluegrey" [class.theme-option--selected]="theme.selectedTheme() === 'bluegrey'" [attr.aria-pressed]="theme.selectedTheme() === 'bluegrey'" (click)="theme.selectTheme('bluegrey')"><span class="theme-swatch" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>Blue Lagoon</strong><small>White with soothing blue-grey</small></span><span class="theme-check" aria-hidden="true">✓</span></button>
-      <button type="button" class="theme-option theme-option--berry" [class.theme-option--selected]="theme.selectedTheme() === 'berry'" [attr.aria-pressed]="theme.selectedTheme() === 'berry'" (click)="theme.selectTheme('berry')"><span class="theme-swatch" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>Berry &amp; White</strong><small>Clean white with dark pink</small></span><span class="theme-check" aria-hidden="true">✓</span></button>
-    </div>
-    <div class="setting-row"><div><strong>Dark mode</strong><p>Navy, turquoise, and gold palette.</p></div><button class="switch" type="button" role="switch" [attr.aria-checked]="theme.isDark()" (click)="theme.toggle()"><span></span><span class="sr-only">Toggle dark mode</span></button></div>
-  </section>
-
   <section class="settings-section" aria-labelledby="notifications-title">
     <div class="settings-section__heading"><div><h2 id="notifications-title">Email preferences</h2><p>Choose which email updates you’d like to receive.</p></div></div>
     <div class="setting-row"><div><strong>Event updates</strong><p>Updates about your event galleries and photos.</p></div><button class="switch" type="button" role="switch" [attr.aria-checked]="preferences().eventUpdates" (click)="togglePreference('eventUpdates')"><span></span><span class="sr-only">Toggle event update emails</span></button></div>

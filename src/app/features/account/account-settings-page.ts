@@ -5,7 +5,6 @@ import { StudioBrandingService } from '../../core/branding/studio-branding.servi
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
-import { ThemeService } from '../../core/theme.service';
 import { AccountPlan, AccountPlanService } from '../../core/account/account-plan.service';
 
 interface AccountPreferences {
@@ -21,7 +20,6 @@ interface AccountPreferences {
 })
 export class AccountSettingsPage implements OnDestroy {
   protected readonly auth = inject(AuthService);
-  protected readonly theme = inject(ThemeService);
   private readonly router = inject(Router);
   private readonly planService = inject(AccountPlanService);
   private readonly brandingService = inject(StudioBrandingService);
