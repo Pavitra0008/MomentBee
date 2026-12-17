@@ -1,13 +1,6 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-
-interface FeatureSlide {
-  title: string;
-  description: string;
-  image: string;
-  alt: string;
-  label: string;
-}
+import { AuthService } from '../../core/auth/auth.service';
 
 @Component({
   selector: 'app-home-page',
@@ -15,16 +8,48 @@ interface FeatureSlide {
   templateUrl: './home-page.html',
   styleUrl: './home-page.scss',
 })
-export class HomePage {
-  protected readonly slides: FeatureSlide[] = [
-    { title: 'The whole celebration, in one place.', description: 'Keep every ceremony, speech, and dance-floor moment together in a gallery guests can open from a simple link.', image: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=85', alt: 'Newlyweds celebrating outdoors with their guests', label: 'One live event gallery' },
-    { title: 'A link that brings everyone in.', description: 'Share one private gallery with the people who were there. No app download or account needed to browse.', image: 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=1200&q=85', alt: 'A couple celebrating with family and friends', label: 'Simple guest access' },
-    { title: 'Photos ready while the party is still on.', description: 'Photographers can add photos as the day unfolds, so guests can revisit fresh memories in real time.', image: 'https://images.unsplash.com/photo-1537633552985-df8429e8048b?auto=format&fit=crop&w=1200&q=85', alt: 'Wedding guests sharing a joyful celebration', label: 'Live photo sharing' },
+export class HomePage implements OnInit, OnDestroy {
+  protected readonly auth = inject(AuthService);
+  protected readonly slides = [
+    { photo: 'photo-1519741497674-611481863552', title: 'The Mehta Wedding', location: 'Jaipur', label: 'Wedding' },
+    { photo: 'photo-1511285560929-80b456fea0bc', title: 'Ananya & Rohan', location: 'Udaipur', label: 'Couple' },
+    { photo: 'photo-1537633552985-df8429e8048b', title: 'The Kapoor Celebration', location: 'Mumbai', label: 'Celebration' },
   ];
-  protected readonly activeSlideIndex = signal(0);
-  protected readonly activeSlide = computed(() => this.slides[this.activeSlideIndex()]);
+  protected readonly previews = ['photo-1511285560929-80b456fea0bc', 'photo-1537633552985-df8429e8048b', 'photo-1507504031003-b417219a0fde'];
+  protected readonly slideIndex = signal(0);
+  protected readonly playing = signal(true);
+  protected readonly activeSlide = computed(() => this.slides[this.slideIndex()]);
+  private timer: ReturnType<typeof setInterval> | undefined;
+
+  protected imageUrl(photo: string, width = 2000): string {
+    return 'https://images.unsplash.com/' + photo + '?auto=format&fit=crop&w=' + width + '&q=85';
+  }
+
+  ngOnInit(): void {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) this.playing.set(false);
+    this.startTimer();
+  }
 
   protected selectSlide(index: number): void {
-    this.activeSlideIndex.set(index);
+    this.slideIndex.set((index + this.slides.length) % this.slides.length);
+    this.startTimer();
+  }
+
+  protected togglePlayback(): void {
+    this.playing.update((value) => !value);
+    this.startTimer();
+  }
+
+  private startTimer(): void {
+    if (this.timer !== undefined) clearInterval(this.timer);
+    if (this.playing()) {
+      this.timer = setInterval(() => {
+        if (!document.hidden) this.slideIndex.update((index) => (index + 1) % this.slides.length);
+      }, 7000);
+    }
+  }
+
+  ngOnDestroy(): void {
+    if (this.timer !== undefined) clearInterval(this.timer);
   }
 }

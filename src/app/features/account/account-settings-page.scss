@@ -68,3 +68,10 @@ dd { margin:0; overflow-wrap:anywhere; color:#302a25; }
 .plan-link { justify-self:start; color:#8f6047; font-size:.85rem; text-underline-offset:.2em; }
 @media(min-width:600px) { .account-settings { padding-top:3rem; } dl div { grid-template-columns:10rem 1fr; align-items:center; } }
 @media(min-width:650px) { .theme-picker { grid-template-columns:repeat(auto-fit,minmax(10rem,1fr)); } .theme-option { grid-template-columns:1fr auto; } .theme-swatch { grid-column:1 / -1; } }
+
+.branding-form, .branding-logo { display:grid; gap:.8rem; padding: .5rem 1.5rem 1.25rem; }
+.branding-form label, .branding-logo label { display:grid; gap:.35rem; font-size:.85rem; font-weight:650; }
+.branding-form input { width:100%; padding:.7rem; border:1px solid #d8ccc2; border-radius:.55rem; background:transparent; color:inherit; }
+.branding-form .save-button, .branding-logo .secondary-button { justify-self:start; }
+.branding-logo img { width:4rem; height:4rem; object-fit:contain; border-radius:.6rem; }
+.branding-retry { margin:0 1.5rem 1rem; }

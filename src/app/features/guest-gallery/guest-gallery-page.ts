@@ -1,7 +1,8 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { EventStatus, MomentEvent, readCreatedEvents, sampleEvents } from '../events/event-data';
-import { EventApiService, eventApiErrorMessage } from '../../core/events/event-api.service';
+import { EventApiService, PublicStudio, eventApiErrorMessage } from '../../core/events/event-api.service';
+import { API_BASE_URL } from '../../core/api-config';
 
 interface GuestPhoto { id: string; src: string; thumbSrc?: string; alt: string; category: string; }
 const photoSamples: GuestPhoto[] = [
@@ -29,6 +30,8 @@ export class GuestGalleryPage {
   protected readonly event = signal<MomentEvent | null>(this.shareToken ? null : [...readCreatedEvents(), ...sampleEvents].find((item) => item.id === this.eventId) ?? null);
   protected readonly galleryLoading = signal(!this.event() && !!this.eventId);
   protected readonly galleryError = signal(false);
+  protected readonly studio = signal<PublicStudio | null>(null);
+  protected logoSrc(path: string): string { return API_BASE_URL + path; }
   protected readonly photos = signal<GuestPhoto[]>(this.event()?.sample ? photoSamples : []);
   protected readonly selectedCategory = signal('All moments');
   protected readonly selectedPhoto = signal<GuestPhoto | null>(null);
@@ -69,6 +72,7 @@ export class GuestGalleryPage {
         eventType: gallery.eventType ?? undefined,
         timezone: gallery.timezone,
       });
+      this.studio.set(gallery.studio ?? null);
       this.photos.set(gallery.photos.filter((photo) => !!photo.imageUrl).map((photo) => ({
         id: photo.id,
         src: photo.imageUrl!,

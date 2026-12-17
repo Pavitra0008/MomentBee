@@ -2,7 +2,17 @@
   <main class="guest-page"><section class="private-state"><p class="eyebrow">Opening gallery</p><h1>Just a moment…</h1><p>We’re loading the shared event gallery.</p></section></main>
 } @else if (event(); as galleryEvent) {
   <main class="guest-page">
-    <header class="guest-header"><a class="guest-brand" routerLink="/">moment<span>bee</span><span class="guest-brand__bee" aria-hidden="true">🐝</span></a><span class="guest-header__label">Shared photo gallery</span></header>
+    <header class="guest-header">
+      @if (studio(); as brand) {
+        @if (brand.name || brand.logoUrl) {
+          <div class="guest-studio">
+            @if (brand.logoUrl) { <img [src]="logoSrc(brand.logoUrl)" alt="" /> }
+            @if (brand.name) { <strong>{{ brand.name }}</strong> }
+          </div>
+        } @else { <a class="guest-brand" routerLink="/">moment<span>bee</span><span class="guest-brand__bee" aria-hidden="true">🐝</span></a> }
+      } @else { <a class="guest-brand" routerLink="/">moment<span>bee</span><span class="guest-brand__bee" aria-hidden="true">🐝</span></a> }
+      <span class="guest-header__label">Shared photo gallery</span>
+    </header>
     @if (galleryEvent.access === 'private') {
       <section class="private-state"><span class="private-state__icon" aria-hidden="true">⌑</span><p class="eyebrow">Private gallery</p><h1>This gallery is not open to guests yet.</h1><p>The photographer has kept this event private while setting it up.</p><a routerLink="/dashboard">Back to workspace</a></section>
     } @else {
@@ -21,7 +31,14 @@
       </section>
       @if (!galleryEvent.sample) {<aside class="guest-prototype"><span aria-hidden="true">i</span><p><strong>MomentBee gallery.</strong> Photos shared here are delivered through secure, time-limited links.</p></aside>}
     }
-    <footer class="guest-footer"><a routerLink="/">MomentBee</a><span>Moments are better shared.</span></footer>
+    <footer class="guest-footer">
+      @if (studio(); as brand) {
+        @if (brand.name) { <strong>{{ brand.name }}</strong> }
+        @if (brand.contactEmail) { <a [href]="'mailto:' + brand.contactEmail">{{ brand.contactEmail }}</a> }
+        @if (brand.website) { <a [href]="brand.website" target="_blank" rel="noopener noreferrer">Studio website ↗</a> }
+      }
+      <a routerLink="/">Powered by MomentBee</a>
+    </footer>
 
     @if (selectedPhoto(); as photo) {
       <div class="lightbox" role="presentation" (click)="closePhoto()" (keydown.escape)="closePhoto()" tabindex="-1"><div class="lightbox__panel" role="dialog" aria-modal="true" [attr.aria-label]="photo.alt" (click)="$event.stopPropagation()"><button class="lightbox__close" type="button" aria-label="Close photo preview" (click)="closePhoto()">×</button><img [src]="photo.src" [alt]="photo.alt" /><div class="lightbox__caption"><span>{{ photo.category }}</span><button type="button" (click)="downloadOne(photo)" [disabled]="downloading() || galleryEvent.sample">{{ downloading() ? 'Preparing…' : 'Download photo' }}</button></div></div></div>

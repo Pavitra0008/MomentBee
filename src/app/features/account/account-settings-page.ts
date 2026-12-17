@@ -1,4 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { StudioBrandingService } from '../../core/branding/studio-branding.service';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
@@ -12,7 +14,7 @@ interface AccountPreferences {
 
 @Component({
   selector: 'app-account-settings-page',
-  imports: [RouterLink, DatePipe, DecimalPipe],
+  imports: [RouterLink, DatePipe, DecimalPipe, ReactiveFormsModule],
   templateUrl: './account-settings-page.html',
   styleUrl: './account-settings-page.scss',
 })
@@ -21,6 +23,80 @@ export class AccountSettingsPage {
   protected readonly theme = inject(ThemeService);
   private readonly router = inject(Router);
   private readonly planService = inject(AccountPlanService);
+  private readonly brandingService = inject(StudioBrandingService);
+  private readonly fb = inject(FormBuilder);
+  protected readonly brandingForm = this.fb.nonNullable.group({
+    studioName: ['', [Validators.maxLength(160)]],
+    contactEmail: ['', [Validators.email, Validators.maxLength(320)]],
+    website: ['', [Validators.pattern(/^https:\/\/[^\s]+$/i), Validators.maxLength(500)]],
+  });
+  protected readonly brandingBusy = signal(false);
+  protected readonly brandingLoaded = signal(false);
+  protected readonly brandingMessage = signal('');
+  protected readonly hasLogo = signal(false);
+  protected readonly logoVersion = signal(Date.now());
+  protected logoUrl(): string {
+    const id = this.auth.photographer()?.id;
+    return id ? this.brandingService.logoUrl(id, this.logoVersion()) : '';
+  }
+
+  protected async loadBranding(): Promise<void> {
+    this.brandingBusy.set(true);
+    this.brandingMessage.set('');
+    try {
+      const branding = await this.brandingService.get();
+      this.brandingForm.reset({ studioName: branding.studioName ?? '', contactEmail: branding.contactEmail ?? '', website: branding.website ?? '' });
+      this.hasLogo.set(branding.hasLogo);
+      this.brandingLoaded.set(true);
+    } catch {
+      this.brandingMessage.set('Could not load studio branding. Please try again.');
+    } finally { this.brandingBusy.set(false); }
+  }
+
+  protected async saveBranding(): Promise<void> {
+    this.brandingForm.markAllAsTouched();
+    if (this.brandingForm.invalid || this.brandingBusy()) return;
+    this.brandingBusy.set(true);
+    this.brandingMessage.set('');
+    try {
+      const value = this.brandingForm.getRawValue();
+      await this.brandingService.save({
+        studioName: value.studioName.trim() || null, contactEmail: value.contactEmail.trim() || null, website: value.website.trim() || null,
+      });
+      this.brandingMessage.set('Studio branding saved.');
+    } catch { this.brandingMessage.set('Could not save studio branding. Check the details and try again.'); }
+    finally { this.brandingBusy.set(false); }
+  }
+
+  protected async uploadLogo(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file || this.brandingBusy()) return;
+    if (file.size > 2 * 1024 * 1024 || !['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
+      this.brandingMessage.set('Choose a PNG, JPEG or WebP logo up to 2 MB.');
+      return;
+    }
+    this.brandingBusy.set(true);
+    try {
+      await this.brandingService.uploadLogo(file);
+      this.hasLogo.set(true);
+      this.logoVersion.set(Date.now());
+      this.brandingMessage.set('Studio logo saved.');
+    } catch { this.brandingMessage.set('Could not upload the logo. Check its format and dimensions.'); }
+    finally { this.brandingBusy.set(false); }
+  }
+
+  protected async removeLogo(): Promise<void> {
+    if (this.brandingBusy()) return;
+    this.brandingBusy.set(true);
+    try {
+      await this.brandingService.deleteLogo();
+      this.hasLogo.set(false);
+      this.brandingMessage.set('Studio logo removed.');
+    } catch { this.brandingMessage.set('Could not remove the logo.'); }
+    finally { this.brandingBusy.set(false); }
+  }
   protected readonly plan = signal<AccountPlan | null>(null);
   protected readonly planLoading = signal(false);
   protected readonly planError = signal(false);
@@ -28,7 +104,10 @@ export class AccountSettingsPage {
   protected readonly saved = signal(false);
 
   constructor() {
-    if (this.auth.isAuthenticated) void this.loadPlan();
+    if (this.auth.isAuthenticated) {
+      void this.loadPlan();
+      void this.loadBranding();
+    }
   }
 
   protected async loadPlan(): Promise<void> {

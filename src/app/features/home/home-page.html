@@ -1,30 +1,74 @@
-<section class="product-hero">
-  <div class="product-hero__copy">
-    <p class="eyebrow"><span></span> Photo sharing for real-life gatherings</p>
-    <h1>All the moments.<br /><em>One shared place.</em></h1>
-    <p class="product-hero__lead">A live photo gallery for weddings and celebrations. Your photographer uploads; everyone gets to relive the day together.</p>
-    <div class="hero-actions"><a class="button button--solid" routerLink="/join">Get started <span aria-hidden="true">↗</span></a><a class="button button--outline" routerLink="/how-it-works">See how it works</a><a class="button button--outline" routerLink="/dashboard">Open dashboard <span aria-hidden="true">↗</span></a></div>
-    <p class="product-hero__fine">Guests can open the gallery from a link—no app install needed.</p>
-  </div>
-  <div class="product-hero__visual" aria-label="Preview of a shared wedding photo gallery">
-    <img class="hero-photo" src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=85" alt="A newly married couple surrounded by friends" fetchpriority="high" />
-    <div class="gallery-preview"><div class="gallery-preview__top"><span class="live-dot"></span><span>LIVE GALLERY</span><span class="gallery-preview__more">•••</span></div><h2>The Mehta Wedding</h2><p>Jaipur · 18 February</p><div class="gallery-preview__images"><img src="https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=260&q=75" alt=""/><img src="https://images.unsplash.com/photo-1537633552985-df8429e8048b?auto=format&fit=crop&w=260&q=75" alt=""/><img src="https://images.unsplash.com/photo-1507504031003-b417219a0fde?auto=format&fit=crop&w=260&q=75" alt=""/></div><div class="gallery-preview__bottom"><span>128 moments shared</span><span>Open gallery&nbsp; ↗</span></div></div>
-    <div class="hero-note"><span aria-hidden="true">✳</span><span>Made for the moments<br />you wish could last longer.</span></div>
-  </div>
-</section>
-
-<section class="intro-strip"><p>One celebration. <em>Every perspective.</em></p><span>Photographer photos and guest memories, together in one easy-to-share gallery.</span></section>
-
-<section class="how-section" id="how-it-works">
-  <div class="section-head"><p class="eyebrow">Easy from the first click</p><h2>Three simple steps.<br /><em>So much to remember.</em></h2><p>Made for busy photographers and guests who just want to find the photos they’re in.</p></div>
-  <div class="steps-grid"><article><span class="step-number">01</span><span class="step-icon" aria-hidden="true">↑</span><h3>Photographer uploads</h3><p>Add event photos to a gallery as the celebration unfolds.</p></article><article><span class="step-number">02</span><span class="step-icon" aria-hidden="true">⌁</span><h3>Share one link</h3><p>Put the gallery link or QR code where guests can find it.</p></article><article><span class="step-number">03</span><span class="step-icon" aria-hidden="true">♡</span><h3>Everyone relives it</h3><p>Guests browse the growing collection and download their favourites.</p></article></div>
-</section>
-
-<section class="feature-section">
-  <div class="feature-copy"><p class="eyebrow">Thoughtful tools for your event</p><h2>{{ activeSlide().title }}</h2><p>{{ activeSlide().description }}</p><div class="feature-tabs" role="tablist" aria-label="Photo sharing features">@for (slide of slides; track slide.title; let i = $index) {<button type="button" role="tab" [attr.aria-selected]="activeSlideIndex() === i" [class.feature-tab--active]="activeSlideIndex() === i" (click)="selectSlide(i)"><span>0{{ i + 1 }}</span>{{ slide.label }}</button>}</div><a class="text-link" routerLink="/photographer-benefits">Explore photographer tools <span aria-hidden="true">↗</span></a></div>
-  <div class="feature-image"><img [src]="activeSlide().image" [alt]="activeSlide().alt" loading="lazy"/><span class="feature-image__caption">A little more room for the good stuff.</span></div>
-</section>
-
-<section class="photographer-band"><div class="photographer-band__image"><img src="https://images.unsplash.com/photo-1542038784456-1ea8e935640e?auto=format&fit=crop&w=1100&q=85" alt="Photographer capturing a wedding celebration" loading="lazy"/></div><div class="photographer-band__copy"><p class="eyebrow">For photographers</p><h2>Your work deserves<br /><em>a better handoff.</em></h2><p>Give every couple a branded gallery that’s simple to share. Spend less time organizing delivery and more time making photographs.</p><a class="button button--light" routerLink="/photographer-benefits">See photographer benefits <span aria-hidden="true">↗</span></a></div></section>
-
-<section class="home-cta"><p class="eyebrow">A lovely day is better shared</p><h2>Bring everyone’s<br /><em>favourite moments together.</em></h2><div class="hero-actions"><a class="button button--solid" routerLink="/join">Create your first gallery <span aria-hidden="true">↗</span></a><a class="text-link" routerLink="/pricing">View plans and pricing</a></div></section>
+<main class="home">
+  <section class="hero" aria-label="MomentBee introduction">
+    <div class="hero__slides" aria-hidden="true">
+      @for (slide of slides; track slide.photo; let i = $index) {
+        <img class="hero__image" [class.hero__image--active]="slideIndex() === i"
+          [src]="imageUrl(slide.photo)" alt="" [attr.fetchpriority]="i === 0 ? 'high' : 'auto'" />
+      }
+    </div>
+    <div class="hero__shade"></div>
+    <div class="hero__content">
+      <p class="hero__eyebrow"><span class="spark" aria-hidden="true">✦</span> THE CELEBRATION PHOTO PLATFORM</p>
+      <h1>Every moment,<br /><em>beautifully shared.</em></h1>
+      <p class="hero__lead">Turn wedding photos into a live, shareable gallery. Upload as the celebration unfolds and give every guest a place to relive it.</p>
+      <div class="hero__actions">
+        @if (auth.isAuthenticated) {
+          <a class="cta cta--primary" routerLink="/dashboard">Open dashboard <span aria-hidden="true">↗</span></a>
+        } @else {
+          <a class="cta cta--primary" routerLink="/join">Get started <span aria-hidden="true">↗</span></a>
+        }
+        <a class="cta cta--glass" routerLink="/how-it-works">See how it works <span aria-hidden="true">→</span></a>
+      </div>
+      <p class="hero__hint">✓ &nbsp; Guests open a link. No app needed.</p>
+    </div>
+    <div class="hero__preview" aria-hidden="true">
+      <div class="preview__top"><span class="preview__live"><i></i> Live gallery</span><span>•••</span></div>
+      <strong>{{ activeSlide().title }}</strong>
+      <p>{{ activeSlide().location }} · {{ activeSlide().label }} gallery</p>
+      <div class="preview__photos">
+        @for (photo of previews; track photo) { <img [src]="imageUrl(photo, 260)" alt="" /> }
+      </div>
+      <div class="preview__footer"><span>Gallery preview</span><span>↗</span></div>
+    </div>
+    <div class="hero__controls" aria-label="Slideshow controls">
+      <div class="slide-dots">
+        @for (slide of slides; track slide.photo; let i = $index) {
+          <button type="button" [class.slide-dot--active]="slideIndex() === i" class="slide-dot"
+            [attr.aria-label]="'Show ' + slide.label + ' slide'" [attr.aria-current]="slideIndex() === i ? 'true' : null"
+            (click)="selectSlide(i)"></button>
+        }
+      </div>
+      <button class="slide-control" type="button" aria-label="Previous slide" (click)="selectSlide(slideIndex() - 1)">←</button>
+      <button class="slide-control" type="button" aria-label="Next slide" (click)="selectSlide(slideIndex() + 1)">→</button>
+      <button class="slide-control" type="button" [attr.aria-label]="playing() ? 'Pause slideshow' : 'Play slideshow'"
+        (click)="togglePlayback()">{{ playing() ? 'Ⅱ' : '▶' }}</button>
+    </div>
+  </section>
+  <section class="steps section-wrap" id="how-it-works">
+    <div class="section-heading">
+      <div><p class="kicker"><span></span> HOW IT WORKS</p><h2>From camera to <em>everyone.</em></h2></div>
+      <p>Three simple steps to make every celebration easy to share.</p>
+    </div>
+    <div class="steps__grid">
+      <article class="step-card step-card--lilac"><div class="step-card__top"><span class="step-icon" aria-hidden="true">↑</span><span>01 / 03</span></div><h3>Upload photos</h3><p>Photographers add images to the event gallery as the celebration happens.</p></article>
+      <article class="step-card step-card--peach"><div class="step-card__top"><span class="step-icon" aria-hidden="true">⌁</span><span>02 / 03</span></div><h3>Share a link or QR</h3><p>One simple link brings guests straight to the shared gallery.</p></article>
+      <article class="step-card step-card--mint"><div class="step-card__top"><span class="step-icon" aria-hidden="true">♡</span><span>03 / 03</span></div><h3>Relive the day</h3><p>Guests browse fresh photos and download their favourite moments.</p></article>
+    </div>
+  </section>
+  <section class="studio section-wrap">
+    <div class="studio__image"><img src="https://images.unsplash.com/photo-1542038784456-1ea8e935640e?auto=format&fit=crop&w=1200&q=85" alt="Photographer holding a camera" loading="lazy" /></div>
+    <div class="studio__copy">
+      <p class="kicker"><span></span> FOR PHOTOGRAPHERS</p>
+      <h2>A better way to <em>deliver your work.</em></h2>
+      <p>Keep event galleries organized, share them with a QR code, and give clients a polished experience from the first upload.</p>
+      <a class="cta cta--dark" routerLink="/photographer-benefits">Explore photographer tools <span aria-hidden="true">↗</span></a>
+    </div>
+  </section>
+  <section class="closing section-wrap">
+    <div><p class="kicker"><span></span> READY TO BEGIN?</p><h2>Bring your next event <em>to life.</em></h2></div>
+    <div class="closing__actions">
+      <a class="cta cta--dark" [routerLink]="auth.isAuthenticated ? '/dashboard' : '/join'">{{ auth.isAuthenticated ? 'Open dashboard' : 'Get started' }} <span aria-hidden="true">↗</span></a>
+      <a class="closing__link" routerLink="/pricing">View plans and pricing →</a>
+    </div>
+  </section>
+</main>

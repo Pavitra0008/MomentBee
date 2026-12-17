@@ -22,7 +22,8 @@ export interface ApiEventPage { items: ApiEvent[]; nextCursor: string | null; ha
 export interface PublicGalleryPhoto { id: string; filename: string | null; uploadedAt: string; imageUrl: string | null; thumbnailUrl: string | null; }
 export interface EventPhoto { id: string; filename: string | null; contentType: string; sizeBytes: number; gallerySizeBytes: number | null; uploadedAt: string; imageUrl: string; thumbnailUrl: string; }
 export interface EventPhotoPage { items: EventPhoto[]; nextCursor: string | null; hasMore: boolean; }
-export interface PublicGallery { id: string; name: string; location: string | null; eventType: string | null; eventDate: string | null; timezone: string; photos: PublicGalleryPhoto[]; }
+export interface PublicStudio { name: string | null; contactEmail: string | null; website: string | null; logoUrl: string | null; }
+export interface PublicGallery { id: string; name: string; location: string | null; eventType: string | null; eventDate: string | null; timezone: string; photos: PublicGalleryPhoto[]; studio: PublicStudio | null; }
 export interface ShareLinkResponse { token: string; expiresAt: string | null; }
 export interface PhotoUploadUrl { photoId: string; uploadUrl: string; contentType: string; uploadUrlExpiresAt: string; }
 export interface PhotoProcessingStatus { status: 'uploading' | 'uploaded' | 'processing' | 'ready' | 'failed' | 'deleting' | 'deleted'; gallerySizeBytes: number | null; }

@@ -17,6 +17,27 @@
     </div>
   </section>
 
+  <section class="settings-section" aria-labelledby="branding-title">
+    <div class="settings-section__heading"><div><h2 id="branding-title">Studio branding</h2><p>These details appear on your shared guest galleries.</p></div></div>
+    @if (auth.isAuthenticated && brandingLoaded()) {
+      <form class="branding-form" [formGroup]="brandingForm" (ngSubmit)="saveBranding()">
+        <label>Studio name <input formControlName="studioName" maxlength="160" placeholder="Your photography studio" /></label>
+        <label>Public contact email <input type="email" formControlName="contactEmail" maxlength="320" placeholder="hello@studio.com" /></label>
+        <label>Website <input type="url" formControlName="website" maxlength="500" placeholder="https://studio.com" /></label>
+        @if (brandingForm.invalid && brandingForm.touched) { <p role="alert">Enter a valid email and an HTTPS website URL.</p> }
+        <button class="save-button" type="submit" [disabled]="brandingBusy()">Save branding</button>
+      </form>
+      <div class="branding-logo">
+        @if (hasLogo()) { <img [src]="logoUrl()" alt="Your studio logo" /> }
+        <label>Upload logo <input type="file" accept="image/png,image/jpeg,image/webp" [disabled]="brandingBusy()" (change)="uploadLogo($event)" /></label>
+        <small>PNG, JPEG or WebP · up to 2 MB</small>
+        @if (hasLogo()) { <button class="secondary-button" type="button" [disabled]="brandingBusy()" (click)="removeLogo()">Remove logo</button> }
+      </div>
+    } @else if (auth.isAuthenticated) {
+      <button class="secondary-button branding-retry" type="button" [disabled]="brandingBusy()" (click)="loadBranding()">Retry loading branding</button>
+    }
+    @if (brandingMessage()) { <p class="settings-note" role="status">{{ brandingMessage() }}</p> }
+  </section>
   <section class="settings-section" aria-labelledby="plan-title">
     <div class="settings-section__heading"><div><h2 id="plan-title">Current plan</h2><p>View your subscription dates and photo allowance.</p></div></div>
     @if (!auth.isAuthenticated) {
