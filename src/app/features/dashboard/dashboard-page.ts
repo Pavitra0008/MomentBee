@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { EventStatus, MomentEvent, readCreatedEvents, removeCreatedEvent, replaceCreatedEvent, sampleEvents, updateCreatedEvent } from '../events/event-data';
 import { AuthService } from '../../core/auth/auth.service';
 import { ApiEvent, EventApiService } from '../../core/events/event-api.service';
@@ -9,9 +9,9 @@ type EventFilter = 'all' | EventStatus;
 
 @Component({
   selector: 'app-dashboard-page',
-  imports: [RouterLink, ReactiveFormsModule],
+  imports: [RouterLink, RouterLinkActive, ReactiveFormsModule],
   templateUrl: './dashboard-page.html',
-  styleUrl: './dashboard-page.scss',
+  styleUrls: ['./dashboard-page.scss', './dashboard-workspace.scss'],
 })
 export class DashboardPage {
   protected readonly auth = inject(AuthService);
@@ -44,6 +44,31 @@ export class DashboardPage {
   });
   protected readonly liveCount = computed(() => this.events().filter((event) => !event.sample && event.status === 'live').length);
   protected readonly eventCount = computed(() => this.events().filter((event) => !event.sample).length);
+  protected readonly sidebarOpen = signal(false);
+  protected readonly profileOpen = signal(false);
+  protected readonly upcomingCount = computed(() => this.events().filter(event => !event.sample && event.status === 'upcoming').length);
+  protected readonly completedCount = computed(() => this.events().filter(event => !event.sample && event.status === 'completed').length);
+  protected readonly workspaceCover = computed(() => this.events().find(event => !event.sample && event.cover)?.cover ?? sampleEvents[0].cover);
+  protected readonly sidebarLinks = [
+    { label: 'Dashboard', url: '/dashboard', icon: 'dashboard' },
+    { label: 'Create event', url: '/dashboard/events/new', icon: 'calendar' },
+    { label: 'Plans', url: '/pricing', icon: 'layers' },
+    { label: 'Account settings', url: '/account/settings', icon: 'user' },
+    { label: 'Help & support', url: '/help', icon: 'help' },
+  ];
+  protected readonly icons: Record<string, string> = {
+    dashboard: 'M3 10.5 12 3l9 7.5V21h-6v-7H9v7H3z',
+    calendar: 'M4 6h16v15H4z M8 3v6 M16 3v6 M4 11h16',
+    layers: 'm3 8 9-5 9 5-9 5z M3 12l9 5 9-5 M3 16l9 5 9-5',
+    user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21v-2a8 8 0 0 1 16 0v2',
+    help: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z M9 9a3 3 0 1 1 5 2c-1.5 1-2 1.5-2 3 M12 17h.01',
+    menu: 'M3 6h18 M3 12h18 M3 18h18',
+    photos: 'M3 5h18v15H3z M8 10h.01 M4 18l5-5 4 4 3-3 5 5',
+    live: 'M12 12h.01 M8 8a6 6 0 0 0 0 8 M16 8a6 6 0 0 1 0 8 M5 5a10 10 0 0 0 0 14 M19 5a10 10 0 0 1 0 14',
+  };
+  protected statusPercent(count: number): number { return this.eventCount() ? count * 100 / this.eventCount() : 0; }
+  protected closeNavigation(): void { this.sidebarOpen.set(false); this.profileOpen.set(false); }
+  protected signOut(): void { this.auth.signOut(); this.closeNavigation(); void this.router.navigateByUrl('/'); }
   protected readonly totalPhotos = computed(() => this.events().filter((event) => !event.sample).reduce((total, event) => total + event.photoCount, 0));
 
   constructor() { void this.loadEvents(); }
@@ -75,7 +100,7 @@ export class DashboardPage {
     const date = parsedDate && !Number.isNaN(parsedDate.getTime())
       ? parsedDate.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })
       : 'Date not set';
-    const status: EventStatus = apiEvent.status === 'live' || apiEvent.status === 'published'
+    const status: EventStatus = apiEvent.status === 'live' || apiEvent.status === 'published' || apiEvent.status === 'active'
       ? 'live'
       : apiEvent.status === 'completed' || apiEvent.status === 'archived' ? 'completed' : 'upcoming';
     return {
@@ -193,3 +218,5 @@ export class DashboardPage {
   }
 
 }
+
+

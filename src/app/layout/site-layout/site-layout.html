@@ -1,5 +1,5 @@
 <div class="site-shell" [class.site-shell--guest]="guestView()">
-  @if (!guestView()) { <app-site-header /> }
+  @if (!guestView() && !dashboardView()) { <app-site-header /> }
   <main class="site-shell__content"><router-outlet /></main>
-  @if (!guestView()) { <app-site-footer /> }
+  @if (!guestView() && !dashboardView()) { <app-site-footer /> }
 </div>
