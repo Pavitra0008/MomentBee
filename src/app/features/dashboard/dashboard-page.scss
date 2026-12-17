@@ -100,3 +100,7 @@ h2 { margin: 0; font-size: 1.3rem; letter-spacing: -.03em; }
 @media (min-width: 940px) { .event-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
 
+
+.delete-confirmation { display: grid; gap: .45rem; margin-top: 1rem; font-size: .85rem; }
+.delete-confirmation input { width: 100%; }
+.danger-action:disabled { opacity: .5; cursor: not-allowed; }

@@ -57,8 +57,8 @@ export class EventApiService {
     return firstValueFrom(this.http.put<ApiEvent>(`${API_BASE_URL}/api/events/${encodeURIComponent(eventId)}`, request));
   }
 
-  deleteEvent(eventId: string): Promise<void> {
-    return firstValueFrom(this.http.delete<void>(`${API_BASE_URL}/api/events/${encodeURIComponent(eventId)}`));
+  deleteEvent(eventId: string, confirmation: string): Promise<void> {
+    return firstValueFrom(this.http.delete<void>(`${API_BASE_URL}/api/events/${encodeURIComponent(eventId)}`, { body: { confirmation } }));
   }
 
   createShareLink(eventId: string, expiresInDays: number | null): Promise<ShareLinkResponse> {

@@ -24,6 +24,7 @@ export class DashboardPage {
   protected readonly openMenuId = signal<string | null>(null);
   protected readonly editingEvent = signal<MomentEvent | null>(null);
   protected readonly deletingEvent = signal<MomentEvent | null>(null);
+  protected readonly deleteConfirmation = signal('');
   protected readonly actionBusy = signal(false);
   protected readonly actionError = signal('');
   protected readonly editForm = this.builder.nonNullable.group({
@@ -149,6 +150,7 @@ export class DashboardPage {
 
   protected requestDelete(event: MomentEvent): void {
     if (event.sample) return;
+    this.deleteConfirmation.set('');
     this.deletingEvent.set(event);
     this.actionError.set('');
     this.closeMenu();
@@ -156,14 +158,15 @@ export class DashboardPage {
 
   protected async confirmDelete(): Promise<void> {
     const current = this.deletingEvent();
-    if (!current || this.actionBusy()) return;
+    if (!current || this.actionBusy() || this.deleteConfirmation() !== 'delete') return;
     this.actionBusy.set(true);
     this.actionError.set('');
     try {
-      if (this.isApiEventId(current.id)) await this.eventApi.deleteEvent(current.id);
+      if (this.isApiEventId(current.id)) await this.eventApi.deleteEvent(current.id, this.deleteConfirmation());
       removeCreatedEvent(current.id);
       this.events.update((items) => items.filter((item) => item.id !== current.id));
       this.deletingEvent.set(null);
+    this.deleteConfirmation.set('');
     } catch {
       this.actionError.set('We couldn’t delete this event. Check your connection and try again.');
     } finally {
@@ -175,6 +178,7 @@ export class DashboardPage {
     if (this.actionBusy()) return;
     this.editingEvent.set(null);
     this.deletingEvent.set(null);
+    this.deleteConfirmation.set('');
     this.actionError.set('');
   }
 
