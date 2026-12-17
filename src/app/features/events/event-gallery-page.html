@@ -57,7 +57,9 @@
 
     @if (canUpload() || photos().length) {
     <section class="photos-section" aria-labelledby="photos-title">
-      <div class="photos-heading"><div><h2 id="photos-title">Selected for upload</h2><p>These are local previews. Successful uploads appear in Event photos above.</p></div><div class="photos-actions">@if (readyCount() && !currentEvent.sample) {<button class="demo-upload-button" type="button" (click)="uploadSelected()" [disabled]="isDemoRunning()">{{ isDemoRunning() ? 'Uploading…' : 'Upload ' + readyCount() + (readyCount() === 1 ? ' photo' : ' photos') }} <span aria-hidden="true">↑</span></button>}</div></div>
+      <div class="photos-heading"><div><h2 id="photos-title">Selected for upload</h2><p>These are local previews. After uploading, select Save uploaded photos to refresh Event photos above.</p></div><div class="photos-actions">@if (completedCount()) {
+        <button class="demo-upload-button" type="button" (click)="saveUploadedPhotos()" [disabled]="isDemoRunning() || savedPhotosLoading()">{{ savedPhotosLoading() ? 'Saving…' : 'Save uploaded photos' }}</button>
+      }@if (readyCount() && !currentEvent.sample) {<button class="demo-upload-button" type="button" (click)="uploadSelected()" [disabled]="isDemoRunning()">{{ isDemoRunning() ? 'Uploading…' : 'Upload ' + readyCount() + (readyCount() === 1 ? ' photo' : ' photos') }} <span aria-hidden="true">↑</span></button>}</div></div>
       @if (photos().length) {
         <div class="photo-grid photo-scroll" tabindex="0" role="region" aria-label="Upload previews">@for (photo of photos(); track photo.id) {
           <article class="preview-card"><div class="preview-card__image"><img [src]="photo.url" [alt]="'Preview of ' + photo.file.name" />@if (photo.state === 'demo-done') { <span class="photo-done-overlay" role="status">✓ DONE</span> }

@@ -249,6 +249,13 @@ export class EventGalleryPage implements OnDestroy {
 
   protected clearErrors(): void { this.errors.set([]); }
 
+  protected async saveUploadedPhotos(): Promise<void> {
+    if (this.isDemoRunning() || !this.completedCount()) return;
+    await this.loadSavedPhotos();
+    if (this.savedPhotosError()) return;
+    for (const photo of this.photos().filter(item => item.state === 'demo-done')) this.removePhoto(photo.id);
+  }
+
   protected async uploadSelected(): Promise<void> {
     if (this.isDemoRunning() || !this.readyCount()) return;
     const currentEvent = this.event();
@@ -323,7 +330,7 @@ export class EventGalleryPage implements OnDestroy {
       this.errors.set(failed);
       this.isDemoRunning.set(false);
       await this.refreshPlan();
-      if (uploaded.length) await this.loadSavedPhotos();
+
     }
   }
   protected statusLabel(state: PreviewPhoto['state']): string {
