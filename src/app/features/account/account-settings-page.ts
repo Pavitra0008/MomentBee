@@ -1,3 +1,4 @@
+import { WatermarkService } from '../../core/watermark.service';
 import { Component, inject, OnDestroy, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { StudioBrandingService } from '../../core/branding/studio-branding.service';
@@ -24,6 +25,12 @@ export class AccountSettingsPage implements OnDestroy {
   private readonly router = inject(Router);
   private readonly planService = inject(AccountPlanService);
   private readonly brandingService = inject(StudioBrandingService);
+  private readonly watermarkService = inject(WatermarkService);
+  protected readonly watermarkEnabled = signal(false);
+  protected readonly watermarkText = signal('');
+  protected readonly watermarkBusy = signal(false);
+  protected readonly watermarkLoaded = signal(false);
+  protected readonly watermarkMessage = signal('');
   private readonly fb = inject(FormBuilder);
   protected readonly brandingForm = this.fb.nonNullable.group({
     studioName: ['', [Validators.maxLength(160)]],
@@ -51,6 +58,34 @@ export class AccountSettingsPage implements OnDestroy {
     return id ? this.brandingService.logoUrl(id, this.logoVersion()) : '';
   }
 
+  protected async loadWatermark(): Promise<void> {
+    this.watermarkBusy.set(true);
+    this.watermarkMessage.set('');
+    try {
+      const settings = await this.watermarkService.get();
+      this.watermarkEnabled.set(settings.enabled);
+      this.watermarkText.set(settings.text ?? '');
+      this.watermarkLoaded.set(true);
+    } catch { this.watermarkMessage.set('Could not load watermark settings. Please retry.'); }
+    finally { this.watermarkBusy.set(false); }
+  }
+
+  protected async saveWatermark(): Promise<void> {
+    const text = this.watermarkText().trim();
+    if (this.watermarkEnabled() && !text) {
+      this.watermarkMessage.set('Enter watermark text before enabling it.');
+      return;
+    }
+    this.watermarkBusy.set(true);
+    this.watermarkMessage.set('');
+    try {
+      const settings = await this.watermarkService.save({ enabled: this.watermarkEnabled(), text: text || null });
+      this.watermarkEnabled.set(settings.enabled);
+      this.watermarkText.set(settings.text ?? '');
+      this.watermarkMessage.set('Watermark settings saved.');
+    } catch { this.watermarkMessage.set('Could not save watermark settings. Please try again.'); }
+    finally { this.watermarkBusy.set(false); }
+  }
   protected async loadBranding(): Promise<void> {
     this.brandingBusy.set(true);
     this.brandingMessage.set('');
@@ -131,6 +166,7 @@ export class AccountSettingsPage implements OnDestroy {
     if (this.auth.isAuthenticated) {
       void this.loadPlan();
       void this.loadBranding();
+      void this.loadWatermark();
     }
   }
 

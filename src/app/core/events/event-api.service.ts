@@ -119,9 +119,10 @@ export class EventApiService {
       `${API_BASE_URL}/api/events/${encodeURIComponent(eventId)}/downloads/files`, { photoIds }));
   }
 
-  getGuestDownloadFiles(token: string, photoIds: string[]): Promise<PhotoFileDownload[]> {
-    return firstValueFrom(this.http.post<PhotoFileDownload[]>(
+  async getGuestDownloadFiles(token: string, photoIds: string[]): Promise<PhotoFileDownload[]> {
+    const files = await firstValueFrom(this.http.post<PhotoFileDownload[]>(
       `${API_BASE_URL}/api/gallery/${encodeURIComponent(token)}/downloads/files`, { photoIds }));
+    return files.map(file => ({ ...file, url: new URL(file.url, API_BASE_URL).toString() }));
   }
 
 }

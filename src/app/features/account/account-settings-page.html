@@ -39,6 +39,25 @@
     }
     @if (brandingMessage()) { <p class="settings-note" role="status">{{ brandingMessage() }}</p> }
   </section>
+  <section class="settings-section" aria-labelledby="watermark-title">
+    <div class="settings-section__heading"><div><h2 id="watermark-title">Guest photo watermark</h2><p>Apply a text watermark to photos, covers, and downloads in all your guest galleries.</p></div></div>
+    @if (watermarkLoaded()) {
+      <div class="setting-row">
+        <div><strong>Enable watermark</strong><p>Guests see watermarked copies when this is on.</p></div>
+        <button class="switch" type="button" role="switch" [attr.aria-checked]="watermarkEnabled()"
+          [disabled]="watermarkBusy()" (click)="watermarkEnabled.set(!watermarkEnabled())"><span></span><span class="sr-only">Enable guest watermark</span></button>
+      </div>
+      <form class="branding-form" (submit)="$event.preventDefault(); saveWatermark()">
+        <label>Watermark text
+          <input type="text" maxlength="80" [value]="watermarkText()" (input)="watermarkText.set($any($event.target).value)" placeholder="Your studio name" />
+        </label>
+        <button class="save-button" type="submit" [disabled]="watermarkBusy()">{{ watermarkBusy() ? 'Saving…' : 'Save watermark' }}</button>
+      </form>
+    } @else if (!watermarkBusy()) {
+      <button class="secondary-button" type="button" (click)="loadWatermark()">Retry watermark settings</button>
+    }
+    @if (watermarkMessage()) { <p class="settings-note" role="status">{{ watermarkMessage() }}</p> }
+  </section>
   <section class="settings-section" aria-labelledby="plan-title">
     <div class="settings-section__heading"><div><h2 id="plan-title">Current plan</h2><p>View your subscription dates and photo allowance.</p></div></div>
     @if (!auth.isAuthenticated) {

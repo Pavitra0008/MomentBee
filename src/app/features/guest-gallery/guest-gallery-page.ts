@@ -33,7 +33,7 @@ export class GuestGalleryPage {
   protected readonly galleryLoading = signal(!this.event() && !!this.eventId);
   protected readonly galleryError = signal(false);
   protected readonly studio = signal<PublicStudio | null>(null);
-  protected logoSrc(path: string): string { return API_BASE_URL + path; }
+  protected logoSrc(path: string): string { return new URL(path, API_BASE_URL).toString(); }
   protected readonly photos = signal<GuestPhoto[]>(this.event()?.sample ? photoSamples : []);
   protected readonly selectedCategory = signal('All moments');
   protected readonly selectedPhoto = signal<GuestPhoto | null>(null);
@@ -70,7 +70,7 @@ export class GuestGalleryPage {
         location: gallery.location ?? 'Shared gallery',
         status: 'live',
         photoCount: gallery.photos.length,
-        cover: gallery.coverUrl ?? '',
+        cover: gallery.coverUrl ? new URL(gallery.coverUrl, API_BASE_URL).toString() : '',
         access: 'link',
         eventType: gallery.eventType ?? undefined,
         timezone: gallery.timezone,
@@ -78,8 +78,8 @@ export class GuestGalleryPage {
       this.studio.set(gallery.studio ?? null);
       this.photos.set(gallery.photos.filter((photo) => !!photo.imageUrl).map((photo) => ({
         id: photo.id,
-        src: photo.imageUrl!,
-        thumbSrc: photo.thumbnailUrl ?? photo.imageUrl!,
+        src: new URL(photo.imageUrl!, API_BASE_URL).toString(),
+        thumbSrc: new URL(photo.thumbnailUrl ?? photo.imageUrl!, API_BASE_URL).toString(),
         alt: photo.filename ?? 'Photo from this event',
         category: 'All moments',
       })));
