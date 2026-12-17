@@ -1,45 +1,83 @@
 <main class="dashboard">
   <header class="dashboard-head">
-    <div><p class="eyebrow">Photographer workspace</p><h1>{{ auth.firstName ? auth.firstName + "’s events" : "Your events" }}</h1><p class="dashboard-head__copy">Keep every celebration and its photo gallery in one place.</p></div>
-    <a class="create-button" routerLink="/dashboard/events/new"><span aria-hidden="true">＋</span> Create event</a>
+    <div class="dashboard-head__copy">
+      <p class="eyebrow"><span class="eyebrow__dot"></span> Photographer workspace</p>
+      <h1>{{ auth.firstName ? auth.firstName + "’s events" : "Your events" }}</h1>
+      <p class="dashboard-head__subtitle">Your celebrations, galleries, and guest access in one place.</p>
+    </div>
+    <a class="create-button" routerLink="/dashboard/events/new">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      Create event
+    </a>
   </header>
 
-<section class="summary" aria-label="Event overview">
-    <article class="summary-card"><span class="summary-card__icon" aria-hidden="true">✳</span><div><p>Events</p><strong>{{ eventCount() }}</strong></div></article>
-    <article class="summary-card"><span class="summary-card__icon summary-card__icon--live" aria-hidden="true">◉</span><div><p>Live right now</p><strong>{{ liveCount() }}</strong></div></article>
-    <article class="summary-card"><span class="summary-card__icon summary-card__icon--photos" aria-hidden="true">▧</span><div><p>Photos in galleries</p><strong>{{ totalPhotos() }}</strong></div></article>
+  <section class="summary" aria-label="Event overview">
+    <article class="summary-card">
+      <span class="summary-card__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5.5" width="17" height="15" rx="3" stroke="currentColor" stroke-width="1.7"/><path d="M8 3.5v4M16 3.5v4M4 10h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+      <div><p>Total events</p><strong>{{ eventCount() }}</strong></div>
+    </article>
+    <article class="summary-card">
+      <span class="summary-card__icon summary-card__icon--live" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M8.5 8.5a5 5 0 0 0 0 7m7-7a5 5 0 0 1 0 7M5.5 5.5a9 9 0 0 0 0 13m13-13a9 9 0 0 1 0 13" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+      <div><p>Live right now</p><strong>{{ liveCount() }}</strong></div>
+    </article>
+    <article class="summary-card">
+      <span class="summary-card__icon summary-card__icon--photos" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="4.5" width="17" height="15" rx="3" stroke="currentColor" stroke-width="1.7"/><circle cx="8.5" cy="9" r="1.5" fill="currentColor"/><path d="m5 17 4.5-4.5 3 3 3.5-4 3.5 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <div><p>Photos in galleries</p><strong>{{ totalPhotos() }}</strong></div>
+    </article>
   </section>
 
   <section class="events-section" aria-labelledby="events-title" (click)="closeMenu()">
-    <div class="events-toolbar"><div><h2 id="events-title">Your celebrations</h2><p>Sample events are shown alongside your events.</p></div><label class="search-box"><span class="sr-only">Search events</span><span aria-hidden="true">⌕</span><input type="search" placeholder="Search events" [value]="searchTerm()" (input)="searchTerm.set($any($event.target).value)" /></label></div>
-    <div class="event-filters" role="group" aria-label="Filter events">@for (filter of filters; track filter.value) {<button type="button" [class.event-filter--active]="activeFilter() === filter.value" [attr.aria-pressed]="activeFilter() === filter.value" (click)="setFilter(filter.value)">{{ filter.label }}</button>}</div>
+    <div class="events-toolbar">
+      <div><p class="eyebrow section-eyebrow">Gallery library</p><h2 id="events-title">Your celebrations</h2><p class="events-toolbar__copy">Manage your events and share their galleries.</p></div>
+      <label class="search-box">
+        <span class="sr-only">Search events</span>
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="1.8"/><path d="m15.5 15.5 4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <input type="search" placeholder="Search events" [value]="searchTerm()" (input)="searchTerm.set($any($event.target).value)" />
+      </label>
+    </div>
+    <div class="event-filters" role="group" aria-label="Filter events">
+      @for (filter of filters; track filter.value) {
+        <button type="button" [class.event-filter--active]="activeFilter() === filter.value" [attr.aria-pressed]="activeFilter() === filter.value" (click)="setFilter(filter.value)">{{ filter.label }}</button>
+      }
+    </div>
 
     @if (filteredEvents().length) {
-      <div class="event-grid">@for (event of filteredEvents(); track event.id) {
-        <article class="event-card">
-          <a class="event-card__main" [routerLink]="['/dashboard/events', event.id]" [attr.aria-label]="'Manage gallery for ' + event.title">
-            <div class="event-card__cover"><img [src]="event.cover" [alt]="(event.sample ? 'Sample cover photo for ' : 'Cover photo for ') + event.title" loading="lazy" /><span class="status" [class.status--live]="event.status === 'live'" [class.status--completed]="event.status === 'completed'"><span></span>{{ statusLabel(event.status) }}</span></div>
-            <div class="event-card__body"><p class="event-card__date">{{ event.date }} <span aria-hidden="true">·</span> {{ event.location }}</p><h3>{{ event.title }}</h3><div class="event-card__footer"><span class="photo-count">▧ &nbsp;{{ event.photoCount }} photos</span><span class="manage-button">Manage gallery <span aria-hidden="true">↗</span></span></div></div>
-          </a>
-          <button class="more-button" type="button" [attr.aria-label]="'More options for ' + event.title" [attr.aria-expanded]="openMenuId() === event.id" (click)="$event.stopPropagation(); toggleMenu(event.id)">•••</button>
-          @if (openMenuId() === event.id) {
-            <div class="event-menu" role="menu" [attr.aria-label]="'Actions for ' + event.title">
-              <button type="button" role="menuitem" [disabled]="event.sample" (click)="beginEdit(event)">Edit event details</button>
-              <button type="button" role="menuitem" [disabled]="event.sample || actionBusy()" (click)="shareEvent(event)">Share event</button>
-              <button class="event-menu__delete" type="button" role="menuitem" [disabled]="event.sample" (click)="requestDelete(event)">Delete event</button>
-              @if (event.sample) {<p>Sample events can’t be changed.</p>}
-            </div>
-          }
-        </article>
-      }</div>
+      <div class="event-grid">
+        @for (event of filteredEvents(); track event.id) {
+          <article class="event-card">
+            <a class="event-card__main" [routerLink]="['/dashboard/events', event.id]" [attr.aria-label]="'Manage gallery for ' + event.title">
+              <div class="event-card__cover">
+                <img [src]="event.cover" [alt]="(event.sample ? 'Sample cover photo for ' : 'Cover photo for ') + event.title" loading="lazy" />
+                <span class="status" [class.status--live]="event.status === 'live'" [class.status--completed]="event.status === 'completed'"><span></span>{{ statusLabel(event.status) }}</span>
+              </div>
+              <div class="event-card__body">
+                <p class="event-card__date">{{ event.date }} <span aria-hidden="true">·</span> {{ event.location }}</p>
+                <h3>{{ event.title }}</h3>
+                <div class="event-card__footer">
+                  <span class="photo-count"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3" stroke="currentColor" stroke-width="1.7"/><path d="m5 17 4.5-4.5 3 3 3.5-4 3.5 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>{{ event.photoCount }} photos</span>
+                  <span class="manage-button">Manage gallery <span aria-hidden="true">↗</span></span>
+                </div>
+              </div>
+            </a>
+            <button class="more-button" type="button" [attr.aria-label]="'More options for ' + event.title" [attr.aria-expanded]="openMenuId() === event.id" (click)="$event.stopPropagation(); toggleMenu(event.id)">•••</button>
+            @if (openMenuId() === event.id) {
+              <div class="event-menu" role="menu" [attr.aria-label]="'Actions for ' + event.title">
+                <button type="button" role="menuitem" [disabled]="event.sample" (click)="beginEdit(event)">Edit event details</button>
+                <button type="button" role="menuitem" [disabled]="event.sample || actionBusy()" (click)="shareEvent(event)">Share event</button>
+                <button class="event-menu__delete" type="button" role="menuitem" [disabled]="event.sample" (click)="requestDelete(event)">Delete event</button>
+                @if (event.sample) { <p>Sample events can’t be changed.</p> }
+              </div>
+            }
+          </article>
+        }
+      </div>
+      <p class="sample-note">Sample events are shown alongside your events.</p>
     } @else {
       <div class="empty-state"><span aria-hidden="true">⌕</span><h3>No matching events</h3><p>Try another search or choose a different filter.</p></div>
     }
   </section>
-  @if (actionError() && !editingEvent() && !deletingEvent()) {<p class="dashboard-action-error" role="alert">{{ actionError() }}</p>}
-  <p class="dashboard-footnote">Use each event’s menu to update its details, share guest access, or remove it from your workspace.</p>
+  @if (actionError() && !editingEvent() && !deletingEvent()) { <p class="dashboard-action-error" role="alert">{{ actionError() }}</p> }
 </main>
-
 @if (editingEvent(); as event) {
   <div class="modal-backdrop" (click)="closeDialogs()" (keydown.escape)="closeDialogs()">
     <section class="action-modal" role="dialog" aria-modal="true" aria-labelledby="edit-event-title" (click)="$event.stopPropagation()">
