@@ -68,6 +68,10 @@ export class EventApiService {
     return firstValueFrom(this.http.put<ApiEvent>(`${API_BASE_URL}/api/events/${encodeURIComponent(eventId)}`, request));
   }
 
+  deletePhoto(eventId: string, photoId: string): Promise<void> {
+    return firstValueFrom(this.http.delete<void>(`${API_BASE_URL}/api/events/${encodeURIComponent(eventId)}/photos/${encodeURIComponent(photoId)}`));
+  }
+
   deleteEvent(eventId: string, confirmation: string): Promise<void> {
     return firstValueFrom(this.http.delete<void>(`${API_BASE_URL}/api/events/${encodeURIComponent(eventId)}`, { body: { confirmation } }));
   }

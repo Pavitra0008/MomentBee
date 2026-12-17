@@ -129,3 +129,6 @@ h2 { margin: 0; font-size: 1.25rem; letter-spacing: -.03em; }
   pointer-events: none;
 }
 .photo-progress-overlay progress { width: 100%; height: .45rem; accent-color: #56d3c3; }
+.delete-photo-action { justify-self: start; padding: .45rem .65rem; border: 1px solid #d9a5a1; border-radius: .5rem; background: transparent; color: #a3322b; font-size: .78rem; font-weight: 650; cursor: pointer; }
+.delete-photo-action:hover { background: #fff0ee; }
+.delete-photo-action:disabled { opacity: .6; cursor: wait; }

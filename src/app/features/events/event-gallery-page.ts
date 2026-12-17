@@ -101,6 +101,24 @@ export class EventGalleryPage implements OnDestroy {
     try { this.coverPhotoId.set((await this.eventApi.getEvent(this.eventId)).coverPhotoId); }
     catch { this.coverMessage.set('Could not load the current cover. Refresh and try again.'); }
   }
+  protected readonly deletingPhotoId = signal<string | null>(null);
+
+  protected async deletePhoto(photo: EventPhoto): Promise<void> {
+    const event = this.event();
+    if (!event || event.sample || this.deletingPhotoId()) return;
+    if (!window.confirm('Delete this photo permanently? It will also be removed from the guest gallery.')) return;
+    this.deletingPhotoId.set(photo.id);
+    this.savedPhotosError.set('');
+    try {
+      await this.eventApi.deletePhoto(event.id, photo.id);
+      this.savedPhotos.update(photos => photos.filter(item => item.id !== photo.id));
+      this.selectedPhotoIds.update(ids => ids.filter(id => id !== photo.id));
+      if (this.coverPhotoId() === photo.id) this.coverPhotoId.set(null);
+    } catch (error) {
+      this.savedPhotosError.set(eventApiErrorMessage(error));
+    } finally { this.deletingPhotoId.set(null); }
+  }
+
   protected async setCover(photoId: string | null): Promise<void> {
     const current = this.event();
     if (!current || current.sample || this.coverBusy()) return;
@@ -270,6 +288,7 @@ export class EventGalleryPage implements OnDestroy {
             objectUploaded = true;
             updatePhoto(photo.id, { state: 'processing', progress: 90 });
             await this.eventApi.completePhotoUpload(currentEvent.id, target.photoId);
+            updatePhoto(photo.id, { state: 'demo-done', progress: 100 });
             uploaded.push({ photo, photoId: target.photoId });
           } catch (error) {
             failed.push(`${photo.file.name}: ${eventApiErrorMessage(error)}`);
