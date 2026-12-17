@@ -1,6 +1,6 @@
 <header class="site-header">
   <div class="site-header__inner">
-    <a class="brand" routerLink="/" aria-label="MomentBee home" (click)="closeMenu()">
+    <a class="brand" [routerLink]="auth.isAuthenticated ? '/dashboard' : '/'" [attr.aria-label]="auth.isAuthenticated ? 'MomentBee dashboard' : 'MomentBee home'" (click)="closeMenu()">
       <img class="brand__mark" src="favicon.png" alt="" aria-hidden="true" />
       <span class="brand__name">Moment<span>Bee</span></span>
     </a>
@@ -15,12 +15,19 @@
     ><span></span><span></span></button>
 
     <nav id="primary-navigation" class="navigation" [class.navigation--open]="menuOpen()" aria-label="Main navigation">
-      <a routerLink="/" routerLinkActive="navigation__link--active" [routerLinkActiveOptions]="{ exact: true }" (click)="closeMenu()">Home</a>
-      <a routerLink="/how-it-works" routerLinkActive="navigation__link--active" (click)="closeMenu()">How it works</a>
-      <a routerLink="/photographer-benefits" routerLinkActive="navigation__link--active" (click)="closeMenu()">For photographers</a>
-      <a routerLink="/pricing" routerLinkActive="navigation__link--active" (click)="closeMenu()">Pricing</a>
-      <a routerLink="/about" routerLinkActive="navigation__link--active" (click)="closeMenu()">About</a>
-      <a routerLink="/help" routerLinkActive="navigation__link--active" (click)="closeMenu()">Help</a>
+      @if (auth.isAuthenticated) {
+        <a routerLink="/dashboard" routerLinkActive="navigation__link--active" [routerLinkActiveOptions]="{ exact: true }" (click)="closeMenu()">Dashboard</a>
+        <a routerLink="/dashboard/events/new" routerLinkActive="navigation__link--active" (click)="closeMenu()">Create event</a>
+        <a routerLink="/pricing" routerLinkActive="navigation__link--active" (click)="closeMenu()">Plans</a>
+        <a routerLink="/help" routerLinkActive="navigation__link--active" (click)="closeMenu()">Help</a>
+      } @else {
+        <a routerLink="/" routerLinkActive="navigation__link--active" [routerLinkActiveOptions]="{ exact: true }" (click)="closeMenu()">Home</a>
+        <a routerLink="/how-it-works" routerLinkActive="navigation__link--active" (click)="closeMenu()">How it works</a>
+        <a routerLink="/photographer-benefits" routerLinkActive="navigation__link--active" (click)="closeMenu()">For photographers</a>
+        <a routerLink="/pricing" routerLinkActive="navigation__link--active" (click)="closeMenu()">Pricing</a>
+        <a routerLink="/about" routerLinkActive="navigation__link--active" (click)="closeMenu()">About</a>
+        <a routerLink="/help" routerLinkActive="navigation__link--active" (click)="closeMenu()">Help</a>
+      }
       <div class="navigation__actions">
         @if (auth.isAuthenticated) {
           <div class="account-menu" [class.account-menu--open]="accountMenuOpen()">

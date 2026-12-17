@@ -1,7 +1,7 @@
 import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Router } from '@angular/router';
 
 interface GoogleIdentityApi {
   accounts: { id: {
@@ -17,7 +17,7 @@ export class LoginPage implements AfterViewInit, OnDestroy {
   protected readonly loading = signal(false);
   private retryTimer?: number;
 
-  constructor(private readonly auth: AuthService, private readonly route: ActivatedRoute, private readonly router: Router) {}
+  constructor(private readonly auth: AuthService, private readonly router: Router) {}
 
   ngAfterViewInit(): void { this.initializeGoogleButton(); }
   ngOnDestroy(): void { if (this.retryTimer) window.clearTimeout(this.retryTimer); }
@@ -41,9 +41,7 @@ export class LoginPage implements AfterViewInit, OnDestroy {
     this.error.set('');
     try {
       await this.auth.signInWithGoogle(credential);
-      const requestedUrl = this.route.snapshot.queryParamMap.get('returnUrl');
-      const safeReturnUrl = requestedUrl?.startsWith('/') && !requestedUrl.startsWith('//') ? requestedUrl : '/dashboard';
-      await this.router.navigateByUrl(safeReturnUrl);
+      await this.router.navigateByUrl('/dashboard', { replaceUrl: true });
     } catch {
       this.error.set('Sign-in failed. Make sure the API is running and the Google client ID is configured.');
     } finally { this.loading.set(false); }
