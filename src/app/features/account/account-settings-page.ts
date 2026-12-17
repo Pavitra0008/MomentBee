@@ -156,7 +156,14 @@ export class AccountSettingsPage implements OnDestroy {
 
   protected get showSavedLogo(): boolean { return this.hasLogo() && !this.removeSavedLogo; }
   protected readonly plan = signal<AccountPlan | null>(null);
-  protected readonly planDetails = computed(() => PHOTOGRAPHER_PLANS.find(p => p.id === this.plan()?.planCode.toLowerCase()) ?? null);
+  protected readonly availablePlans = PHOTOGRAPHER_PLANS;
+  protected readonly activePlan = computed(() => {
+    const plan = this.plan();
+    const now = Date.now();
+    return plan && plan.status.toLowerCase() === 'active' && Date.parse(plan.startsAt) <= now
+      && (!plan.endsAt || Date.parse(plan.endsAt) > now) ? plan : null;
+  });
+  protected readonly planDetails = computed(() => PHOTOGRAPHER_PLANS.find(p => p.id === this.activePlan()?.planCode.toLowerCase()) ?? null);
   protected readonly planLoading = signal(false);
   protected readonly planError = signal(false);
   protected readonly preferences = signal<AccountPreferences>(this.readPreferences());

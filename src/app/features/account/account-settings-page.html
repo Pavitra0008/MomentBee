@@ -66,7 +66,7 @@
       <p class="settings-note" role="status">Loading your plan…</p>
     } @else if (planError()) {
       <div class="plan-content"><p role="alert">We couldn’t load your plan.</p><button class="secondary-button" type="button" (click)="loadPlan()">Try again</button></div>
-    } @else if (plan(); as current) {
+    } @else if (activePlan(); as current) {
       <div class="plan-content">
         <div class="plan-heading"><strong class="plan-name">{{ planDetails()?.name || current.planCode }}</strong><span class="plan-status" [class.plan-status--active]="current.status === 'active'">{{ current.status }}</span></div>
         @if (planDetails(); as details) {
@@ -100,7 +100,16 @@
         <a class="plan-link" routerLink="/pricing">View plans</a>
       </div>
     } @else {
-      <div class="plan-content"><p>No plan has been assigned to this account yet.</p><a class="plan-link" routerLink="/pricing">View plans</a></div>
+      <div class="plan-content">
+          <p>No active subscription. Choose a plan to start uploading photos.</p>
+          @for (option of availablePlans; track option.id) {
+            <div class="setting-row">
+              <div><strong>{{ option.name }} · {{ option.annualPrice }} / year</strong><p>{{ option.photoLimit }}</p></div>
+              <a class="plan-link" routerLink="/checkout" [queryParams]="{ plan: option.id }">Choose plan</a>
+            </div>
+          }
+          <a class="plan-link" routerLink="/pricing">View full pricing details</a>
+        </div>
     }
   </section>
 
