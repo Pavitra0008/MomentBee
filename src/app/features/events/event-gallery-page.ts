@@ -8,6 +8,8 @@ import { AccountPlan, AccountPlanService } from '../../core/account/account-plan
 
 interface PreviewPhoto { id: string; file: File; contentType: string; url: string; progress: number; state: 'ready' | 'uploading' | 'processing' | 'failed' | 'demo-done'; }
 
+const MAX_CONCURRENT_UPLOADS = 4;
+const MAX_CONCURRENT_STATUS_CHECKS = 8;
 const MAX_PHOTO_BYTES = 25 * 1024 * 1024;
 const MIME_BY_EXTENSION: Record<string, string> = {
   '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp',
@@ -198,40 +200,64 @@ export class EventGalleryPage implements OnDestroy {
       return;
     }
     const failed: string[] = [];
-    for (const photo of this.photos().filter((item) => item.state === 'ready')) {
-      let objectUploaded = false;
-      this.photos.update((photos) => photos.map((item) => item.id === photo.id ? { ...item, state: 'uploading', progress: 10 } : item));
-      try {
-        const target = await this.eventApi.createPhotoUploadUrl(currentEvent.id, photo.file, photo.contentType);
-        this.photos.update((photos) => photos.map((item) => item.id === photo.id ? { ...item, progress: 40 } : item));
-        await this.eventApi.uploadPhotoToStorage(target.uploadUrl, photo.file, target.contentType);
-        objectUploaded = true;
-        this.photos.update((photos) => photos.map((item) => item.id === photo.id ? { ...item, state: 'processing', progress: 90 } : item));
-        await this.eventApi.completePhotoUpload(currentEvent.id, target.photoId);
-        const processingStatus = await this.waitForPhotoProcessing(currentEvent.id, target.photoId);
-        if (processingStatus === 'ready') {
-          this.photos.update((photos) => photos.map((item) => item.id === photo.id ? { ...item, state: 'demo-done', progress: 100 } : item));
-        } else if (processingStatus === 'failed') {
-          failed.push(`${photo.file.name}: the upload arrived, but image processing failed. Check the backend log for the reason. Animated PNGs are processed as still images from their first frame.`);
-          this.photos.update((photos) => photos.map((item) => item.id === photo.id ? { ...item, state: 'failed', progress: 100 } : item));
-        } else {
-          failed.push(`${photo.file.name}: upload is still processing. It will appear in the gallery when ready; don't upload it again.`);
-        }
-      } catch (error) {
-        const detail = eventApiErrorMessage(error);
-        failed.push(`${photo.file.name}: ${detail}`);
-        this.photos.update((photos) => photos.map((item) => item.id === photo.id
-          ? { ...item, state: objectUploaded ? 'processing' : 'ready', progress: objectUploaded ? 90 : 0 }
-          : item));
-        if (!objectUploaded && error instanceof HttpErrorResponse && (error.status === 403 || error.status === 409)) break;
-      }
-    }
-    this.errors.set(failed);
-    this.isDemoRunning.set(false);
-    await this.refreshPlan();
-    if (this.photos().some((photo) => photo.state === 'demo-done' || photo.state === 'processing')) await this.loadSavedPhotos();
-  }
+    const queue = this.photos().filter(item => item.state === 'ready');
+    const uploaded: Array<{ photo: PreviewPhoto; photoId: string }> = [];
+    let nextUpload = 0;
+    let stopUploads = false;
+    const updatePhoto = (id: string, changes: Partial<PreviewPhoto>): void => {
+      this.photos.update(photos => photos.map(item => item.id === id ? { ...item, ...changes } : item));
+    };
 
+    try {
+      const uploadWorker = async (): Promise<void> => {
+        while (!stopUploads && nextUpload < queue.length) {
+          const photo = queue[nextUpload++];
+          let objectUploaded = false;
+          updatePhoto(photo.id, { state: 'uploading', progress: 5 });
+          try {
+            const target = await this.eventApi.createPhotoUploadUrl(currentEvent.id, photo.file, photo.contentType);
+            await this.eventApi.uploadPhotoToStorage(target.uploadUrl, photo.file, target.contentType,
+              percent => updatePhoto(photo.id, { progress: 10 + Math.round(percent * 0.75) }));
+            objectUploaded = true;
+            updatePhoto(photo.id, { state: 'processing', progress: 90 });
+            await this.eventApi.completePhotoUpload(currentEvent.id, target.photoId);
+            uploaded.push({ photo, photoId: target.photoId });
+          } catch (error) {
+            failed.push(`${photo.file.name}: ${eventApiErrorMessage(error)}`);
+            updatePhoto(photo.id, { state: objectUploaded ? 'failed' : 'ready', progress: objectUploaded ? 90 : 0 });
+            if (error instanceof HttpErrorResponse && (error.status === 403 || error.status === 409)) stopUploads = true;
+          }
+        }
+      };
+      await Promise.all(Array.from({ length: Math.min(MAX_CONCURRENT_UPLOADS, queue.length) }, () => uploadWorker()));
+
+      // Uploads keep moving while the backend processes earlier photos.
+      let nextStatus = 0;
+      const statusWorker = async (): Promise<void> => {
+        while (nextStatus < uploaded.length) {
+          const { photo, photoId } = uploaded[nextStatus++];
+          try {
+            const status = await this.waitForPhotoProcessing(currentEvent.id, photoId);
+            if (status === 'ready') updatePhoto(photo.id, { state: 'demo-done', progress: 100 });
+            else if (status === 'failed') {
+              failed.push(`${photo.file.name}: image processing failed. Check the backend logs.`);
+              updatePhoto(photo.id, { state: 'failed', progress: 100 });
+            } else {
+              failed.push(`${photo.file.name}: still processing. It will appear in the gallery when ready.`);
+            }
+          } catch (error) {
+            failed.push(`${photo.file.name}: uploaded, but status could not be checked. Refresh the gallery shortly.`);
+          }
+        }
+      };
+      await Promise.all(Array.from({ length: Math.min(MAX_CONCURRENT_STATUS_CHECKS, uploaded.length) }, () => statusWorker()));
+    } finally {
+      this.errors.set(failed);
+      this.isDemoRunning.set(false);
+      await this.refreshPlan();
+      if (uploaded.length) await this.loadSavedPhotos();
+    }
+  }
   protected statusLabel(state: PreviewPhoto['state']): string {
     if (state === 'ready') return 'Ready to upload';
     if (state === 'uploading') return 'Uploading to storage';

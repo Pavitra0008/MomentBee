@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { firstValueFrom } from 'rxjs';
+import { HttpClient, HttpErrorResponse, HttpEventType } from '@angular/common/http';
+import { filter, firstValueFrom, map, tap } from 'rxjs';
 
 import { API_BASE_URL } from '../api-config';
 
@@ -76,10 +76,19 @@ export class EventApiService {
     }));
   }
 
-  uploadPhotoToStorage(uploadUrl: string, file: File, contentType: string): Promise<void> {
-    return firstValueFrom(this.http.put<void>(uploadUrl, file, { headers: { 'Content-Type': contentType } }));
+  uploadPhotoToStorage(uploadUrl: string, file: File, contentType: string, onProgress?: (percent: number) => void): Promise<void> {
+    return firstValueFrom(this.http.put(uploadUrl, file, {
+      headers: { 'Content-Type': contentType }, observe: 'events', reportProgress: true,
+    }).pipe(
+      tap(event => {
+        if (event.type === HttpEventType.UploadProgress) {
+          onProgress?.(Math.round(100 * event.loaded / (event.total || file.size)));
+        }
+      }),
+      filter(event => event.type === HttpEventType.Response),
+      map(() => undefined),
+    ));
   }
-
   completePhotoUpload(eventId: string, photoId: string): Promise<void> {
     return firstValueFrom(this.http.post<void>(`${API_BASE_URL}/api/events/${encodeURIComponent(eventId)}/photos/${encodeURIComponent(photoId)}/complete`, {}));
   }
