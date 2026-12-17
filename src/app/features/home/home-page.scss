@@ -87,3 +87,29 @@ h2 em { color: #518d92; }
 :host-context(html[data-theme='dark']) .section-heading > p { color: #b8c5c6; }
 :host-context(html[data-theme='dark']) .studio { background: #262e2e; border-color: #425152; }
 :host-context(html[data-theme='dark']) .studio__copy > p:not(.kicker) { color: #c2d2d3; }
+
+/* Visitor landing motion */
+.hero::before { content: ''; position: absolute; z-index: 0; top: 0; left: 0; right: 0; height: 4rem; pointer-events: none; opacity: .24; background: repeating-linear-gradient(90deg, transparent 0 8px, #bce9e5 8px 10px, transparent 10px 15px); mask-image: linear-gradient(#000, transparent); animation: scan-lines 12s linear infinite; }
+@keyframes scan-lines { to { background-position: 120px 0; } }
+.hero__content > * { animation: enter-copy .7s both cubic-bezier(.2,.7,.2,1); }
+.hero__content > :nth-child(2) { animation-delay: .12s; }
+.hero__content > :nth-child(3) { animation-delay: .24s; }
+.hero__content > :nth-child(4) { animation-delay: .36s; }
+.hero__content > :nth-child(5) { animation-delay: .44s; }
+@keyframes enter-copy { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+.hero__rotating { display: inline-grid; vertical-align: baseline; color: #a9e9df; font-weight: 750; }
+.hero__rotating > span { grid-area: 1 / 1; opacity: 0; transform: translateY(7px); transition: opacity .35s ease, transform .35s ease; }
+.hero__rotating > .hero__word--active { opacity: 1; transform: translateY(0); }
+.hero__static { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); }
+.reveal--visible { opacity: 1; transform: none; }
+.reveal--visible .step-card { animation: enter-copy .65s both; }
+.reveal--visible .step-card:nth-child(2) { animation-delay: .12s; }
+.reveal--visible .step-card:nth-child(3) { animation-delay: .24s; }
+@media (prefers-reduced-motion: reduce) {
+  .hero::before, .hero__content > *, .reveal--visible .step-card { animation: none; }
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .hero__rotating { display: none; }
+  .hero__static { position: static; width: auto; height: auto; clip-path: none; }
+}
+.hero--paused::before { animation-play-state: paused; }

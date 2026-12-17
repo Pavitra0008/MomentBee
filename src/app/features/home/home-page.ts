@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 
@@ -8,7 +8,7 @@ import { AuthService } from '../../core/auth/auth.service';
   templateUrl: './home-page.html',
   styleUrl: './home-page.scss',
 })
-export class HomePage implements OnInit, OnDestroy {
+export class HomePage implements OnInit, AfterViewInit, OnDestroy {
   protected readonly auth = inject(AuthService);
   protected readonly slides = [
     { photo: 'photo-1519741497674-611481863552', title: 'The Mehta Wedding', location: 'Jaipur', label: 'Wedding' },
@@ -19,6 +19,11 @@ export class HomePage implements OnInit, OnDestroy {
   protected readonly slideIndex = signal(0);
   protected readonly playing = signal(true);
   protected readonly activeSlide = computed(() => this.slides[this.slideIndex()]);
+  protected readonly words = ['weddings', 'celebrations', 'parties'];
+  protected readonly wordIndex = signal(0);
+  private readonly element = inject(ElementRef<HTMLElement>);
+  private observer?: IntersectionObserver;
+  private wordTimer?: ReturnType<typeof setInterval>;
   private timer: ReturnType<typeof setInterval> | undefined;
 
   protected imageUrl(photo: string, width = 2000): string {
@@ -28,6 +33,27 @@ export class HomePage implements OnInit, OnDestroy {
   ngOnInit(): void {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) this.playing.set(false);
     this.startTimer();
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      this.wordTimer = setInterval(() => {
+        if (!document.hidden && this.playing()) this.wordIndex.update(index => (index + 1) % this.words.length);
+      }, 3000);
+    }
+  }
+
+  ngAfterViewInit(): void {
+    if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    this.observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('reveal--visible');
+          this.observer?.unobserve(entry.target);
+        }
+      }
+    }, { threshold: 0.12 });
+    this.element.nativeElement.querySelectorAll('.steps, .studio, .closing').forEach((section: Element) => {
+      section.classList.add('reveal');
+      this.observer?.observe(section);
+    });
   }
 
   protected selectSlide(index: number): void {
@@ -50,6 +76,8 @@ export class HomePage implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.observer?.disconnect();
+    if (this.wordTimer !== undefined) clearInterval(this.wordTimer);
     if (this.timer !== undefined) clearInterval(this.timer);
   }
 }

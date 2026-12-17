@@ -1,5 +1,5 @@
 <main class="home">
-  <section class="hero" aria-label="MomentBee introduction">
+  <section class="hero" [class.hero--paused]="!playing()" aria-label="MomentBee introduction">
     <div class="hero__slides" aria-hidden="true">
       @for (slide of slides; track slide.photo; let i = $index) {
         <img class="hero__image" [class.hero__image--active]="slideIndex() === i"
@@ -10,7 +10,11 @@
     <div class="hero__content">
       <p class="hero__eyebrow"><span class="spark" aria-hidden="true">✦</span> THE CELEBRATION PHOTO PLATFORM</p>
       <h1>Every moment,<br /><em>beautifully shared.</em></h1>
-      <p class="hero__lead">Turn wedding photos into a live, shareable gallery. Upload as the celebration unfolds and give every guest a place to relive it.</p>
+      <p class="hero__lead">Turn photos from <span class="hero__rotating" aria-hidden="true">
+        @for (word of words; track word; let i = $index) {
+          <span [class.hero__word--active]="wordIndex() === i">{{ word }}</span>
+        }
+      </span><span class="hero__static">weddings and celebrations</span> into a live, shareable gallery. Give every guest a place to relive it.</p>
       <div class="hero__actions">
         @if (auth.isAuthenticated) {
           <a class="cta cta--primary" routerLink="/dashboard">Open dashboard <span aria-hidden="true">↗</span></a>
