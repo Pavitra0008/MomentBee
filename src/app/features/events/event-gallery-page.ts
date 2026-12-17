@@ -56,6 +56,10 @@ export class EventGalleryPage implements OnDestroy {
   protected readonly isDemoRunning = signal(false);
   protected readonly isDownloadingAll = signal(false);
   protected readonly downloadFiles = signal<PhotoFileDownload[]>([]);
+  protected readonly coverPhotoId = signal<string | null>(null);
+  protected readonly coverBusy = signal(false);
+  protected readonly eventLoading = signal(false);
+  protected readonly coverMessage = signal('');
   protected readonly readyCount = computed(() => this.photos().filter((photo) => photo.state === 'ready').length);
   protected readonly completedCount = computed(() => this.photos().filter((photo) => photo.state === 'demo-done').length);
   protected readonly shareExpiryDays = signal<number | null>(30);
@@ -64,11 +68,52 @@ export class EventGalleryPage implements OnDestroy {
   constructor() {
     const currentEvent = this.event();
     if (currentEvent && !currentEvent.sample) {
+      void this.loadCover();
       void this.loadSavedPhotos();
       void this.refreshPlan();
+    } else if (!currentEvent && this.eventId && /^[0-9a-f-]{36}$/i.test(this.eventId)) {
+      void this.loadEventFromApi(this.eventId);
     }
   }
 
+  private async loadEventFromApi(id: string): Promise<void> {
+    this.eventLoading.set(true);
+    try {
+      const item = await this.eventApi.getEvent(id);
+      const date = item.eventDate ? new Date(`${item.eventDate}T12:00:00`).toLocaleDateString('en-IN', {
+        day: 'numeric', month: 'long', year: 'numeric',
+      }) : 'Date not set';
+      this.event.set({
+        id: item.id, title: item.name, date, location: item.location ?? '',
+        eventType: item.eventType ?? undefined, timezone: item.timezone,
+        status: item.status === 'active' ? 'live' : item.status === 'archived' ? 'completed' : 'upcoming',
+        photoCount: item.photoCount, cover: item.coverUrl ?? '', access: item.guestGalleryEnabled ? 'link' : 'private',
+      });
+      this.coverPhotoId.set(item.coverPhotoId);
+      await Promise.all([this.loadSavedPhotos(), this.refreshPlan()]);
+    } catch {
+      this.coverMessage.set('Could not load this event.');
+    } finally { this.eventLoading.set(false); }
+  }
+
+  private async loadCover(): Promise<void> {
+    if (!this.eventId) return;
+    try { this.coverPhotoId.set((await this.eventApi.getEvent(this.eventId)).coverPhotoId); }
+    catch { this.coverMessage.set('Could not load the current cover. Refresh and try again.'); }
+  }
+  protected async setCover(photoId: string | null): Promise<void> {
+    const current = this.event();
+    if (!current || current.sample || this.coverBusy()) return;
+    this.coverBusy.set(true);
+    this.coverMessage.set('');
+    try {
+      await this.eventApi.setEventCover(current.id, photoId);
+      this.coverPhotoId.set(photoId);
+      this.coverMessage.set(photoId ? 'Event cover updated for your dashboard and guest gallery.' : 'Event cover removed.');
+    } catch (error) {
+      this.coverMessage.set(eventApiErrorMessage(error));
+    } finally { this.coverBusy.set(false); }
+  }
   protected async refreshPlan(): Promise<boolean> {
     if (this.planLoading()) return false;
     this.planLoading.set(true);

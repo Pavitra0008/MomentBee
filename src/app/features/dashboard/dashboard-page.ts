@@ -89,7 +89,7 @@ export class DashboardPage {
       status,
       access: apiEvent.guestGalleryEnabled ? 'link' : 'private',
       photoCount: apiEvent.photoCount,
-      cover: saved?.cover ?? sampleEvents[0].cover,
+      cover: apiEvent.coverUrl ?? saved?.cover ?? sampleEvents[0].cover,
       sample: false,
     };
   }

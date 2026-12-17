@@ -1,4 +1,6 @@
-@if (event(); as currentEvent) {
+@if (eventLoading()) {
+  <main class="gallery-page" role="status"><p>Loading event…</p></main>
+} @else if (event(); as currentEvent) {
   <main class="gallery-page">
     <a class="back-link" routerLink="/dashboard">← Back to events</a>
     <header class="gallery-header"><div><p class="eyebrow">{{ currentEvent.sample ? 'Sample event' : 'Photographer workspace' }}</p><h1>{{ currentEvent.title }}</h1><p class="event-meta">{{ currentEvent.date }} <span aria-hidden="true">·</span> {{ currentEvent.location }} <span aria-hidden="true">·</span> {{ currentEvent.eventType || 'Celebration' }}</p></div><div class="share-controls"><label for="share-expiry">Link expires<select id="share-expiry" [value]="shareExpiryDays() ?? 'never'" (change)="setShareExpiry($event)"><option value="7">In 7 days</option><option value="30">In 30 days</option><option value="90">In 90 days</option><option value="never">Never</option></select></label><button class="share-button" type="button" (click)="openSharePage()" [disabled]="currentEvent.sample">Create guest link &amp; QR <span aria-hidden="true">↗</span></button></div></header>
@@ -8,10 +10,14 @@
     @if (!currentEvent.sample) {
       <section class="saved-gallery-section" aria-labelledby="saved-photos-title">
         <div class="photos-heading"><div><h2 id="saved-photos-title">Event photos</h2><p>Page {{ photoPageIndex() + 1 }} · {{ savedPhotos().length }} photos</p></div><div class="photos-actions"><button class="demo-upload-button secondary-action" type="button" (click)="toggleCurrentPageSelection()" [disabled]="savedPhotosLoading() || !savedPhotos().length">{{ allCurrentPageSelected() ? 'Clear page selection' : 'Select all on this page' }}</button>@if (selectedPhotoIds().length) {<button class="demo-upload-button secondary-action" type="button" (click)="downloadSelectedPhotos()" [disabled]="isDownloadingAll()">{{ isDownloadingAll() ? 'Preparing…' : 'Download ' + selectedPhotoIds().length + ' selected' }}</button>}<button class="demo-upload-button secondary-action" type="button" (click)="loadSavedPhotos()" [disabled]="savedPhotosLoading()">Refresh</button></div></div>
+        <p class="cover-help">Choose a gallery photo as the event cover. It appears on your dashboard and in the guest gallery banner.</p>
+        @if (coverMessage()) { <p class="cover-help" role="status">{{ coverMessage() }}</p> }
+        @if (coverPhotoId()) { <button class="demo-upload-button secondary-action" type="button" [disabled]="coverBusy()" (click)="setCover(null)">Remove cover</button> }
         <app-photo-download-list [files]="downloadFiles()" (dismissed)="downloadFiles.set([])" />
         @if (savedPhotosError()) {<p class="file-errors" role="alert">{{ savedPhotosError() }}</p>}
         @if (savedPhotos().length) {
-          <div class="photo-grid">@for (photo of savedPhotos(); track photo.id) {<article class="preview-card saved-photo-card"><div class="preview-card__image"><a class="saved-photo-link" [href]="photo.imageUrl" target="_blank" rel="noopener noreferrer" [attr.aria-label]="'Open optimized photo ' + (photo.filename || '')"><img [src]="photo.thumbnailUrl" [alt]="photo.filename || 'Event photo'" loading="lazy" /></a><label class="saved-photo-select"><input type="checkbox" [checked]="isPhotoSelected(photo.id)" [disabled]="isDownloadingAll()" (change)="togglePhotoSelection(photo.id, $event)" /><span>Select</span></label></div><div class="preview-card__details"><strong [title]="photo.filename || 'Event photo'">{{ photo.filename || 'Event photo' }}</strong><span>{{ (photo.gallerySizeBytes || 0) / 1024 / 1024 | number:'1.1-1' }} MB optimized · Original not retained</span></div></article>}</div>
+          <div class="photo-grid">@for (photo of savedPhotos(); track photo.id) {<article class="preview-card saved-photo-card"><div class="preview-card__image"><a class="saved-photo-link" [href]="photo.imageUrl" target="_blank" rel="noopener noreferrer" [attr.aria-label]="'Open optimized photo ' + (photo.filename || '')"><img [src]="photo.thumbnailUrl" [alt]="photo.filename || 'Event photo'" loading="lazy" /></a><label class="saved-photo-select"><input type="checkbox" [checked]="isPhotoSelected(photo.id)" [disabled]="isDownloadingAll()" (change)="togglePhotoSelection(photo.id, $event)" /><span>Select</span></label></div><div class="preview-card__details"><strong [title]="photo.filename || 'Event photo'">{{ photo.filename || 'Event photo' }}</strong><span>{{ (photo.gallerySizeBytes || 0) / 1024 / 1024 | number:'1.1-1' }} MB optimized · Original not retained</span>
+          <button class="cover-action" type="button" [disabled]="coverBusy() || coverPhotoId() === photo.id" (click)="setCover(photo.id)">{{ coverPhotoId() === photo.id ? 'Current cover' : 'Set as cover' }}</button></div></article>}</div>
         } @else if (savedPhotosLoading()) {
           <div class="gallery-empty" role="status"><h3>Loading event photos…</h3></div>
         } @else if (!savedPhotosError()) {
@@ -64,6 +70,6 @@
     <p class="gallery-footnote">Gallery access is set to <strong>{{ currentEvent.access === 'private' ? 'private' : 'anyone with the link' }}</strong>. Photos are transferred directly to the configured R2 bucket.</p>
   </main>
 } @else {
-  <main class="gallery-page not-found"><span aria-hidden="true">?</span><h1>We couldn’t find that event</h1><p>It may have been removed or may not exist in this browser.</p><a class="back-link" routerLink="/dashboard">Return to your events</a></main>
+  <main class="gallery-page not-found"><span aria-hidden="true">?</span><h1>We couldn’t find that event</h1><p>{{ coverMessage() || "It may have been removed or may not exist in this browser." }}</p><a class="back-link" routerLink="/dashboard">Return to your events</a></main>
 }
 

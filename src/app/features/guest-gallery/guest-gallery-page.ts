@@ -42,7 +42,7 @@ export class GuestGalleryPage {
   protected readonly downloading = signal(false);
   protected readonly downloadFiles = signal<PhotoFileDownload[]>([]);
   protected readonly downloadError = signal('');
-  protected readonly categories = computed(() => ['All moments', ...new Set(this.photos().map((photo) => photo.category))]);
+  protected readonly categories = computed(() => ['All moments', ...new Set(this.photos().map((photo) => photo.category).filter(category => category !== 'All moments'))]);
   protected readonly visiblePhotos = computed(() => this.selectedCategory() === 'All moments' ? this.photos() : this.photos().filter((photo) => photo.category === this.selectedCategory()));
   protected readonly allVisiblePhotosSelected = computed(() => this.visiblePhotos().length > 0
     && this.visiblePhotos().every((photo) => this.selectedPhotoIds().includes(photo.id)));
@@ -70,7 +70,7 @@ export class GuestGalleryPage {
         location: gallery.location ?? 'Shared gallery',
         status: 'live',
         photoCount: gallery.photos.length,
-        cover: '',
+        cover: gallery.coverUrl ?? '',
         access: 'link',
         eventType: gallery.eventType ?? undefined,
         timezone: gallery.timezone,

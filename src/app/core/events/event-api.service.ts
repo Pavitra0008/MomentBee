@@ -15,6 +15,8 @@ export interface ApiEvent {
   guestGalleryEnabled: boolean;
   retentionUntil: string | null;
   photoCount: number;
+  coverPhotoId: string | null;
+  coverUrl: string | null;
 }
 
 export interface ApiEventPage { items: ApiEvent[]; nextCursor: string | null; hasMore: boolean; }
@@ -23,7 +25,7 @@ export interface PublicGalleryPhoto { id: string; filename: string | null; uploa
 export interface EventPhoto { id: string; filename: string | null; contentType: string; sizeBytes: number; gallerySizeBytes: number | null; uploadedAt: string; imageUrl: string; thumbnailUrl: string; }
 export interface EventPhotoPage { items: EventPhoto[]; nextCursor: string | null; hasMore: boolean; }
 export interface PublicStudio { name: string | null; contactEmail: string | null; website: string | null; logoUrl: string | null; }
-export interface PublicGallery { id: string; name: string; location: string | null; eventType: string | null; eventDate: string | null; timezone: string; photos: PublicGalleryPhoto[]; studio: PublicStudio | null; }
+export interface PublicGallery { id: string; name: string; location: string | null; eventType: string | null; eventDate: string | null; timezone: string; photos: PublicGalleryPhoto[]; studio: PublicStudio | null; coverUrl: string | null; }
 export interface ShareLinkResponse { token: string; expiresAt: string | null; }
 export interface PhotoUploadUrl { photoId: string; uploadUrl: string; contentType: string; uploadUrlExpiresAt: string; }
 export interface PhotoProcessingStatus { status: 'uploading' | 'uploaded' | 'processing' | 'ready' | 'failed' | 'deleting' | 'deleted'; gallerySizeBytes: number | null; }
@@ -50,6 +52,14 @@ export class EventApiService {
     return firstValueFrom(this.http.get<ApiEventPage>(`${API_BASE_URL}/api/events`, { params }));
   }
 
+  getEvent(eventId: string): Promise<ApiEvent> {
+    return firstValueFrom(this.http.get<ApiEvent>(`${API_BASE_URL}/api/events/${encodeURIComponent(eventId)}`));
+  }
+
+  setEventCover(eventId: string, photoId: string | null): Promise<ApiEvent> {
+    return firstValueFrom(this.http.put<ApiEvent>(
+      `${API_BASE_URL}/api/events/${encodeURIComponent(eventId)}/cover`, { photoId }));
+  }
   createEvent(request: { name: string; location: string | null; eventType: string | null; eventDate: string | null; timezone: string; guestGalleryEnabled: boolean }): Promise<ApiEvent> {
     return firstValueFrom(this.http.post<ApiEvent>(`${API_BASE_URL}/api/events`, request));
   }
