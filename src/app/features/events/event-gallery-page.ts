@@ -1,6 +1,8 @@
 import { Component, OnDestroy, computed, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { DecimalPipe } from '@angular/common';
+import { PhotoDownloadList, startPhotoDownloads } from '../../shared/components/photo-download-list/photo-download-list';
+import { PhotoFileDownload } from '../../core/events/event-api.service';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { EventStatus, MomentEvent, readCreatedEvents, sampleEvents } from './event-data';
 import { EventApiService, EventPhoto, eventApiErrorMessage } from '../../core/events/event-api.service';
@@ -18,7 +20,7 @@ const SUPPORTED_IMAGE_TYPES = new Set(Object.values(MIME_BY_EXTENSION));
 
 @Component({
   selector: 'app-event-gallery-page',
-  imports: [RouterLink, DecimalPipe],
+  imports: [RouterLink, DecimalPipe, PhotoDownloadList],
   templateUrl: './event-gallery-page.html',
   styleUrl: './event-gallery-page.scss',
 })
@@ -53,6 +55,7 @@ export class EventGalleryPage implements OnDestroy {
   protected readonly errors = signal<string[]>([]);
   protected readonly isDemoRunning = signal(false);
   protected readonly isDownloadingAll = signal(false);
+  protected readonly downloadFiles = signal<PhotoFileDownload[]>([]);
   protected readonly readyCount = computed(() => this.photos().filter((photo) => photo.state === 'ready').length);
   protected readonly completedCount = computed(() => this.photos().filter((photo) => photo.state === 'demo-done').length);
   protected readonly shareExpiryDays = signal<number | null>(30);
@@ -131,8 +134,9 @@ export class EventGalleryPage implements OnDestroy {
     this.isDownloadingAll.set(true);
     this.savedPhotosError.set('');
     try {
-      const url = await this.eventApi.downloadSelectedEventPhotos(currentEvent.id, photoIds);
-      window.location.assign(url);
+      const files = await this.eventApi.getEventDownloadFiles(currentEvent.id, photoIds);
+      this.downloadFiles.set(files);
+      startPhotoDownloads(files);
     } catch (error) {
       this.savedPhotosError.set(eventApiErrorMessage(error));
     } finally {

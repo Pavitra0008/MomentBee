@@ -20,6 +20,7 @@
 
       <section class="guest-gallery" aria-labelledby="guest-gallery-title">
         <header class="gallery-heading"><div><p class="eyebrow">The celebration</p><h2 id="guest-gallery-title">Every moment, together.</h2><p>Take a look through the photographs from the day.</p></div><button type="button" class="download-all" (click)="downloadSelected()" [disabled]="!selectedPhotoIds().length || downloading() || galleryEvent.sample">{{ downloading() ? 'Preparing download…' : selectedPhotoIds().length ? 'Download ' + selectedPhotoIds().length + ' selected' : 'Select photos to download' }}</button></header>
+        <app-photo-download-list [files]="downloadFiles()" (dismissed)="downloadFiles.set([])" />
         @if (downloadError()) {<p class="guest-download-error" role="alert">{{ downloadError() }}</p>}
         @if (photos().length) {
           <div class="category-filters" role="group" aria-label="Filter photos by category">@for (category of categories(); track category) {<button type="button" [class.category-filter--active]="selectedCategory() === category" [attr.aria-pressed]="selectedCategory() === category" (click)="selectCategory(category)">{{ category }}</button>}</div>

@@ -27,6 +27,7 @@ export interface PublicGallery { id: string; name: string; location: string | nu
 export interface ShareLinkResponse { token: string; expiresAt: string | null; }
 export interface PhotoUploadUrl { photoId: string; uploadUrl: string; contentType: string; uploadUrlExpiresAt: string; }
 export interface PhotoProcessingStatus { status: 'uploading' | 'uploaded' | 'processing' | 'ready' | 'failed' | 'deleting' | 'deleted'; gallerySizeBytes: number | null; }
+export interface PhotoFileDownload { id: string; filename: string; url: string; }
 export interface DownloadJobResponse { jobId: string; status: 'queued' | 'processing' | 'ready' | 'failed' | 'expired'; photoCount: number; downloadUrl: string | null; expiresAt: string | null; }
 
 export function eventApiErrorMessage(error: unknown): string {
@@ -103,24 +104,14 @@ export class EventApiService {
     return firstValueFrom(this.http.get<EventPhotoPage>(`${API_BASE_URL}/api/events/${encodeURIComponent(eventId)}/photos`, { params }));
   }
 
-  async downloadSelectedEventPhotos(eventId: string, photoIds: string[]): Promise<string> {
-    const job = await firstValueFrom(this.http.post<DownloadJobResponse>(`${API_BASE_URL}/api/events/${encodeURIComponent(eventId)}/downloads/selected`, { photoIds }));
-    return this.waitForArchive(() => firstValueFrom(this.http.get<DownloadJobResponse>(`${API_BASE_URL}/api/events/${encodeURIComponent(eventId)}/downloads/${encodeURIComponent(job.jobId)}`)));
+  getEventDownloadFiles(eventId: string, photoIds: string[]): Promise<PhotoFileDownload[]> {
+    return firstValueFrom(this.http.post<PhotoFileDownload[]>(
+      `${API_BASE_URL}/api/events/${encodeURIComponent(eventId)}/downloads/files`, { photoIds }));
   }
 
-  async downloadGuestPhotos(token: string, photoIds: string[]): Promise<string> {
-    const tokenPath = encodeURIComponent(token);
-    const job = await firstValueFrom(this.http.post<DownloadJobResponse>(`${API_BASE_URL}/api/gallery/${tokenPath}/downloads`, { photoIds }));
-    return this.waitForArchive(() => firstValueFrom(this.http.get<DownloadJobResponse>(`${API_BASE_URL}/api/gallery/${tokenPath}/downloads/${encodeURIComponent(job.jobId)}`)));
+  getGuestDownloadFiles(token: string, photoIds: string[]): Promise<PhotoFileDownload[]> {
+    return firstValueFrom(this.http.post<PhotoFileDownload[]>(
+      `${API_BASE_URL}/api/gallery/${encodeURIComponent(token)}/downloads/files`, { photoIds }));
   }
 
-  private async waitForArchive(readStatus: () => Promise<DownloadJobResponse>): Promise<string> {
-    for (let attempt = 0; attempt < 180; attempt += 1) {
-      const status = await readStatus();
-      if (status.status === 'ready' && status.downloadUrl) return new URL(status.downloadUrl, `${API_BASE_URL}/`).toString();
-      if (status.status === 'failed' || status.status === 'expired') throw new Error('The photo archive could not be prepared. Please try again.');
-      await new Promise((resolve) => setTimeout(resolve, 2000));
-    }
-    throw new Error('The archive is taking longer than expected. Please try again shortly.');
-  }
 }

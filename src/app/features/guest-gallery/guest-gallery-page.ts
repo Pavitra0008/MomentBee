@@ -3,6 +3,8 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { EventStatus, MomentEvent, readCreatedEvents, sampleEvents } from '../events/event-data';
 import { EventApiService, PublicStudio, eventApiErrorMessage } from '../../core/events/event-api.service';
 import { API_BASE_URL } from '../../core/api-config';
+import { PhotoFileDownload } from '../../core/events/event-api.service';
+import { PhotoDownloadList, startPhotoDownloads } from '../../shared/components/photo-download-list/photo-download-list';
 
 interface GuestPhoto { id: string; src: string; thumbSrc?: string; alt: string; category: string; }
 const photoSamples: GuestPhoto[] = [
@@ -18,7 +20,7 @@ const photoSamples: GuestPhoto[] = [
 
 @Component({
   selector: 'app-guest-gallery-page',
-  imports: [RouterLink],
+  imports: [RouterLink, PhotoDownloadList],
   templateUrl: './guest-gallery-page.html',
   styleUrl: './guest-gallery-page.scss',
 })
@@ -38,6 +40,7 @@ export class GuestGalleryPage {
   protected readonly copied = signal(false);
   protected readonly selectedPhotoIds = signal<string[]>([]);
   protected readonly downloading = signal(false);
+  protected readonly downloadFiles = signal<PhotoFileDownload[]>([]);
   protected readonly downloadError = signal('');
   protected readonly categories = computed(() => ['All moments', ...new Set(this.photos().map((photo) => photo.category))]);
   protected readonly visiblePhotos = computed(() => this.selectedCategory() === 'All moments' ? this.photos() : this.photos().filter((photo) => photo.category === this.selectedCategory()));
@@ -127,8 +130,9 @@ export class GuestGalleryPage {
     this.downloading.set(true);
     this.downloadError.set('');
     try {
-      const url = await this.eventApi.downloadGuestPhotos(this.shareToken, photoIds);
-      window.location.assign(url);
+      const files = await this.eventApi.getGuestDownloadFiles(this.shareToken, photoIds);
+      this.downloadFiles.set(files);
+      startPhotoDownloads(files);
     } catch (error) {
       this.downloadError.set(eventApiErrorMessage(error));
     } finally {
