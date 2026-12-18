@@ -147,3 +147,31 @@ h2 { margin: 0; font-size: 1.25rem; letter-spacing: -.03em; }
 .saved-photo-select { min-height: 0; width: 2rem; height: 2rem; justify-content: center; padding: 0; border-radius: .5rem; }
 .saved-photo-select input { width: 1rem; height: 1rem; cursor: pointer; }
 .photos-actions .demo-upload-button, .photos-actions .delete-photo-action { min-height: 2.25rem; padding: .45rem .7rem; font-size: .82rem; }
+
+.gallery-folder-controls { align-items: center; gap: .55rem; }
+.folder-control-button, .gallery-folder-controls select {
+  display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
+  min-height: 2.25rem; box-sizing: border-box; padding: .4rem .7rem;
+  border: 1px solid #c5d3d6; border-radius: .6rem; background: #fffdfa;
+  color: #354344; font: inherit; font-size: .82rem; font-weight: 650; cursor: pointer;
+}
+.folder-control-button:disabled { opacity: .55; cursor: not-allowed; }
+.folder-control-button svg { width: 1rem; height: 1rem; }
+.folder-filter, .folder-info { position: relative; }
+.folder-filter summary, .folder-info summary { list-style: none; cursor: pointer; }
+.folder-filter summary::-webkit-details-marker, .folder-info summary::-webkit-details-marker { display: none; }
+.folder-filter__options, .folder-info p {
+  position: absolute; z-index: 5; top: calc(100% + .3rem); left: 0;
+  padding: .35rem; border: 1px solid #c5d3d6; border-radius: .6rem;
+  background: #fffdfa; color: #354344; box-shadow: 0 6px 18px #23343b20;
+}
+.folder-filter__options { display: grid; min-width: 10rem; }
+.folder-filter__options button { border: 0; background: transparent; color: inherit; text-align: left; padding: .5rem; cursor: pointer; border-radius: .35rem; }
+.folder-filter__options button:hover { background: #e1f3f1; }
+.folder-destination { display: inline-flex; align-items: center; gap: .4rem; font-size: .82rem; font-weight: 650; }
+.folder-info summary { display: grid; place-items: center; width: 1.25rem; height: 1.25rem; border: 1px solid currentColor; border-radius: 50%; font-size: .75rem; font-weight: 700; }
+.folder-info p { width: 15rem; padding: .75rem; font-size: .82rem; line-height: 1.5; margin: 0; }
+:host-context(html[data-theme='dark']) .folder-control-button,
+:host-context(html[data-theme='dark']) .gallery-folder-controls select,
+:host-context(html[data-theme='dark']) .folder-filter__options,
+:host-context(html[data-theme='dark']) .folder-info p { background: #222728; color: #eaf0f0; border-color: #425152; }

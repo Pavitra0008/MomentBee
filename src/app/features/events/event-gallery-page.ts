@@ -47,6 +47,8 @@ export class EventGalleryPage implements OnDestroy {
   protected readonly folderBusy = signal(false);
   protected readonly folderName = signal('');
   protected readonly folderDestination = signal('');
+  protected readonly folderFilterName = computed(() =>
+    this.folders().find(folder => folder.id === this.folderFilter())?.name ?? 'All photos');
   private async loadFolders(): Promise<void> {
     if (!this.eventId) return;
     try { this.folders.set(await this.eventApi.getFolders(this.eventId)); }

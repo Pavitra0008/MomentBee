@@ -25,16 +25,29 @@
       </section>
       <section class="saved-gallery-section" aria-labelledby="saved-photos-title">
         <div class="photos-heading"><div><h2 id="saved-photos-title">Event photos</h2><p>Page {{ photoPageIndex() + 1 }} · {{ savedPhotos().length }} photos</p></div><div class="photos-actions"><button class="demo-upload-button secondary-action" type="button" (click)="toggleCurrentPageSelection()" [disabled]="savedPhotosLoading() || !savedPhotos().length">{{ allCurrentPageSelected() ? 'Clear page selection' : 'Select all on this page' }}</button>@if (selectedPhotoIds().length) {<button class="demo-upload-button secondary-action" type="button" (click)="downloadSelectedPhotos()" [disabled]="isDownloadingAll()">{{ isDownloadingAll() ? 'Preparing…' : 'Download ' + selectedPhotoIds().length + ' selected' }}</button><button class="delete-photo-action" type="button" (click)="deleteSelectedPhotos()" [disabled]="!!deletingPhotoId()">Delete selected</button>}<button class="demo-upload-button secondary-action" type="button" (click)="setSelectedCover()" [disabled]="selectedPhotoIds().length !== 1 || coverBusy() || coverPhotoId() === selectedPhotoIds()[0]">{{ coverBusy() ? 'Saving…' : 'Set as cover' }}</button><button class="demo-upload-button secondary-action" type="button" (click)="loadSavedPhotos()" [disabled]="savedPhotosLoading()">Refresh</button></div></div>
-        <div class="folder-controls">
-          <label>Show folder <select #folderFilterSelect [value]="folderFilter() || ''" (change)="filterFolder(folderFilterSelect.value || null)">
-            <option value="">All photos</option>@for (folder of folders(); track folder.id) { <option [value]="folder.id">{{ folder.name }}</option> }
-          </select></label>
-          @if (selectedPhotoIds().length) {
-            <label>Move to <select #destination [value]="folderDestination()" (change)="folderDestination.set(destination.value)">
+        <div class="folder-controls gallery-folder-controls">
+          <details #filterMenu class="folder-filter">
+            <summary class="folder-control-button">
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 5h14l-5.5 6v4l-3 1v-5L3 5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+              Filter: {{ folderFilterName() }} <span aria-hidden="true">▾</span>
+            </summary>
+            <div class="folder-filter__options">
+              <button type="button" (click)="filterFolder(null); filterMenu.open = false">All photos</button>
+              @for (folder of folders(); track folder.id) {
+                <button type="button" (click)="filterFolder(folder.id); filterMenu.open = false">{{ folder.name }}</button>
+              }
+            </div>
+          </details>
+          <label class="folder-destination">Move to
+            <select #destination [value]="folderDestination()" (change)="folderDestination.set(destination.value)">
               <option value="">No folder</option>@for (folder of folders(); track folder.id) { <option [value]="folder.id">{{ folder.name }}</option> }
-            </select></label>
-            <button class="cover-action" type="button" [disabled]="folderBusy()" (click)="moveSelectedToFolder()">Move selected</button>
-          }
+            </select>
+          </label>
+          <details class="folder-info">
+            <summary aria-label="How to move photos" title="How to move photos">i</summary>
+            <p>Select the photos you want to move, choose a destination folder, then select Move selected.</p>
+          </details>
+          <button class="folder-control-button" type="button" [disabled]="!selectedPhotoIds().length || folderBusy()" (click)="moveSelectedToFolder()">Move selected</button>
         </div>
         <p class="cover-help">Choose a gallery photo as the event cover. It appears on your dashboard and in the guest gallery banner.</p>
         @if (coverMessage()) { <p class="cover-help" role="status">{{ coverMessage() }}</p> }
