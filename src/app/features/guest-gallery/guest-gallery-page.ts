@@ -2,7 +2,7 @@ import { mergeGalleryItems } from './gallery-items';
 import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { EventStatus, MomentEvent, readCreatedEvents, sampleEvents } from '../events/event-data';
-import { EventApiService, PublicStudio, eventApiErrorMessage } from '../../core/events/event-api.service';
+import { EventApiService, PublicStudio, EventFolder, eventApiErrorMessage } from '../../core/events/event-api.service';
 import { API_BASE_URL } from '../../core/api-config';
 import { PhotoFileDownload } from '../../core/events/event-api.service';
 import { PhotoDownloadList, startPhotoDownloads } from '../../shared/components/photo-download-list/photo-download-list';
@@ -39,6 +39,18 @@ export class GuestGalleryPage {
   protected readonly studio = signal<PublicStudio | null>(null);
   protected logoSrc(path: string): string { return new URL(path, API_BASE_URL).toString(); }
   protected readonly photos = signal<GuestPhoto[]>(this.event()?.sample ? photoSamples : []);
+  protected readonly folders = signal<EventFolder[]>([]);
+  protected readonly activeFolder = signal<string | null>(null);
+  private galleryRequest = 0;
+  protected async selectFolder(id: string | null): Promise<void> {
+    if (this.activeFolder() === id || !this.shareToken || !this.eventId) return;
+    this.activeFolder.set(id);
+    this.selectedPhotoIds.set([]);
+    this.selectedPhoto.set(null);
+    this.downloadError.set('');
+    this.galleryLoading.set(true);
+    await this.loadSharedGallery(this.shareToken, this.eventId);
+  }
   protected readonly selectedCategory = signal('All moments');
   protected readonly selectedPhoto = signal<GuestPhoto | null>(null);
   protected readonly copied = signal(false);
@@ -57,8 +69,10 @@ export class GuestGalleryPage {
   }
 
   private async loadSharedGallery(token: string, expectedEventId?: string): Promise<void> {
+    const request = ++this.galleryRequest;
     try {
-      const gallery = await this.eventApi.getPublicGallery(token, expectedEventId);
+      const gallery = await this.eventApi.getPublicGallery(token, expectedEventId, null, this.activeFolder());
+      if (request !== this.galleryRequest) return;
       if (expectedEventId && gallery.id.toLowerCase() !== expectedEventId.toLowerCase()) {
         throw new Error('The share link event ID did not match the event returned by the server.');
       }
@@ -80,6 +94,8 @@ export class GuestGalleryPage {
         timezone: gallery.timezone,
       });
       this.studio.set(gallery.studio ?? null);
+      this.folders.set(gallery.folders ?? []);
+      this.galleryError.set(false);
       this.nextCursor.set(gallery.nextCursor ?? null);
       this.photos.set(gallery.photos.filter((photo) => !!photo.imageUrl).map((photo) => ({
         id: photo.id,
@@ -89,9 +105,9 @@ export class GuestGalleryPage {
         category: 'All moments',
       })));
     } catch {
-      this.galleryError.set(true);
+      if (request === this.galleryRequest) this.galleryError.set(true);
     } finally {
-      this.galleryLoading.set(false);
+      if (request === this.galleryRequest) this.galleryLoading.set(false);
     }
   }
 
@@ -101,7 +117,7 @@ export class GuestGalleryPage {
     this.loadingMore.set(true);
     this.moreError.set(false);
     try {
-      const gallery = await this.eventApi.getPublicGallery(this.shareToken, this.eventId, cursor);
+      const gallery = await this.eventApi.getPublicGallery(this.shareToken, this.eventId, cursor, this.activeFolder());
       if (gallery.id.toLowerCase() !== this.eventId.toLowerCase()) throw new Error('Gallery mismatch.');
       const additions = gallery.photos.filter(photo => !!photo.imageUrl).map(photo => ({
         id: photo.id,

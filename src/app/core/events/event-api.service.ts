@@ -21,11 +21,12 @@ export interface ApiEvent {
 
 export interface ApiEventPage { items: ApiEvent[]; nextCursor: string | null; hasMore: boolean; }
 
+export interface EventFolder { id: string; name: string; photoCount: number; }
 export interface PublicGalleryPhoto { id: string; filename: string | null; uploadedAt: string; imageUrl: string | null; thumbnailUrl: string | null; }
 export interface EventPhoto { id: string; filename: string | null; contentType: string; sizeBytes: number; gallerySizeBytes: number | null; uploadedAt: string; imageUrl: string; thumbnailUrl: string; }
 export interface EventPhotoPage { items: EventPhoto[]; nextCursor: string | null; hasMore: boolean; }
 export interface PublicStudio { name: string | null; contactEmail: string | null; website: string | null; logoUrl: string | null; }
-export interface PublicGallery { id: string; name: string; location: string | null; eventType: string | null; eventDate: string | null; timezone: string; photos: PublicGalleryPhoto[]; studio: PublicStudio | null; coverUrl: string | null; photoCount?: number; nextCursor?: string | null; hasMore?: boolean; }
+export interface PublicGallery { folders?: EventFolder[]; id: string; name: string; location: string | null; eventType: string | null; eventDate: string | null; timezone: string; photos: PublicGalleryPhoto[]; studio: PublicStudio | null; coverUrl: string | null; photoCount?: number; nextCursor?: string | null; hasMore?: boolean; }
 export interface ShareLinkResponse { token: string; expiresAt: string | null; }
 export interface PhotoUploadUrl { photoId: string; uploadUrl: string; contentType: string; uploadUrlExpiresAt: string; }
 export interface PhotoProcessingStatus { status: 'uploading' | 'uploaded' | 'processing' | 'ready' | 'failed' | 'deleting' | 'deleted'; gallerySizeBytes: number | null; }
@@ -56,6 +57,26 @@ export class EventApiService {
     return firstValueFrom(this.http.get<ApiEvent>(`${API_BASE_URL}/api/events/${encodeURIComponent(eventId)}`));
   }
 
+  getFolders(eventId: string): Promise<EventFolder[]> {
+    return firstValueFrom(this.http.get<EventFolder[]>(`${API_BASE_URL}/api/events/${encodeURIComponent(eventId)}/folders`));
+  }
+
+  createFolder(eventId: string, name: string): Promise<EventFolder> {
+    return firstValueFrom(this.http.post<EventFolder>(`${API_BASE_URL}/api/events/${encodeURIComponent(eventId)}/folders`, { name }));
+  }
+
+  renameFolder(eventId: string, folderId: string, name: string): Promise<void> {
+    return firstValueFrom(this.http.put<void>(`${API_BASE_URL}/api/events/${encodeURIComponent(eventId)}/folders/${encodeURIComponent(folderId)}`, { name }));
+  }
+
+  deleteFolder(eventId: string, folderId: string): Promise<void> {
+    return firstValueFrom(this.http.delete<void>(`${API_BASE_URL}/api/events/${encodeURIComponent(eventId)}/folders/${encodeURIComponent(folderId)}`));
+  }
+
+  assignFolder(eventId: string, folderId: string | null, photoIds: string[]): Promise<void> {
+    return firstValueFrom(this.http.put<void>(`${API_BASE_URL}/api/events/${encodeURIComponent(eventId)}/folders/assign`, { folderId, photoIds }));
+  }
+
   setEventCover(eventId: string, photoId: string | null): Promise<ApiEvent> {
     return firstValueFrom(this.http.put<ApiEvent>(
       `${API_BASE_URL}/api/events/${encodeURIComponent(eventId)}/cover`, { photoId }));
@@ -80,10 +101,11 @@ export class EventApiService {
     return firstValueFrom(this.http.post<ShareLinkResponse>(`${API_BASE_URL}/api/events/${encodeURIComponent(eventId)}/share-link`, { expiresInDays }));
   }
 
-  getPublicGallery(token: string, eventId?: string, cursor?: string | null): Promise<PublicGallery> {
+  getPublicGallery(token: string, eventId?: string, cursor?: string | null, folderId?: string | null): Promise<PublicGallery> {
     const eventPath = eventId ? `${encodeURIComponent(eventId)}/` : '';
     const params: Record<string, string> = { pageSize: '50' };
     if (cursor) params['cursor'] = cursor;
+    if (folderId) params['folderId'] = folderId;
     return firstValueFrom(this.http.get<PublicGallery>(`${API_BASE_URL}/api/gallery/${eventPath}${encodeURIComponent(token)}`, { params }));
   }
 
@@ -114,9 +136,10 @@ export class EventApiService {
     return firstValueFrom(this.http.get<PhotoProcessingStatus>(`${API_BASE_URL}/api/events/${encodeURIComponent(eventId)}/photos/${encodeURIComponent(photoId)}/status`));
   }
 
-  getEventPhotos(eventId: string, cursor?: string | null): Promise<EventPhotoPage> {
+  getEventPhotos(eventId: string, cursor?: string | null, folderId?: string | null): Promise<EventPhotoPage> {
     const params: Record<string, string> = { pageSize: '30' };
     if (cursor) params['cursor'] = cursor;
+    if (folderId) params['folderId'] = folderId;
     return firstValueFrom(this.http.get<EventPhotoPage>(`${API_BASE_URL}/api/events/${encodeURIComponent(eventId)}/photos`, { params }));
   }
 

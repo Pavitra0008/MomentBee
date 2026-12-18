@@ -5,7 +5,7 @@ import { PhotoDownloadList, startPhotoDownloads } from '../../shared/components/
 import { PhotoFileDownload } from '../../core/events/event-api.service';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { EventStatus, MomentEvent, readCreatedEvents, sampleEvents } from './event-data';
-import { EventApiService, EventPhoto, eventApiErrorMessage } from '../../core/events/event-api.service';
+import { EventApiService, EventPhoto, EventFolder, eventApiErrorMessage } from '../../core/events/event-api.service';
 import { AccountPlan, AccountPlanService } from '../../core/account/account-plan.service';
 
 interface PreviewPhoto { id: string; file: File; contentType: string; url: string; progress: number; state: 'ready' | 'uploading' | 'processing' | 'failed' | 'demo-done'; }
@@ -41,6 +41,63 @@ export class EventGalleryPage implements OnDestroy {
       && plan.photosRemaining !== null && plan.photosRemaining > 0;
   });
   protected readonly event = signal<MomentEvent | null>([...readCreatedEvents(), ...sampleEvents].find((item) => item.id === this.eventId) ?? null);
+  protected readonly folders = signal<EventFolder[]>([]);
+  protected readonly folderFilter = signal<string | null>(null);
+  protected readonly folderMessage = signal('');
+  protected readonly folderBusy = signal(false);
+  protected readonly folderName = signal('');
+  protected readonly folderDestination = signal('');
+  private async loadFolders(): Promise<void> {
+    if (!this.eventId) return;
+    try { this.folders.set(await this.eventApi.getFolders(this.eventId)); }
+    catch (error) { this.folderMessage.set(eventApiErrorMessage(error)); }
+  }
+  protected async createFolder(name = this.folderName()): Promise<void> {
+    if (!this.eventId || !name.trim() || this.folderBusy()) return;
+    this.folderBusy.set(true);
+    try {
+      await this.eventApi.createFolder(this.eventId, name.trim());
+      this.folderName.set('');
+      this.folderMessage.set('Folder created.');
+      await this.loadFolders();
+    } catch (error) { this.folderMessage.set(eventApiErrorMessage(error)); }
+    finally { this.folderBusy.set(false); }
+  }
+  protected async renameFolder(folder: EventFolder): Promise<void> {
+    const name = window.prompt('New folder name', folder.name)?.trim();
+    if (!this.eventId || !name || this.folderBusy()) return;
+    this.folderBusy.set(true);
+    try { await this.eventApi.renameFolder(this.eventId, folder.id, name); await this.loadFolders(); this.folderMessage.set('Folder renamed.'); }
+    catch (error) { this.folderMessage.set(eventApiErrorMessage(error)); }
+    finally { this.folderBusy.set(false); }
+  }
+  protected async deleteFolder(folder: EventFolder): Promise<void> {
+    if (!this.eventId || this.folderBusy() || !window.confirm('Delete this folder? Its photos will remain in the event.')) return;
+    this.folderBusy.set(true);
+    try {
+      await this.eventApi.deleteFolder(this.eventId, folder.id);
+      if (this.folderFilter() === folder.id) this.folderFilter.set(null);
+      this.folderDestination.set('');
+      await Promise.all([this.loadFolders(), this.loadSavedPhotos()]);
+      this.folderMessage.set('Folder deleted. Photos were preserved.');
+    } catch (error) { this.folderMessage.set(eventApiErrorMessage(error)); }
+    finally { this.folderBusy.set(false); }
+  }
+  protected async filterFolder(id: string | null): Promise<void> {
+    if (this.savedPhotosLoading()) return;
+    this.folderFilter.set(id);
+    await this.loadSavedPhotos();
+  }
+  protected async moveSelectedToFolder(): Promise<void> {
+    if (!this.eventId || !this.selectedPhotoIds().length || this.folderBusy()) return;
+    this.folderBusy.set(true);
+    try {
+      await this.eventApi.assignFolder(this.eventId, this.folderDestination() || null, this.selectedPhotoIds());
+      await Promise.all([this.loadFolders(), this.loadSavedPhotos()]);
+      this.folderMessage.set('Photo folders updated.');
+    } catch (error) { this.folderMessage.set(eventApiErrorMessage(error)); }
+    finally { this.folderBusy.set(false); }
+  }
   protected readonly photos = signal<PreviewPhoto[]>([]);
   protected readonly savedPhotos = signal<EventPhoto[]>([]);
   protected readonly savedPhotosLoading = signal(false);
@@ -67,6 +124,7 @@ export class EventGalleryPage implements OnDestroy {
 
   constructor() {
     const currentEvent = this.event();
+    if (currentEvent && !currentEvent.sample) void this.loadFolders();
     if (currentEvent && !currentEvent.sample) {
       void this.loadCover();
       void this.loadSavedPhotos();
@@ -90,7 +148,7 @@ export class EventGalleryPage implements OnDestroy {
         photoCount: item.photoCount, cover: item.coverUrl ?? '', access: item.guestGalleryEnabled ? 'link' : 'private',
       });
       this.coverPhotoId.set(item.coverPhotoId);
-      await Promise.all([this.loadSavedPhotos(), this.refreshPlan()]);
+      await Promise.all([this.loadSavedPhotos(), this.refreshPlan(), this.loadFolders()]);
     } catch {
       this.coverMessage.set('Could not load this event.');
     } finally { this.eventLoading.set(false); }
@@ -159,7 +217,7 @@ export class EventGalleryPage implements OnDestroy {
     this.savedPhotosLoading.set(true);
     this.savedPhotosError.set('');
     try {
-      const page = await this.eventApi.getEventPhotos(currentEvent.id, cursor);
+      const page = await this.eventApi.getEventPhotos(currentEvent.id, cursor, this.folderFilter());
       this.savedPhotos.set(page.items);
       this.photoCursor.set(page.nextCursor);
       this.hasMorePhotos.set(page.hasMore);

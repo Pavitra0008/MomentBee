@@ -8,8 +8,34 @@
     @if (currentEvent.sample) {<aside class="prototype-banner"><span class="prototype-banner__icon" aria-hidden="true">i</span><p><strong>Sample event.</strong> Create or open one of your own events to upload photos to its gallery.</p></aside>}
 
     @if (!currentEvent.sample) {
+      <section class="folder-panel" aria-label="Event folders">
+        <h2>Event folders</h2>
+        <p>Organize photos by ceremony. Select photos below to move them into a folder.</p>
+        <div class="folder-controls">
+          <input #folderInput maxlength="80" placeholder="Folder name, e.g. Haldi" [value]="folderName()" (input)="folderName.set(folderInput.value)" (keydown.enter)="createFolder()" />
+          <button type="button" class="cover-action" [disabled]="folderBusy() || !folderName().trim()" (click)="createFolder()">Create folder</button>
+        </div>
+        @for (folder of folders(); track folder.id) {
+          <div class="folder-row"><strong>{{ folder.name }}</strong><span>{{ folder.photoCount }} photos</span>
+            <button type="button" (click)="renameFolder(folder)" [disabled]="folderBusy()">Rename</button>
+            <button type="button" (click)="deleteFolder(folder)" [disabled]="folderBusy()">Delete</button>
+          </div>
+        }
+        @if (folderMessage()) { <p role="status">{{ folderMessage() }}</p> }
+      </section>
       <section class="saved-gallery-section" aria-labelledby="saved-photos-title">
         <div class="photos-heading"><div><h2 id="saved-photos-title">Event photos</h2><p>Page {{ photoPageIndex() + 1 }} · {{ savedPhotos().length }} photos</p></div><div class="photos-actions"><button class="demo-upload-button secondary-action" type="button" (click)="toggleCurrentPageSelection()" [disabled]="savedPhotosLoading() || !savedPhotos().length">{{ allCurrentPageSelected() ? 'Clear page selection' : 'Select all on this page' }}</button>@if (selectedPhotoIds().length) {<button class="demo-upload-button secondary-action" type="button" (click)="downloadSelectedPhotos()" [disabled]="isDownloadingAll()">{{ isDownloadingAll() ? 'Preparing…' : 'Download ' + selectedPhotoIds().length + ' selected' }}</button>}<button class="demo-upload-button secondary-action" type="button" (click)="loadSavedPhotos()" [disabled]="savedPhotosLoading()">Refresh</button></div></div>
+        <div class="folder-controls">
+          <label>Show folder <select #folderFilterSelect [value]="folderFilter() || ''" (change)="filterFolder(folderFilterSelect.value || null)">
+            <option value="">All photos</option>@for (folder of folders(); track folder.id) { <option [value]="folder.id">{{ folder.name }}</option> }
+          </select></label>
+          @if (selectedPhotoIds().length) {
+            <label>Move to <select #destination [value]="folderDestination()" (change)="folderDestination.set(destination.value)">
+              <option value="">No folder</option>@for (folder of folders(); track folder.id) { <option [value]="folder.id">{{ folder.name }}</option> }
+            </select></label>
+            <button class="cover-action" type="button" [disabled]="folderBusy()" (click)="moveSelectedToFolder()">Move selected</button>
+          }
+        </div>
         <p class="cover-help">Choose a gallery photo as the event cover. It appears on your dashboard and in the guest gallery banner.</p>
         @if (coverMessage()) { <p class="cover-help" role="status">{{ coverMessage() }}</p> }
         @if (coverPhotoId()) { <button class="demo-upload-button secondary-action" type="button" [disabled]="coverBusy()" (click)="setCover(null)">Remove cover</button> }

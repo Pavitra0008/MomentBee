@@ -132,3 +132,10 @@ h2 { margin: 0; font-size: 1.25rem; letter-spacing: -.03em; }
 .delete-photo-action { justify-self: start; padding: .45rem .65rem; border: 1px solid #d9a5a1; border-radius: .5rem; background: transparent; color: #a3322b; font-size: .78rem; font-weight: 650; cursor: pointer; }
 .delete-photo-action:hover { background: #fff0ee; }
 .delete-photo-action:disabled { opacity: .6; cursor: wait; }
+
+.folder-panel { padding: 1.25rem; border: 1px solid var(--line, #d8e2e5); border-radius: 1rem; margin: 1.5rem 0; }
+.folder-panel h2 { margin: 0; }
+.folder-controls, .folder-row { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; margin: .75rem 0; }
+.folder-controls input, .folder-controls select, .folder-row button { padding: .5rem .75rem; border: 1px solid #b8cbd0; border-radius: .5rem; background: var(--surface, #fff); color: inherit; }
+.folder-row span { margin-right: auto; }
+.folder-row button, .folder-controls button { cursor: pointer; }
