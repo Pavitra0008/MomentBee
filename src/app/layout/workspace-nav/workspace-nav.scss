@@ -41,3 +41,9 @@
   .sidebar-toggle { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border: 1px solid var(--dash-line); border-radius: .6rem; color: var(--dash-ink); background: var(--dash-surface); cursor: pointer; }
 }
 @media (prefers-reduced-motion: reduce) { .workspace-sidebar { transition: none; } }
+
+.workspace-profile__button { gap: .35rem; padding: .2rem .5rem .2rem .2rem; }
+.workspace-profile__button .workspace-avatar { width: 1.8rem; height: 1.8rem; }
+.workspace-profile__chevron { width: .9rem; height: .9rem; flex: 0 0 auto; transition: transform .18s ease; }
+.workspace-profile__button[aria-expanded='true'] .workspace-profile__chevron { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) { .workspace-profile__chevron { transition: none; } }

@@ -30,7 +30,7 @@
       <div class="workspace-profile">
         <button type="button" class="workspace-profile__button" [attr.aria-expanded]="profileOpen()" (click)="profileOpen.set(!profileOpen())">
           <span class="workspace-avatar" aria-hidden="true">{{ auth.firstName?.slice(0, 1) || 'M' }}</span>
-          <span>{{ auth.firstName || 'Account' }}</span><span aria-hidden="true">⌄</span>
+          <span>{{ auth.firstName || 'Account' }}</span><svg class="workspace-profile__chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
         @if (profileOpen()) {
           <div class="workspace-profile__menu">
