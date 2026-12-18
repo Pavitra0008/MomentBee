@@ -171,3 +171,16 @@
     radial-gradient(#9ccac523 1px, transparent 1px);
   background-size: auto, 18px 18px;
 }
+
+/* Mobile flights use transforms to avoid motion-path support differences. */
+.auth-page--login .login-bee.mobile-flight {
+  animation: none !important;
+  offset-path: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-page--login .login-bee {
+    offset-path: none !important;
+    top: var(--land-y, 12%) !important;
+    left: var(--land-x, 75%) !important;
+  }
+}

@@ -17,6 +17,8 @@ export class LoginPage implements AfterViewInit, OnDestroy {
   @ViewChild('bee') private bee!: ElementRef<HTMLElement>;
   protected readonly eyeTransform = signal('translate(0 0)');
   private resizeObserver?: ResizeObserver;
+  private mobileFlights: Animation[] = [];
+  private flightSize = '';
   @ViewChild('googleButton') private googleButton!: ElementRef<HTMLElement>;
   protected readonly error = signal('');
   protected readonly loading = signal(false);
@@ -33,7 +35,9 @@ export class LoginPage implements AfterViewInit, OnDestroy {
   }
 
   private positionBee(): void {
-    const aside = this.page.nativeElement.getBoundingClientRect();
+    const page = this.page.nativeElement.getBoundingClientRect();
+    const mobile = window.matchMedia('(max-width: 759px)').matches;
+    const aside = mobile ? this.landing.nativeElement.closest('.auth-aside')!.getBoundingClientRect() : page;
     const target = this.landing.nativeElement.getBoundingClientRect();
     const bee = this.bee.nativeElement;
     this.page.nativeElement.style.setProperty('--flight-w', `${aside.width}px`);
@@ -54,7 +58,32 @@ export class LoginPage implements AfterViewInit, OnDestroy {
       `M ${w*.08} ${h*.2} C ${w*.35} ${h*.05}, ${w*.8} ${h*.2}, ${w*.65} ${h*.55} S ${w*.55} ${h*.4}, ${w+60} -50`
     ];
     const bees = this.page.nativeElement.querySelectorAll<HTMLElement>('.login-bee');
-    bees.forEach((item, index) => item.style.setProperty('offset-path', `path("${paths[index]}")`));
+    const size = `${mobile}:${w}:${h}:${x}:${y}`;
+    if (size === this.flightSize) return;
+    this.flightSize = size;
+    this.mobileFlights.forEach(flight => flight.cancel());
+    this.mobileFlights = [];
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    bees.forEach((item, index) => {
+      item.style.removeProperty('offset-path');
+      item.classList.toggle('mobile-flight', mobile);
+      if (!mobile || reduced || typeof item.animate !== 'function') {
+        if (!mobile && !reduced) item.style.setProperty('offset-path', `path("${paths[index]}")`);
+        return;
+      }
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', paths[index]);
+      const length = path.getTotalLength();
+      const frames = Array.from({ length: 81 }, (_, step) => {
+        const point = path.getPointAtLength(length * step / 80);
+        return {
+          transform: `translate(${point.x - item.offsetWidth / 2}px, ${point.y - item.offsetHeight / 2}px)`,
+          opacity: step === 0 ? 0 : index > 0 && step > 74 ? (80 - step) / 6 : 1,
+          offset: step / 80
+        };
+      });
+      this.mobileFlights.push(item.animate(frames, { duration: 5000, easing: 'cubic-bezier(.35,.05,.25,1)', fill: 'both' }));
+    });
   }
 
   @HostListener('document:pointermove', ['$event'])
@@ -66,7 +95,7 @@ export class LoginPage implements AfterViewInit, OnDestroy {
     const distance = Math.hypot(dx, dy) || 1;
     this.eyeTransform.set(`translate(${(dx / distance * 2).toFixed(2)} ${(dy / distance * 2).toFixed(2)})`);
   }
-  ngOnDestroy(): void { this.resizeObserver?.disconnect(); if (this.retryTimer) window.clearTimeout(this.retryTimer); }
+  ngOnDestroy(): void { this.mobileFlights.forEach(flight => flight.cancel()); this.resizeObserver?.disconnect(); if (this.retryTimer) window.clearTimeout(this.retryTimer); }
 
   private initializeGoogleButton(attempt = 0): void {
     const google = (window as Window & { google?: GoogleIdentityApi }).google;
