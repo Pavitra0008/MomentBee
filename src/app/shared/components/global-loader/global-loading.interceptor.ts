@@ -10,7 +10,7 @@ export const globalLoadingInterceptor: HttpInterceptorFn = (request, next) => {
   // Background processing polls already belong to the upload activity.
   if (/\/photos\/[^/]+\/status$/.test(path)) return next(request);
   const kind: LoadingKind = path.includes('/downloads/') ? 'download'
-    : path.includes('/photos/upload-url') || /\/photos\/[^/]+\/complete$/.test(path) ? 'upload' : 'general';
+    : path.includes('/photos/upload-url') || /\/photos\/[^/]+\/complete$/.test(path) ? 'upload' : request.method === 'GET' ? 'request' : 'save';
   const end = inject(GlobalLoadingService).begin(kind);
   return next(request).pipe(finalize(end));
 };

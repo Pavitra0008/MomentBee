@@ -19,7 +19,7 @@ export class App {
   constructor() {
     const navigation = new Map<number, () => void>();
     this.router.events.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(event => {
-      if (event instanceof NavigationStart) navigation.set(event.id, this.loading.begin());
+      if (event instanceof NavigationStart) navigation.set(event.id, this.loading.begin('navigation'));
       else if (event instanceof NavigationEnd || event instanceof NavigationCancel ||
         event instanceof NavigationError || event instanceof NavigationSkipped) {
         navigation.get(event.id)?.();

@@ -1,6 +1,12 @@
 import { Injectable, signal } from '@angular/core';
 
-export type LoadingKind = 'general' | 'upload' | 'download';
+export type LoadingKind = 'general' | 'upload' | 'download' | 'navigation' | 'request' | 'save';
+
+const priority: LoadingKind[] = ['upload', 'download', 'save', 'request', 'navigation', 'general'];
+const labels: Record<LoadingKind, string> = {
+  general: 'Loading…', upload: 'Uploading photos…', download: 'Preparing download…',
+  navigation: 'Opening page…', request: 'Loading data…', save: 'Saving changes…',
+};
 
 @Injectable({ providedIn: 'root' })
 export class GlobalLoadingService {
@@ -8,6 +14,12 @@ export class GlobalLoadingService {
   private timer?: ReturnType<typeof setTimeout>;
   private readonly visibleKind = signal<LoadingKind | null>(null);
   readonly kind = this.visibleKind.asReadonly();
+  label(): string { const kind = this.kind(); return kind ? labels[kind] : ''; }
+
+  private currentKind(): LoadingKind | null {
+    const active = new Set(this.activities.values());
+    return priority.find(kind => active.has(kind)) ?? null;
+  }
 
   begin(kind: LoadingKind = 'general'): () => void {
     const id = Symbol();
@@ -23,8 +35,7 @@ export class GlobalLoadingService {
   }
 
   private update(): void {
-    const kinds = [...this.activities.values()];
-    const next = kinds.includes('upload') ? 'upload' : kinds.includes('download') ? 'download' : kinds.length ? 'general' : null;
+    const next = this.currentKind();
     if (!next) {
       if (this.timer) clearTimeout(this.timer);
       this.timer = undefined;
@@ -35,8 +46,7 @@ export class GlobalLoadingService {
       // Avoid flashing for requests that finish immediately.
       this.timer = setTimeout(() => {
         this.timer = undefined;
-        const active = [...this.activities.values()];
-        this.visibleKind.set(active.includes('upload') ? 'upload' : active.includes('download') ? 'download' : active.length ? 'general' : null);
+        this.visibleKind.set(this.currentKind());
       }, 250);
     }
   }
