@@ -28,7 +28,11 @@
         <div class="folder-controls gallery-folder-controls">
           <details #filterMenu class="folder-filter">
             <summary class="folder-control-button">
-              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 5h14l-5.5 6v4l-3 1v-5L3 5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M2 5h10m4 0h2M2 10h16M2 15h3m4 0h9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                <circle cx="14" cy="5" r="2" stroke="currentColor" stroke-width="1.6"/>
+                <circle cx="7" cy="15" r="2" stroke="currentColor" stroke-width="1.6"/>
+              </svg>
               Filter: {{ folderFilterName() }} <span aria-hidden="true">▾</span>
             </summary>
             <div class="folder-filter__options">
