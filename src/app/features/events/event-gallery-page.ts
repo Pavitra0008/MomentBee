@@ -177,6 +177,35 @@ export class EventGalleryPage implements OnDestroy {
     } finally { this.deletingPhotoId.set(null); }
   }
 
+  protected togglePhotoFromCard(id: string): void {
+    if (this.isDownloadingAll() || this.deletingPhotoId()) return;
+    this.selectedPhotoIds.update(ids => ids.includes(id) ? ids.filter(item => item !== id) : [...ids, id]);
+  }
+
+  protected async setSelectedCover(): Promise<void> {
+    const ids = this.selectedPhotoIds();
+    if (ids.length === 1) await this.setCover(ids[0]);
+  }
+
+  protected async deleteSelectedPhotos(): Promise<void> {
+    const event = this.event();
+    const ids = [...this.selectedPhotoIds()];
+    if (!event || event.sample || !ids.length || this.deletingPhotoId() ||
+      !window.confirm('Permanently delete ' + ids.length + ' selected photo(s)? They will also be removed from the guest gallery.')) return;
+    this.savedPhotosError.set('');
+    for (const id of ids) {
+      this.deletingPhotoId.set(id);
+      try {
+        await this.eventApi.deletePhoto(event.id, id);
+        this.savedPhotos.update(photos => photos.filter(photo => photo.id !== id));
+        this.selectedPhotoIds.update(selected => selected.filter(item => item !== id));
+        if (this.coverPhotoId() === id) this.coverPhotoId.set(null);
+      } catch (error) { this.savedPhotosError.set(eventApiErrorMessage(error)); break; }
+      finally { this.deletingPhotoId.set(null); }
+    }
+    await this.loadFolders();
+  }
+
   protected async setCover(photoId: string | null): Promise<void> {
     const current = this.event();
     if (!current || current.sample || this.coverBusy()) return;

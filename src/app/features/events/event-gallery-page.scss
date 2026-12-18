@@ -139,3 +139,7 @@ h2 { margin: 0; font-size: 1.25rem; letter-spacing: -.03em; }
 .folder-controls input, .folder-controls select, .folder-row button { padding: .5rem .75rem; border: 1px solid #b8cbd0; border-radius: .5rem; background: var(--surface, #fff); color: inherit; }
 .folder-row span { margin-right: auto; }
 .folder-row button, .folder-controls button { cursor: pointer; }
+
+.saved-photo-link { border: 0; padding: 0; background: transparent; cursor: pointer; }
+.saved-photo-link:focus-visible { outline: 3px solid #087f83; outline-offset: -3px; }
+.saved-photo-link[aria-pressed='true'] { box-shadow: inset 0 0 0 3px #087f83; }
