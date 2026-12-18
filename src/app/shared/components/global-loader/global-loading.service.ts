@@ -1,11 +1,11 @@
 import { Injectable, signal } from '@angular/core';
 
-export type LoadingKind = 'general' | 'upload' | 'download' | 'navigation' | 'request' | 'save';
+export type LoadingKind = 'general' | 'upload' | 'download' | 'navigation' | 'request' | 'save' | 'signin';
 
-const priority: LoadingKind[] = ['upload', 'download', 'save', 'request', 'navigation', 'general'];
+const priority: LoadingKind[] = ['signin', 'upload', 'download', 'save', 'request', 'navigation', 'general'];
 const labels: Record<LoadingKind, string> = {
   general: 'Loading…', upload: 'Uploading photos…', download: 'Preparing download…',
-  navigation: 'Opening page…', request: 'Loading data…', save: 'Saving changes…',
+  navigation: 'Opening page…', request: 'Loading data…', save: 'Saving changes…', signin: 'Connecting to Google…',
 };
 
 @Injectable({ providedIn: 'root' })

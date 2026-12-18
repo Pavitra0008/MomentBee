@@ -2,7 +2,7 @@
   <div class="loader-shade" role="status" aria-live="polite">
     <div class="loader-panel">
       <div class="loader-stage" aria-hidden="true">
-        @switch (kind) {
+        @switch (kind === 'signin' ? 'general' : kind) {
           @case ('general') {
 <svg class="bee-snooze-svg" viewBox="0 0 220 160" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
   <!-- Cozy Honeycomb Cushion -->

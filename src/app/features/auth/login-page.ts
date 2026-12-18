@@ -1,3 +1,5 @@
+import { inject } from '@angular/core';
+import { GlobalLoadingService } from '../../shared/components/global-loader/global-loading.service';
 import { AfterViewInit, Component, ElementRef, HostListener, OnDestroy, ViewChild, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
@@ -12,6 +14,9 @@ interface GoogleIdentityApi {
 
 @Component({ selector: 'app-login-page', imports: [RouterLink], templateUrl: './login-page.html', styleUrl: './auth-pages.scss' })
 export class LoginPage implements AfterViewInit, OnDestroy {
+  private readonly globalLoading = inject(GlobalLoadingService);
+  private endGoogleInitialization?: () => void;
+  private endGoogleVerification?: () => void;
   @ViewChild('page') private page!: ElementRef<HTMLElement>;
   @ViewChild('landing') private landing!: ElementRef<HTMLElement>;
   @ViewChild('bee') private bee!: ElementRef<HTMLElement>;
@@ -31,6 +36,7 @@ export class LoginPage implements AfterViewInit, OnDestroy {
     this.resizeObserver = new ResizeObserver(() => this.positionBee());
     this.resizeObserver.observe(this.page.nativeElement);
     void document.fonts.ready.then(() => this.positionBee());
+    this.endGoogleInitialization = this.globalLoading.begin('signin');
     this.initializeGoogleButton();
   }
 
@@ -102,23 +108,29 @@ export class LoginPage implements AfterViewInit, OnDestroy {
     const distance = Math.hypot(dx, dy) || 1;
     this.eyeTransform.set(`translate(${(dx / distance * 2).toFixed(2)} ${(dy / distance * 2).toFixed(2)})`);
   }
-  ngOnDestroy(): void { this.mobileFlights.forEach(flight => flight.cancel()); this.resizeObserver?.disconnect(); if (this.retryTimer) window.clearTimeout(this.retryTimer); }
+  ngOnDestroy(): void { this.endGoogleInitialization?.(); this.endGoogleVerification?.(); this.mobileFlights.forEach(flight => flight.cancel()); this.resizeObserver?.disconnect(); if (this.retryTimer) window.clearTimeout(this.retryTimer); }
 
   private initializeGoogleButton(attempt = 0): void {
     const google = (window as Window & { google?: GoogleIdentityApi }).google;
     if (!google?.accounts?.id) {
       if (attempt < 30) this.retryTimer = window.setTimeout(() => this.initializeGoogleButton(attempt + 1), 150);
-      else this.error.set('Google sign-in could not load. Check your connection and refresh.');
+      else { this.endGoogleInitialization?.(); this.error.set('Google sign-in could not load. Check your connection and refresh.'); }
       return;
     }
-    google.accounts.id.initialize({
+    try {
+      google.accounts.id.initialize({
       client_id: this.auth.googleClientId,
       callback: response => void this.completeGoogleSignIn(response.credential),
     });
-    google.accounts.id.renderButton(this.googleButton.nativeElement, { theme: 'outline', size: 'large', shape: 'pill', width: 320 });
+      google.accounts.id.renderButton(this.googleButton.nativeElement, { theme: 'outline', size: 'large', shape: 'pill', width: 320 });
+    } catch {
+      this.error.set('Google sign-in could not load. Please refresh and try again.');
+    } finally { this.endGoogleInitialization?.(); }
   }
 
   private async completeGoogleSignIn(credential: string): Promise<void> {
+    if (this.loading()) return;
+    this.endGoogleVerification = this.globalLoading.begin('signin');
     this.loading.set(true);
     this.error.set('');
     try {
@@ -126,6 +138,6 @@ export class LoginPage implements AfterViewInit, OnDestroy {
       await this.router.navigateByUrl('/dashboard', { replaceUrl: true });
     } catch {
       this.error.set('Sign-in failed. Make sure the API is running and the Google client ID is configured.');
-    } finally { this.loading.set(false); }
+    } finally { this.endGoogleVerification?.(); this.loading.set(false); }
   }
 }

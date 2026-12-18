@@ -1,3 +1,5 @@
+import { inject } from '@angular/core';
+import { GlobalLoadingService } from '../../shared/components/global-loader/global-loading.service';
 import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
@@ -11,6 +13,9 @@ interface GoogleIdentityApi {
 
 @Component({ selector: 'app-join-page', imports: [RouterLink], templateUrl: './join-page.html', styleUrl: './auth-pages.scss' })
 export class JoinPage implements AfterViewInit, OnDestroy {
+  private readonly globalLoading = inject(GlobalLoadingService);
+  private endGoogleInitialization?: () => void;
+  private endGoogleVerification?: () => void;
   @ViewChild('googleButton') private googleButton!: ElementRef<HTMLElement>;
   protected readonly error = signal('');
   protected readonly loading = signal(false);
@@ -18,25 +23,30 @@ export class JoinPage implements AfterViewInit, OnDestroy {
 
   constructor(private readonly auth: AuthService, private readonly router: Router) {}
 
-  ngAfterViewInit(): void { this.initializeGoogleButton(); }
-  ngOnDestroy(): void { if (this.retryTimer !== undefined) window.clearTimeout(this.retryTimer); }
+  ngAfterViewInit(): void { this.endGoogleInitialization = this.globalLoading.begin('signin'); this.initializeGoogleButton(); }
+  ngOnDestroy(): void { this.endGoogleInitialization?.(); this.endGoogleVerification?.(); if (this.retryTimer !== undefined) window.clearTimeout(this.retryTimer); }
 
   private initializeGoogleButton(attempt = 0): void {
     const google = (window as Window & { google?: GoogleIdentityApi }).google;
     if (!google?.accounts?.id) {
       if (attempt < 30) this.retryTimer = window.setTimeout(() => this.initializeGoogleButton(attempt + 1), 150);
-      else this.error.set('Google sign-in could not load. Check your connection and refresh.');
+      else { this.endGoogleInitialization?.(); this.error.set('Google sign-in could not load. Check your connection and refresh.'); }
       return;
     }
-    google.accounts.id.initialize({
+    try {
+      google.accounts.id.initialize({
       client_id: this.auth.googleClientId,
       callback: response => void this.createAccount(response.credential),
     });
-    google.accounts.id.renderButton(this.googleButton.nativeElement, { theme: 'outline', size: 'large', shape: 'pill', width: 320 });
+      google.accounts.id.renderButton(this.googleButton.nativeElement, { theme: 'outline', size: 'large', shape: 'pill', width: 320 });
+    } catch {
+      this.error.set('Google sign-in could not load. Please refresh and try again.');
+    } finally { this.endGoogleInitialization?.(); }
   }
 
   private async createAccount(credential: string): Promise<void> {
     if (this.loading()) return;
+    this.endGoogleVerification = this.globalLoading.begin('signin');
     this.loading.set(true);
     this.error.set('');
     try {
@@ -44,6 +54,6 @@ export class JoinPage implements AfterViewInit, OnDestroy {
       await this.router.navigateByUrl('/dashboard', { replaceUrl: true });
     } catch {
       this.error.set('Account setup failed. Please try again or check that the API is available.');
-    } finally { this.loading.set(false); }
+    } finally { this.endGoogleVerification?.(); this.loading.set(false); }
   }
 }
