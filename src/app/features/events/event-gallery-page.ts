@@ -1,11 +1,11 @@
 import { GlobalLoadingService } from '../../shared/components/global-loader/global-loading.service';
-import { Component, OnDestroy, computed, inject, signal } from '@angular/core';
+import { Component, ElementRef, OnDestroy, ViewChild, computed, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { DecimalPipe } from '@angular/common';
 import { PhotoDownloadList, startPhotoDownloads } from '../../shared/components/photo-download-list/photo-download-list';
 import { PhotoFileDownload } from '../../core/events/event-api.service';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { EventStatus, MomentEvent, readCreatedEvents, sampleEvents } from './event-data';
+import { EventStatus, MomentEvent, readCreatedEvents, sampleEvents, updateCreatedEvent } from './event-data';
 import { EventApiService, EventPhoto, EventFolder, eventApiErrorMessage } from '../../core/events/event-api.service';
 import { AccountPlan, AccountPlanService } from '../../core/account/account-plan.service';
 
@@ -43,6 +43,46 @@ export class EventGalleryPage implements OnDestroy {
       && plan.photosRemaining !== null && plan.photosRemaining > 0;
   });
   protected readonly event = signal<MomentEvent | null>([...readCreatedEvents(), ...sampleEvents].find((item) => item.id === this.eventId) ?? null);
+  protected readonly editingName = signal(false);
+  protected readonly nameDraft = signal('');
+  protected readonly nameBusy = signal(false);
+  protected readonly nameError = signal('');
+  @ViewChild('nameInput') set nameInput(input: ElementRef<HTMLInputElement> | undefined) {
+    if (input) { input.nativeElement.focus(); input.nativeElement.select(); }
+  }
+
+  protected startNameEdit(): void {
+    const current = this.event();
+    if (!current || current.sample) return;
+    this.nameDraft.set(current.title);
+    this.nameError.set('');
+    this.editingName.set(true);
+  }
+
+  protected cancelNameEdit(): void {
+    if (this.nameBusy()) return;
+    this.editingName.set(false);
+    this.nameError.set('');
+  }
+
+  protected async saveEventName(): Promise<void> {
+    const current = this.event();
+    const name = this.nameDraft().trim();
+    if (!current || current.sample || this.nameBusy()) return;
+    if (!name || name.length > 200) { this.nameError.set('Enter an event name up to 200 characters.'); return; }
+    if (name === current.title) { this.cancelNameEdit(); return; }
+    this.nameBusy.set(true);
+    this.nameError.set('');
+    try {
+      const result = await this.eventApi.renameEvent(current.id, name);
+      const updated = { ...current, title: result.name };
+      this.event.set(updated);
+      updateCreatedEvent(updated);
+      this.editingName.set(false);
+    } catch (error) { this.nameError.set(eventApiErrorMessage(error)); }
+    finally { this.nameBusy.set(false); }
+  }
+
   protected readonly folders = signal<EventFolder[]>([]);
   protected readonly folderFilter = signal<string | null>(null);
   protected readonly folderMessage = signal('');

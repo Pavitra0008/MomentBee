@@ -85,6 +85,10 @@ export class EventApiService {
     return firstValueFrom(this.http.post<ApiEvent>(`${API_BASE_URL}/api/events`, request));
   }
 
+  renameEvent(eventId: string, name: string): Promise<ApiEvent> {
+    return firstValueFrom(this.http.patch<ApiEvent>(`${API_BASE_URL}/api/events/${encodeURIComponent(eventId)}/name`, { name }));
+  }
+
   updateEvent(eventId: string, request: { name: string; location: string | null; eventType: string | null; eventDate: string | null; timezone: string; guestGalleryEnabled: boolean }): Promise<ApiEvent> {
     return firstValueFrom(this.http.put<ApiEvent>(`${API_BASE_URL}/api/events/${encodeURIComponent(eventId)}`, request));
   }

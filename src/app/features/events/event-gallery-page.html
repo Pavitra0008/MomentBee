@@ -3,7 +3,22 @@
 } @else if (event(); as currentEvent) {
   <main class="gallery-page">
     <a class="back-link" routerLink="/dashboard">← Back to events</a>
-    <header class="gallery-header"><div><p class="eyebrow">{{ currentEvent.sample ? 'Sample event' : 'Photographer workspace' }}</p><h1>{{ currentEvent.title }}</h1><p class="event-meta">{{ currentEvent.date }} <span aria-hidden="true">·</span> {{ currentEvent.location }} <span aria-hidden="true">·</span> {{ currentEvent.eventType || 'Celebration' }}</p></div><div class="share-controls"><label for="share-expiry">Link expires<select id="share-expiry" [value]="shareExpiryDays() ?? 'never'" (change)="setShareExpiry($event)"><option value="7">In 7 days</option><option value="30">In 30 days</option><option value="90">In 90 days</option><option value="never">Never</option></select></label><button class="share-button" type="button" (click)="openSharePage()" [disabled]="currentEvent.sample">Create event link &amp; QR <span aria-hidden="true">↗</span></button></div></header>
+    <header class="gallery-header"><div><p class="eyebrow">{{ currentEvent.sample ? 'Sample event' : 'Photographer workspace' }}</p>@if (editingName()) {
+        <form class="event-name-form" (submit)="$event.preventDefault(); saveEventName()" (keydown.escape)="cancelNameEdit()">
+          <input #nameInput aria-label="Event name" maxlength="200" [value]="nameDraft()" (input)="nameDraft.set(nameInput.value)" [disabled]="nameBusy()" required />
+          <button type="submit" class="folder-control-button" [disabled]="nameBusy() || !nameDraft().trim()">{{ nameBusy() ? 'Saving…' : 'Save' }}</button>
+          <button type="button" class="folder-control-button" (click)="cancelNameEdit()" [disabled]="nameBusy()">Cancel</button>
+        </form>
+        @if (nameError()) { <p class="event-name-error" role="alert">{{ nameError() }}</p> }
+      } @else {
+        <div class="event-name-heading"><h1>{{ currentEvent.title }}</h1>
+          @if (!currentEvent.sample) {
+            <button class="event-name-edit" type="button" aria-label="Edit event name" title="Edit event name" (click)="startNameEdit()">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m15.5 5.5 3 3M4 20l4.4-.9L20 7.5a2.1 2.1 0 0 0-3-3L5.4 16.1 4 20Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          }
+        </div>
+      }<p class="event-meta">{{ currentEvent.date }} <span aria-hidden="true">·</span> {{ currentEvent.location }} <span aria-hidden="true">·</span> {{ currentEvent.eventType || 'Celebration' }}</p></div><div class="share-controls"><label for="share-expiry">Link expires<select id="share-expiry" [value]="shareExpiryDays() ?? 'never'" (change)="setShareExpiry($event)"><option value="7">In 7 days</option><option value="30">In 30 days</option><option value="90">In 90 days</option><option value="never">Never</option></select></label><button class="share-button" type="button" (click)="openSharePage()" [disabled]="currentEvent.sample">Create event link &amp; QR <span aria-hidden="true">↗</span></button></div></header>
 
     @if (currentEvent.sample) {<aside class="prototype-banner"><span class="prototype-banner__icon" aria-hidden="true">i</span><p><strong>Sample event.</strong> Create or open one of your own events to upload photos to its gallery.</p></aside>}
 

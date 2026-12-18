@@ -175,3 +175,12 @@ h2 { margin: 0; font-size: 1.25rem; letter-spacing: -.03em; }
 :host-context(html[data-theme='dark']) .gallery-folder-controls select,
 :host-context(html[data-theme='dark']) .folder-filter__options,
 :host-context(html[data-theme='dark']) .folder-info p { background: #222728; color: #eaf0f0; border-color: #425152; }
+
+.event-name-heading { display: flex; align-items: center; gap: .65rem; }
+.event-name-edit { display: inline-grid; place-items: center; flex: 0 0 auto; width: 2.25rem; height: 2.25rem; padding: .45rem; border: 1px solid var(--line, #b8cdd2); border-radius: .65rem; background: transparent; color: inherit; cursor: pointer; }
+.event-name-edit:hover { background: #789da51c; }
+.event-name-edit:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.event-name-edit svg { width: 100%; height: 100%; }
+.event-name-form { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.event-name-form input { min-width: 0; max-width: 100%; padding: .55rem .75rem; border: 1px solid #a9c2c9; border-radius: .65rem; font: inherit; color: inherit; background: var(--surface, #fff); }
+.event-name-error { color: #a32b25; }
