@@ -40,6 +40,10 @@ export class LoginPage implements AfterViewInit, OnDestroy {
     const aside = mobile ? this.landing.nativeElement.closest('.auth-aside')!.getBoundingClientRect() : page;
     const target = this.landing.nativeElement.getBoundingClientRect();
     const bee = this.bee.nativeElement;
+    // Mobile browser toolbars can resize the viewport while scrolling.
+    // Keep the existing flight when the banner width has not changed.
+    const mobileSize = `mobile:${Math.round(aside.width)}`;
+    if (mobile && this.flightSize === mobileSize) return;
     this.page.nativeElement.style.setProperty('--flight-w', `${aside.width}px`);
     this.page.nativeElement.style.setProperty('--flight-h', `${aside.height}px`);
     this.page.nativeElement.style.setProperty('--land-x', `${target.left - aside.left + target.width / 2 - bee.offsetWidth / 2}px`);
@@ -58,9 +62,10 @@ export class LoginPage implements AfterViewInit, OnDestroy {
       `M ${w*.08} ${h*.2} C ${w*.35} ${h*.05}, ${w*.8} ${h*.2}, ${w*.65} ${h*.55} S ${w*.55} ${h*.4}, ${w+60} -50`
     ];
     const bees = this.page.nativeElement.querySelectorAll<HTMLElement>('.login-bee');
-    const size = `${mobile}:${w}:${h}:${x}:${y}`;
+    const size = mobile ? mobileSize : `desktop:${w}:${h}:${x}:${y}`;
     if (size === this.flightSize) return;
     this.flightSize = size;
+    const elapsed = this.mobileFlights[0]?.currentTime ?? 0;
     this.mobileFlights.forEach(flight => flight.cancel());
     this.mobileFlights = [];
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -82,7 +87,9 @@ export class LoginPage implements AfterViewInit, OnDestroy {
           offset: step / 80
         };
       });
-      this.mobileFlights.push(item.animate(frames, { duration: 5000, easing: 'cubic-bezier(.35,.05,.25,1)', fill: 'both' }));
+      const flight = item.animate(frames, { duration: 5000, easing: 'cubic-bezier(.35,.05,.25,1)', fill: 'both' });
+      flight.currentTime = elapsed;
+      this.mobileFlights.push(flight);
     });
   }
 
