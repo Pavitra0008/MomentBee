@@ -9,7 +9,7 @@ import { EventStatus, MomentEvent, readCreatedEvents, sampleEvents } from './eve
 import { EventApiService, EventPhoto, EventFolder, eventApiErrorMessage } from '../../core/events/event-api.service';
 import { AccountPlan, AccountPlanService } from '../../core/account/account-plan.service';
 
-interface PreviewPhoto { id: string; file: File; contentType: string; url: string; progress: number; state: 'ready' | 'uploading' | 'processing' | 'failed' | 'demo-done'; }
+interface PreviewPhoto { id: string; file: File; contentType: string; url: string; progress: number; state: 'ready' | 'uploading' | 'processing' | 'failed' | 'demo-done' | 'duplicate'; }
 
 const MAX_CONCURRENT_UPLOADS = 4;
 const MAX_CONCURRENT_STATUS_CHECKS = 8;
@@ -122,7 +122,7 @@ export class EventGalleryPage implements OnDestroy {
   protected readonly eventLoading = signal(false);
   protected readonly coverMessage = signal('');
   protected readonly readyCount = computed(() => this.photos().filter((photo) => photo.state === 'ready').length);
-  protected readonly completedCount = computed(() => this.photos().filter((photo) => photo.state === 'demo-done').length);
+  protected readonly completedCount = computed(() => this.photos().filter((photo) => (photo.state === 'demo-done' || photo.state === 'duplicate')).length);
   protected readonly shareExpiryDays = signal<number | null>(30);
   private photoPageCursors: Array<string | null> = [null];
 
@@ -298,6 +298,14 @@ export class EventGalleryPage implements OnDestroy {
     }
   }
 
+  protected shareFolder(folder: EventFolder): void {
+    const currentEvent = this.event();
+    if (!currentEvent || currentEvent.sample) return;
+    void this.router.navigate(['/dashboard/events', currentEvent.id, 'share'], {
+      queryParams: { folderId: folder.id, folderName: folder.name, expiresInDays: this.shareExpiryDays() ?? 'never' },
+    });
+  }
+
   protected openSharePage(): void {
     const currentEvent = this.event();
     if (!currentEvent || currentEvent.sample) return;
@@ -344,7 +352,7 @@ export class EventGalleryPage implements OnDestroy {
     if (this.isDemoRunning() || !this.completedCount()) return;
     await this.loadSavedPhotos();
     if (this.savedPhotosError()) return;
-    for (const photo of this.photos().filter(item => item.state === 'demo-done')) this.removePhoto(photo.id);
+    for (const photo of this.photos().filter(item => (item.state === 'demo-done' || item.state === 'duplicate'))) this.removePhoto(photo.id);
   }
 
   protected async uploadSelected(): Promise<void> {
@@ -411,6 +419,7 @@ export class EventGalleryPage implements OnDestroy {
           try {
             const status = await this.waitForPhotoProcessing(currentEvent.id, photoId);
             if (status === 'ready') updatePhoto(photo.id, { state: 'demo-done', progress: 100 });
+            else if (status === 'duplicate') updatePhoto(photo.id, { state: 'duplicate', progress: 100 });
             else if (status === 'failed') {
               failed.push(`${photo.file.name}: image processing failed. Check the backend logs.`);
               updatePhoto(photo.id, { state: 'failed', progress: 100 });
@@ -434,14 +443,16 @@ export class EventGalleryPage implements OnDestroy {
     if (state === 'ready') return 'Ready to upload';
     if (state === 'uploading') return 'Uploading to storage';
     if (state === 'processing') return 'Preparing gallery versions';
+    if (state === 'duplicate') return 'Duplicate skipped';
     if (state === 'failed') return 'Processing failed';
     return 'Uploaded';
   }
 
-  private async waitForPhotoProcessing(eventId: string, photoId: string): Promise<'ready' | 'failed' | 'pending'> {
+  private async waitForPhotoProcessing(eventId: string, photoId: string): Promise<'ready' | 'failed' | 'pending' | 'duplicate'> {
     for (let attempt = 0; attempt < 120; attempt++) {
       const status = await this.eventApi.getPhotoProcessingStatus(eventId, photoId);
       if (status.status === 'ready') return 'ready';
+      if (status.status === 'duplicate') return 'duplicate';
       if (status.status === 'failed' || status.status === 'deleted' || status.status === 'deleting') return 'failed';
       await new Promise((resolve) => window.setTimeout(resolve, 1000));
     }

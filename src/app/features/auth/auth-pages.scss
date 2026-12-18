@@ -184,3 +184,6 @@
     left: var(--land-x, 75%) !important;
   }
 }
+/* Keep flying decorations inside the page on narrow screens. */
+.auth-page--login { overflow: clip; }
+.google-signin { min-width: 0; width: min(320px, 100%); }

@@ -26,10 +26,10 @@ export interface PublicGalleryPhoto { id: string; filename: string | null; uploa
 export interface EventPhoto { id: string; filename: string | null; contentType: string; sizeBytes: number; gallerySizeBytes: number | null; uploadedAt: string; imageUrl: string; thumbnailUrl: string; }
 export interface EventPhotoPage { items: EventPhoto[]; nextCursor: string | null; hasMore: boolean; }
 export interface PublicStudio { name: string | null; contactEmail: string | null; website: string | null; logoUrl: string | null; }
-export interface PublicGallery { folders?: EventFolder[]; id: string; name: string; location: string | null; eventType: string | null; eventDate: string | null; timezone: string; photos: PublicGalleryPhoto[]; studio: PublicStudio | null; coverUrl: string | null; photoCount?: number; nextCursor?: string | null; hasMore?: boolean; }
+export interface PublicGallery { sharedFolderId?: string | null; folders?: EventFolder[]; id: string; name: string; location: string | null; eventType: string | null; eventDate: string | null; timezone: string; photos: PublicGalleryPhoto[]; studio: PublicStudio | null; coverUrl: string | null; photoCount?: number; nextCursor?: string | null; hasMore?: boolean; }
 export interface ShareLinkResponse { token: string; expiresAt: string | null; }
 export interface PhotoUploadUrl { photoId: string; uploadUrl: string; contentType: string; uploadUrlExpiresAt: string; }
-export interface PhotoProcessingStatus { status: 'uploading' | 'uploaded' | 'processing' | 'ready' | 'failed' | 'deleting' | 'deleted'; gallerySizeBytes: number | null; }
+export interface PhotoProcessingStatus { status: 'uploading' | 'uploaded' | 'processing' | 'ready' | 'failed' | 'deleting' | 'deleted' | 'duplicate'; gallerySizeBytes: number | null; }
 export interface PhotoFileDownload { id: string; filename: string; url: string; }
 export interface DownloadJobResponse { jobId: string; status: 'queued' | 'processing' | 'ready' | 'failed' | 'expired'; photoCount: number; downloadUrl: string | null; expiresAt: string | null; }
 
@@ -97,8 +97,8 @@ export class EventApiService {
     return firstValueFrom(this.http.delete<void>(`${API_BASE_URL}/api/events/${encodeURIComponent(eventId)}`, { body: { confirmation } }));
   }
 
-  createShareLink(eventId: string, expiresInDays: number | null): Promise<ShareLinkResponse> {
-    return firstValueFrom(this.http.post<ShareLinkResponse>(`${API_BASE_URL}/api/events/${encodeURIComponent(eventId)}/share-link`, { expiresInDays }));
+  createShareLink(eventId: string, expiresInDays: number | null, folderId?: string | null): Promise<ShareLinkResponse> {
+    return firstValueFrom(this.http.post<ShareLinkResponse>(`${API_BASE_URL}/api/events/${encodeURIComponent(eventId)}${folderId ? "/folders/" + encodeURIComponent(folderId) : ""}/share-link`, { expiresInDays }));
   }
 
   getPublicGallery(token: string, eventId?: string, cursor?: string | null, folderId?: string | null): Promise<PublicGallery> {

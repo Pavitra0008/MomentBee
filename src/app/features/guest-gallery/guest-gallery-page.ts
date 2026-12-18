@@ -40,6 +40,7 @@ export class GuestGalleryPage {
   protected logoSrc(path: string): string { return new URL(path, API_BASE_URL).toString(); }
   protected readonly photos = signal<GuestPhoto[]>(this.event()?.sample ? photoSamples : []);
   protected readonly folders = signal<EventFolder[]>([]);
+  protected readonly sharedFolderId = signal<string | null>(null);
   protected readonly activeFolder = signal<string | null>(null);
   private galleryRequest = 0;
   protected async selectFolder(id: string | null): Promise<void> {
@@ -95,6 +96,7 @@ export class GuestGalleryPage {
       });
       this.studio.set(gallery.studio ?? null);
       this.folders.set(gallery.folders ?? []);
+      this.sharedFolderId.set(gallery.sharedFolderId ?? null);
       this.galleryError.set(false);
       this.nextCursor.set(gallery.nextCursor ?? null);
       this.photos.set(gallery.photos.filter((photo) => !!photo.imageUrl).map((photo) => ({

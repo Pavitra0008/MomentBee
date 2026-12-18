@@ -18,6 +18,8 @@ export class EventSharePage {
   private readonly eventApi = inject(EventApiService);
   protected readonly diagnostics = inject(ApiDiagnosticsService);
   private eventId = this.route.snapshot.paramMap.get('eventId') ?? '';
+  protected readonly folderId = this.route.snapshot.queryParamMap.get('folderId');
+  protected readonly folderName = this.route.snapshot.queryParamMap.get('folderName');
 
   protected readonly event = signal<MomentEvent | null>(readCreatedEvents().find((item) => item.id === this.eventId) ?? null);
   protected readonly busy = signal(true);
@@ -59,7 +61,7 @@ export class EventSharePage {
         });
       }
 
-      const result = await this.eventApi.createShareLink(this.eventId, this.expiryDays());
+      const result = await this.eventApi.createShareLink(this.eventId, this.expiryDays(), this.folderId);
       console.info('[MomentBee Share] Guest link generated', {
         eventId: this.eventId,
         expiresAt: result.expiresAt,

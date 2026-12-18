@@ -3,7 +3,7 @@
 } @else if (event(); as currentEvent) {
   <main class="gallery-page">
     <a class="back-link" routerLink="/dashboard">← Back to events</a>
-    <header class="gallery-header"><div><p class="eyebrow">{{ currentEvent.sample ? 'Sample event' : 'Photographer workspace' }}</p><h1>{{ currentEvent.title }}</h1><p class="event-meta">{{ currentEvent.date }} <span aria-hidden="true">·</span> {{ currentEvent.location }} <span aria-hidden="true">·</span> {{ currentEvent.eventType || 'Celebration' }}</p></div><div class="share-controls"><label for="share-expiry">Link expires<select id="share-expiry" [value]="shareExpiryDays() ?? 'never'" (change)="setShareExpiry($event)"><option value="7">In 7 days</option><option value="30">In 30 days</option><option value="90">In 90 days</option><option value="never">Never</option></select></label><button class="share-button" type="button" (click)="openSharePage()" [disabled]="currentEvent.sample">Create guest link &amp; QR <span aria-hidden="true">↗</span></button></div></header>
+    <header class="gallery-header"><div><p class="eyebrow">{{ currentEvent.sample ? 'Sample event' : 'Photographer workspace' }}</p><h1>{{ currentEvent.title }}</h1><p class="event-meta">{{ currentEvent.date }} <span aria-hidden="true">·</span> {{ currentEvent.location }} <span aria-hidden="true">·</span> {{ currentEvent.eventType || 'Celebration' }}</p></div><div class="share-controls"><label for="share-expiry">Link expires<select id="share-expiry" [value]="shareExpiryDays() ?? 'never'" (change)="setShareExpiry($event)"><option value="7">In 7 days</option><option value="30">In 30 days</option><option value="90">In 90 days</option><option value="never">Never</option></select></label><button class="share-button" type="button" (click)="openSharePage()" [disabled]="currentEvent.sample">Create event link &amp; QR <span aria-hidden="true">↗</span></button></div></header>
 
     @if (currentEvent.sample) {<aside class="prototype-banner"><span class="prototype-banner__icon" aria-hidden="true">i</span><p><strong>Sample event.</strong> Create or open one of your own events to upload photos to its gallery.</p></aside>}
 
@@ -17,6 +17,7 @@
         </div>
         @for (folder of folders(); track folder.id) {
           <div class="folder-row"><strong>{{ folder.name }}</strong><span>{{ folder.photoCount }} photos</span>
+            <button type="button" (click)="shareFolder(folder)" [disabled]="folderBusy()">Share</button>
             <button type="button" (click)="renameFolder(folder)" [disabled]="folderBusy()">Rename</button>
             <button type="button" (click)="deleteFolder(folder)" [disabled]="folderBusy()">Delete</button>
           </div>
@@ -104,7 +105,7 @@
       }@if (readyCount() && !currentEvent.sample) {<button class="demo-upload-button" type="button" (click)="uploadSelected()" [disabled]="isDemoRunning()">{{ isDemoRunning() ? 'Uploading…' : 'Upload ' + readyCount() + (readyCount() === 1 ? ' photo' : ' photos') }} <span aria-hidden="true">↑</span></button>}</div></div>
       @if (photos().length) {
         <div class="photo-grid photo-scroll" tabindex="0" role="region" aria-label="Upload previews">@for (photo of photos(); track photo.id) {
-          <article class="preview-card"><div class="preview-card__image"><img [src]="photo.url" [alt]="'Preview of ' + photo.file.name" />@if (photo.state === 'demo-done') { <span class="photo-done-overlay" role="status">✓ DONE</span> }
+          <article class="preview-card"><div class="preview-card__image"><img [src]="photo.url" [alt]="'Preview of ' + photo.file.name" />@if (photo.state === 'demo-done') { <span class="photo-done-overlay" role="status">✓ DONE</span> } @if (photo.state === 'duplicate') { <span class="photo-done-overlay" role="status">Duplicate skipped</span> }
             @if (photo.state === 'uploading' || photo.state === 'processing') {
               <span class="photo-progress-overlay"><span>{{ photo.progress }}%</span><progress [value]="photo.progress" max="100" [attr.aria-label]="'Upload progress for ' + photo.file.name"></progress></span>
             }<button type="button" class="remove-photo" [disabled]="isDemoRunning()" [attr.aria-label]="'Remove ' + photo.file.name" (click)="removePhoto(photo.id)">×</button></div><div class="preview-card__details"><strong [title]="photo.file.name">{{ photo.file.name }}</strong><span>{{ (photo.file.size / 1024 / 1024) | number:'1.1-1' }} MB · {{ statusLabel(photo.state) }}</span>@if (photo.state !== 'ready') {<progress [value]="photo.progress" max="100" [attr.aria-label]="'Demo upload progress for ' + photo.file.name"></progress>}</div></article>

@@ -110,6 +110,11 @@ export class LoginPage implements AfterViewInit, OnDestroy {
   }
   ngOnDestroy(): void { this.endGoogleInitialization?.(); this.endGoogleVerification?.(); this.mobileFlights.forEach(flight => flight.cancel()); this.resizeObserver?.disconnect(); if (this.retryTimer) window.clearTimeout(this.retryTimer); }
 
+  private googleButtonWidth(): number {
+    const container = this.googleButton.nativeElement.parentElement!;
+    const style = getComputedStyle(container);
+    return Math.max(200, Math.min(320, Math.floor(container.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight))));
+  }
   private initializeGoogleButton(attempt = 0): void {
     const google = (window as Window & { google?: GoogleIdentityApi }).google;
     if (!google?.accounts?.id) {
@@ -122,7 +127,7 @@ export class LoginPage implements AfterViewInit, OnDestroy {
       client_id: this.auth.googleClientId,
       callback: response => void this.completeGoogleSignIn(response.credential),
     });
-      google.accounts.id.renderButton(this.googleButton.nativeElement, { theme: 'outline', size: 'large', shape: 'pill', width: 320 });
+      google.accounts.id.renderButton(this.googleButton.nativeElement, { theme: 'outline', size: 'large', shape: 'pill', width: this.googleButtonWidth() });
     } catch {
       this.error.set('Google sign-in could not load. Please refresh and try again.');
     } finally { this.endGoogleInitialization?.(); }

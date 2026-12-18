@@ -2,8 +2,8 @@
   <a class="back-link" [routerLink]="backLink()">← Back to event</a>
   <header class="share-page__heading">
     <p class="eyebrow">Photographer workspace</p>
-    <h1>Share your event gallery</h1>
-    <p>{{ event()?.title ?? 'Your event' }} · Share a link or let guests scan the QR code.</p>
+    <h1>{{ folderId ? 'Share your folder' : 'Share your event gallery' }}</h1>
+    <p>{{ folderId ? (folderName ?? 'Event folder') : (event()?.title ?? 'Your event') }} · Share a link or let guests scan the QR code.</p>
   </header>
 
   @if (busy()) {
@@ -14,12 +14,11 @@
     <section class="share-result" aria-labelledby="share-result-title">
       <div class="share-result__details">
         <p class="eyebrow">Ready to share · {{ expiryLabel() }}</p>
-        <h2 id="share-result-title">{{ event()?.title ?? 'Your event' }}</h2>
-        <p class="share-result__description">Anyone with this active link can open the guest gallery. Creating a new link later revokes this one.</p>
+        <h2 id="share-result-title">{{ folderId ? (folderName ?? 'Event folder') : (event()?.title ?? 'Your event') }}</h2>
+        <p class="share-result__description">{{ folderId ? 'Guests can view only this folder. Creating a new link for this folder revokes its previous link.' : 'Guests can view the entire event. Creating a new event link revokes the previous event link.' }}</p>
         <label class="share-link-label" for="guest-link">Guest link</label>
         <div class="share-link-row"><input id="guest-link" type="text" readonly [value]="shareUrl" /><button type="button" class="share-primary" (click)="copyLink()">{{ copied() ? 'Copied ✓' : 'Copy link' }}</button></div>
         <p class="share-expiry">{{ expiresAt() ? 'Expires ' + (expiresAt() | date:'medium') : 'This link does not expire.' }}</p>
-        <p class="share-storage-note">Photo uploads and image storage still need to be connected before uploaded photos appear for guests.</p>
         <a class="share-open-link" [href]="shareUrl" target="_blank" rel="noopener noreferrer">Open guest page ↗</a>
       </div>
       <div class="share-result__qr"><img [src]="qrCode()" alt="Scannable QR code for the event gallery" /><a [href]="qrCode()" [download]="(event()?.title ?? 'momentbee-event') + '-gallery-qr.png'">Download QR code</a></div>

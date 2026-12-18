@@ -294,3 +294,11 @@
   .loader-stage *, .loader-stage *::before, .loader-stage *::after { animation: none !important; }
   .bee-snooze-svg .eyes-awake, .bee-snooze-svg .alarm-pop, .bee-bonk-svg .eyes-stunned, .bee-bonk-svg .bonk-burst, .bee-rush-svg .dizzy-stars { opacity: 0; }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .bee-dive-svg .happy-popup,
+  .bee-snooze-svg .zzz-1,
+  .bee-snooze-svg .zzz-2,
+  .bee-lift-svg .sweat-1,
+  .bee-lift-svg .sweat-2 { opacity: 0; }
+}
