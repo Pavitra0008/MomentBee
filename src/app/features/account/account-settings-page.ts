@@ -205,8 +205,7 @@ export class AccountSettingsPage implements OnDestroy {
   }
 
   protected signOut(): void {
-    this.auth.signOut();
-    void this.router.navigateByUrl('/');
+    void this.auth.signOutAndGoHome();
   }
 
   private readPreferences(): AccountPreferences {

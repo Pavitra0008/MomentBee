@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -18,7 +18,8 @@ export class SiteLayout {
   private readonly auth = inject(AuthService);
   private readonly destroyRef = inject(DestroyRef);
   protected readonly guestView = signal(this.router.url.startsWith('/g/'));
-  protected readonly workspaceView = signal(this.isWorkspace(this.router.url));
+  private readonly currentUrl = signal(this.router.url);
+  protected readonly workspaceView = computed(() => this.isWorkspace(this.currentUrl()));
   private isWorkspace(url: string): boolean {
     const path = url.split(/[?#]/, 1)[0].replace(/\/$/, '');
     // Every signed-in page shares the workspace shell. Guest galleries and
@@ -31,7 +32,7 @@ export class SiteLayout {
     this.router.events.pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd), takeUntilDestroyed(this.destroyRef))
       .subscribe((event) => {
         this.guestView.set(event.urlAfterRedirects.startsWith('/g/'));
-        this.workspaceView.set(this.isWorkspace(event.urlAfterRedirects));
+        this.currentUrl.set(event.urlAfterRedirects);
       });
   }
 }

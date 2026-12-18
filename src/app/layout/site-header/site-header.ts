@@ -29,9 +29,8 @@ export class SiteHeader {
   }
 
   protected signOut(): void {
-    this.auth.signOut();
     this.closeMenu();
-    void this.router.navigateByUrl('/');
+    void this.auth.signOutAndGoHome();
   }
 }
 

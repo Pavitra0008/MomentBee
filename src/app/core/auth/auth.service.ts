@@ -55,6 +55,11 @@ export class AuthService {
     this.photographer.set(null);
   }
 
+  async signOutAndGoHome(): Promise<void> {
+    this.signOut();
+    await this.router.navigateByUrl('/', { replaceUrl: true });
+  }
+
   private restoreSession(): void {
     const token = sessionStorage.getItem('momentbee.accessToken');
     const profile = this.readProfile();

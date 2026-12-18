@@ -51,7 +51,7 @@ export class WorkspaceNav {
   };
 
   protected closeNavigation(): void { this.sidebarOpen.set(false); this.profileOpen.set(false); }
-  protected signOut(): void { this.auth.signOut(); this.closeNavigation(); void this.router.navigateByUrl('/'); }
+  protected signOut(): void { this.closeNavigation(); void this.auth.signOutAndGoHome(); }
   constructor() {
     this.router.events.pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd), takeUntilDestroyed(this.destroyRef))
       .subscribe(e => { this.url.set(e.urlAfterRedirects); this.closeNavigation(); });
