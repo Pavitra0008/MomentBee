@@ -1,0 +1,96 @@
+@if (loading.kind(); as kind) {
+  <div class="loader-shade" role="status" aria-live="polite">
+    <div class="loader-panel" [class.loader-panel--upload]="kind === 'upload'" [class.loader-panel--download]="kind === 'download'">
+      <div class="flight-stage" aria-hidden="true">
+        <svg class="flight-trail" viewBox="0 0 300 170" fill="none">
+          <path d="M150 85 C195 22 268 22 268 85 C268 148 195 148 150 85 C105 22 32 22 32 85 C32 148 105 148 150 85 Z" stroke="currentColor" stroke-width="2" stroke-dasharray="5 6" stroke-linecap="round"/>
+        </svg>
+        <span class="transfer-arrow">{{ kind === 'upload' ? '↑' : kind === 'download' ? '↓' : '' }}</span>
+        <div class="bee-mover"><svg viewBox="0 0 120 100" class="bee-art" aria-hidden="true">
+      <defs>
+        <!-- Warm golden-yellow body gradient -->
+        <linearGradient id="beeBodyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#FFD452"></stop>
+          <stop offset="55%" stop-color="#FFC83D"></stop>
+          <stop offset="100%" stop-color="#FFB703"></stop>
+        </linearGradient>
+
+        <!-- Translucent light-blue/white wing gradient -->
+        <linearGradient id="beeWingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95"></stop>
+          <stop offset="100%" stop-color="#D8F3FF" stop-opacity="0.72"></stop>
+        </linearGradient>
+
+        <!-- Clip path for smooth stripes inside the chubby body -->
+        <clipPath id="beeBodyClip">
+          <ellipse cx="62" cy="58" rx="34" ry="27"></ellipse>
+        </clipPath>
+      </defs>
+
+      <!-- Back Wing -->
+      <g class="bee-wing-back">
+        <ellipse cx="46" cy="28" rx="13" ry="19" transform="rotate(-24 46 28)" fill="url(#beeWingGrad)" stroke="#BAE6FD" stroke-width="1.8"></ellipse>
+      </g>
+
+      <!-- Tiny Rounded Stinger -->
+      <path d="M 29 55 Q 19 58 21 61 Q 23 64 31 63 Z" fill="#3D2B1F"></path>
+
+      <!-- Chubby Rounded Golden Body -->
+      <ellipse cx="62" cy="58" rx="34" ry="27" fill="url(#beeBodyGrad)"></ellipse>
+
+      <!-- Smooth Dark Warm-Brown Stripes -->
+      <g clip-path="url(#beeBodyClip)">
+        <path d="M 38 26 Q 43 58 38 90 L 49 90 Q 54 58 49 26 Z" fill="#3D2B1F"></path>
+        <path d="M 55 26 Q 60 58 55 90 L 66 90 Q 71 58 66 26 Z" fill="#3D2B1F"></path>
+        <!-- Soft belly highlight -->
+        <ellipse cx="64" cy="40" rx="22" ry="8" fill="#FFF3B0" opacity="0.38"></ellipse>
+      </g>
+
+      <!-- Subtle Body Outline for crispness -->
+      <ellipse cx="62" cy="58" rx="34" ry="27" fill="none" stroke="#3D2B1F" stroke-width="2.4"></ellipse>
+
+      <!-- Front Wing -->
+      <g class="bee-wing-front">
+        <ellipse cx="58" cy="27" rx="15" ry="21" transform="rotate(-12 58 27)" fill="url(#beeWingGrad)" stroke="#BAE6FD" stroke-width="1.8"></ellipse>
+        <!-- Tiny wing shimmer -->
+        <ellipse cx="55" cy="20" rx="4" ry="7" transform="rotate(-12 55 20)" fill="#FFFFFF" opacity="0.7"></ellipse>
+      </g>
+
+      <!-- Curved Antennae with Rounded Tips -->
+      <g class="bee-antenna-left">
+        <path d="M 76 35 Q 74 20 67 18" fill="none" stroke="#3D2B1F" stroke-width="2.6" stroke-linecap="round"></path>
+        <circle cx="66" cy="18" r="3.6" fill="#3D2B1F"></circle>
+      </g>
+      <g class="bee-antenna-right">
+        <path d="M 84 37 Q 89 22 97 22" fill="none" stroke="#3D2B1F" stroke-width="2.6" stroke-linecap="round"></path>
+        <circle cx="98" cy="22" r="3.6" fill="#3D2B1F"></circle>
+      </g>
+
+      <!-- Cute Expressive Face -->
+      <g>
+        <!-- Glossy Dark Eyes with Blinking -->
+        <g class="bee-eyes">
+          <!-- Left Eye -->
+          <circle cx="77" cy="55" r="4.6" fill="#2B1D14"></circle>
+          <circle cx="78.6" cy="53.3" r="1.6" fill="#FFFFFF"></circle>
+          <circle cx="75.8" cy="56.5" r="0.7" fill="#FFFFFF" opacity="0.85"></circle>
+
+          <!-- Right Eye -->
+          <circle cx="90.5" cy="55" r="4.4" fill="#2B1D14"></circle>
+          <circle cx="92" cy="53.3" r="1.5" fill="#FFFFFF"></circle>
+          <circle cx="89.4" cy="56.5" r="0.7" fill="#FFFFFF" opacity="0.85"></circle>
+        </g>
+
+        <!-- Rosy Pink Cheeks -->
+        <ellipse cx="73" cy="61.5" rx="4.2" ry="2.5" fill="#FF8FA3" opacity="0.78"></ellipse>
+        <ellipse cx="93.5" cy="61.5" rx="3.8" ry="2.3" fill="#FF8FA3" opacity="0.78"></ellipse>
+
+        <!-- Happy Little Smile -->
+        <path d="M 80.5 61.5 Q 84 65.5 87.5 61.5" fill="none" stroke="#3D2B1F" stroke-width="2.2" stroke-linecap="round"></path>
+      </g>
+    </svg></div>
+      </div>
+      <p>{{ kind === 'upload' ? 'Uploading photos…' : kind === 'download' ? 'Preparing download…' : 'Loading…' }}</p>
+    </div>
+  </div>
+}

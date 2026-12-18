@@ -1,0 +1,37 @@
+
+:host { position: fixed; inset: 0; z-index: 1000; pointer-events: none; }
+.loader-shade { display: grid; place-items: center; width: 100%; height: 100%; background: #172c3540; }
+.loader-panel { position: relative; display: grid; justify-items: center; padding: .65rem 1rem 1rem; border: 1px solid #e5d8bb; border-radius: 1rem; background: #fffdfa; color: #433522; box-shadow: 0 12px 36px #14242c30; }
+.loader-panel p { margin: 0; font-size: .9rem; font-weight: 650; }
+.flight-stage { position: relative; width: 240px; height: 136px; }
+.flight-trail { position: absolute; inset: 0; width: 100%; height: 100%; color: #d7bc85; }
+.bee-mover { position: absolute; width: 52px; height: 44px; top: 46px; left: 94px; animation: wander 2.6s ease-in-out infinite; }
+.bee-art { width: 100%; height: 100%; overflow: visible; }
+.bee-wing-front { transform-origin: 58px 46px; animation: wing-front .13s ease-in-out infinite alternate; }
+.bee-wing-back { transform-origin: 50px 44px; animation: wing-back .13s ease-in-out infinite alternate; }
+.bee-eyes { transform-origin: 84px 56px; animation: blink 4.2s ease-in-out infinite; }
+.bee-antenna-left { transform-origin: 76px 38px; animation: antenna-left 1.2s ease-in-out infinite alternate; }
+.bee-antenna-right { transform-origin: 85px 38px; animation: antenna-right 1.2s ease-in-out infinite alternate; }
+@keyframes wing-front { to { transform: rotate(-28deg) scaleY(.82); } }
+@keyframes wing-back { from { transform: rotate(6deg) scaleY(.95); } to { transform: rotate(-20deg) scaleY(.78); } }
+@keyframes blink { 0%, 44%, 48%, 92%, 96%, 100% { transform: scaleY(1); } 46%, 94% { transform: scaleY(.08); } }
+@keyframes antenna-left { to { transform: rotate(-7deg); } }
+@keyframes antenna-right { to { transform: rotate(8deg); } }
+@keyframes wander {
+  0%, 100% { transform: translate(0, 0) rotate(-6deg); }
+  12.5% { transform: translate(65px, -36px) rotate(8deg); }
+  25% { transform: translate(94px, 0) rotate(5deg); }
+  37.5% { transform: translate(62px, 35px) rotate(-8deg); }
+  50% { transform: translate(0, 0) rotate(-6deg); }
+  62.5% { transform: translate(-65px, -36px) rotate(8deg); }
+  75% { transform: translate(-94px, 0) rotate(5deg); }
+  87.5% { transform: translate(-62px, 35px) rotate(-8deg); }
+}
+.transfer-arrow { display: none; position: absolute; left: 50%; top: 42%; font-size: 1.5rem; color: #087f83; }
+.loader-panel--upload .flight-trail, .loader-panel--download .flight-trail { display: none; }
+.loader-panel--upload .transfer-arrow, .loader-panel--download .transfer-arrow { display: block; }
+.loader-panel--upload .bee-mover { animation: rise 1.35s ease-in-out infinite; }
+.loader-panel--download .bee-mover { animation: descend 1.35s ease-in-out infinite; }
+@keyframes rise { 0%, 100% { transform: translate(-32px, 30px) rotate(-8deg); } 50% { transform: translate(-32px, -30px) rotate(5deg); } }
+@keyframes descend { 0%, 100% { transform: translate(-32px, -30px) rotate(5deg); } 50% { transform: translate(-32px, 30px) rotate(-8deg); } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }

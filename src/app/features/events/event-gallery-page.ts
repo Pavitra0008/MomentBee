@@ -1,3 +1,4 @@
+import { GlobalLoadingService } from '../../shared/components/global-loader/global-loading.service';
 import { Component, OnDestroy, computed, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { DecimalPipe } from '@angular/common';
@@ -30,6 +31,7 @@ export class EventGalleryPage implements OnDestroy {
   private readonly eventId = this.route.snapshot.paramMap.get('eventId');
   private readonly eventApi = inject(EventApiService);
   private readonly planService = inject(AccountPlanService);
+  private readonly globalLoading = inject(GlobalLoadingService);
   protected readonly plan = signal<AccountPlan | null>(null);
   protected readonly planLoading = signal(false);
   protected readonly planError = signal(false);
@@ -346,6 +348,12 @@ export class EventGalleryPage implements OnDestroy {
   }
 
   protected async uploadSelected(): Promise<void> {
+    if (this.isDemoRunning() || !this.readyCount()) return;
+    const end = this.globalLoading.begin('upload');
+    try { await this.performUploadSelected(); } finally { end(); }
+  }
+
+  private async performUploadSelected(): Promise<void> {
     if (this.isDemoRunning() || !this.readyCount()) return;
     const currentEvent = this.event();
     if (!currentEvent || currentEvent.sample) return;
