@@ -135,6 +135,20 @@ h2 { margin: 0; font-size: 1.25rem; letter-spacing: -.03em; }
 
 .folder-panel { padding: 1.25rem; border: 1px solid var(--line, #d8e2e5); border-radius: 1rem; margin: 1.5rem 0; }
 .folder-panel h2 { margin: 0; }
+.folder-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: .75rem; margin-top: 1rem; }
+.folder-tile { position: relative; border: 1px solid var(--line, #b8cbd0); border-radius: .85rem; background: var(--surface, #fff); }
+.folder-tile__open { display: flex; flex-direction: column; align-items: flex-start; gap: .3rem; width: 100%; padding: 1rem; border: 0; background: transparent; color: inherit; cursor: pointer; text-align: left; }
+.folder-tile__open svg { width: 48px; height: 40px; margin-bottom: .3rem; }
+.folder-tile__open strong { max-width: 100%; overflow-wrap: anywhere; }
+.folder-tile__open span { font-size: .8rem; opacity: .75; }
+.folder-tile__menu { position: absolute; top: .5rem; right: .5rem; z-index: 2; }
+.folder-tile__menu summary { list-style: none; cursor: pointer; padding: .35rem .5rem; border-radius: .5rem; }
+.folder-tile__menu summary::-webkit-details-marker { display: none; }
+.folder-tile__menu[open] summary { background: var(--line, #d8e2e5); }
+.folder-tile__menu > div { position: absolute; right: 0; min-width: 8rem; padding: .3rem; background: var(--surface, #fff); border: 1px solid var(--line, #b8cbd0); border-radius: .6rem; box-shadow: 0 6px 18px #0002; }
+.folder-tile__menu button { display: block; width: 100%; padding: .5rem; border: 0; background: transparent; color: inherit; text-align: left; cursor: pointer; }
+.folder-tile__menu button:hover, .folder-tile__menu button:focus-visible { background: var(--line, #d8e2e5); }
+.folder-location { font-weight: 600; }
 .folder-controls, .folder-row { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; margin: .75rem 0; }
 .folder-controls input, .folder-controls select, .folder-row button { padding: .5rem .75rem; border: 1px solid #b8cbd0; border-radius: .5rem; background: var(--surface, #fff); color: inherit; }
 .folder-row span { margin-right: auto; }

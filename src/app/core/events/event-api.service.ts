@@ -120,7 +120,7 @@ export class EventApiService {
 
   getPublicGallery(token: string, eventId?: string, cursor?: string | null, folderId?: string | null): Promise<PublicGallery> {
     const eventPath = eventId ? `${encodeURIComponent(eventId)}/` : '';
-    const params: Record<string, string> = { pageSize: '50' };
+    const params: Record<string, string> = { pageSize: '30' };
     if (cursor) params['cursor'] = cursor;
     if (folderId) params['folderId'] = folderId;
     return firstValueFrom(this.http.get<PublicGallery>(`${API_BASE_URL}/api/gallery/${eventPath}${encodeURIComponent(token)}`, { params }));
@@ -153,10 +153,11 @@ export class EventApiService {
     return firstValueFrom(this.http.get<PhotoProcessingStatus>(`${API_BASE_URL}/api/events/${encodeURIComponent(eventId)}/photos/${encodeURIComponent(photoId)}/status`));
   }
 
-  getEventPhotos(eventId: string, cursor?: string | null, folderId?: string | null): Promise<EventPhotoPage> {
+  getEventPhotos(eventId: string, cursor?: string | null, folderId?: string | null, unfiled = false): Promise<EventPhotoPage> {
     const params: Record<string, string> = { pageSize: '30' };
     if (cursor) params['cursor'] = cursor;
     if (folderId) params['folderId'] = folderId;
+    else if (unfiled) params['unfiled'] = 'true';
     return firstValueFrom(this.http.get<EventPhotoPage>(`${API_BASE_URL}/api/events/${encodeURIComponent(eventId)}/photos`, { params }));
   }
 

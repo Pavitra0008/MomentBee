@@ -148,11 +148,9 @@ export class EventGalleryPage implements OnDestroy {
   protected readonly savedPhotosError = signal('');
   protected readonly photoCursor = signal<string | null>(null);
   protected readonly hasMorePhotos = signal(false);
-  protected readonly photoPageIndex = signal(0);
   protected readonly selectedPhotoIds = signal<string[]>([]);
-  protected readonly hasPreviousPhotos = computed(() => this.photoPageIndex() > 0);
   protected readonly allCurrentPageSelected = computed(() => this.savedPhotos().length > 0
-    && this.savedPhotos().every((photo) => this.selectedPhotoIds().includes(photo.id)));
+    && this.savedPhotos().slice(0, 300).every((photo) => this.selectedPhotoIds().includes(photo.id)));
   protected readonly errors = signal<string[]>([]);
   protected readonly isDemoRunning = signal(false);
   protected readonly isDownloadingAll = signal(false);
@@ -164,7 +162,6 @@ export class EventGalleryPage implements OnDestroy {
   protected readonly readyCount = computed(() => this.photos().filter((photo) => photo.state === 'ready').length);
   protected readonly completedCount = computed(() => this.photos().filter((photo) => (photo.state === 'demo-done' || photo.state === 'duplicate')).length);
   protected readonly shareExpiryDays = signal<number | null>(30);
-  private photoPageCursors: Array<string | null> = [null];
 
   constructor() {
     const currentEvent = this.event();
@@ -279,25 +276,26 @@ export class EventGalleryPage implements OnDestroy {
     }
   }
 
-  protected async loadSavedPhotos(direction: 'first' | 'next' | 'previous' = 'first'): Promise<void> {
+  protected async loadSavedPhotos(direction: 'first' | 'next' = 'first'): Promise<void> {
     const currentEvent = this.event();
     if (!currentEvent || currentEvent.sample || this.savedPhotosLoading()) return;
-    const currentIndex = this.photoPageIndex();
     if (direction === 'next' && !this.hasMorePhotos()) return;
-    if (direction === 'previous' && currentIndex === 0) return;
-    const targetIndex = direction === 'next' ? currentIndex + 1 : direction === 'previous' ? currentIndex - 1 : 0;
-    const cursor = direction === 'next' ? this.photoCursor() : direction === 'previous' ? this.photoPageCursors[targetIndex] ?? null : null;
+    const cursor = direction === 'next' ? this.photoCursor() : null;
     this.savedPhotosLoading.set(true);
     this.savedPhotosError.set('');
     try {
-      const page = await this.eventApi.getEventPhotos(currentEvent.id, cursor, this.folderFilter());
-      this.savedPhotos.set(page.items);
+      const page = await this.eventApi.getEventPhotos(currentEvent.id, cursor, this.folderFilter(), !this.folderFilter());
+      if (direction === 'next') {
+        this.savedPhotos.update(existing => {
+          const ids = new Set(existing.map(photo => photo.id));
+          return [...existing, ...page.items.filter(photo => !ids.has(photo.id))];
+        });
+      } else {
+        this.savedPhotos.set(page.items);
+        this.selectedPhotoIds.set([]);
+      }
       this.photoCursor.set(page.nextCursor);
       this.hasMorePhotos.set(page.hasMore);
-      if (direction === 'first') this.photoPageCursors = [null];
-      else if (direction === 'next') this.photoPageCursors[targetIndex] = cursor;
-      this.photoPageIndex.set(targetIndex);
-      this.selectedPhotoIds.set([]);
     } catch (error) {
       this.savedPhotosError.set(eventApiErrorMessage(error));
     } finally {
@@ -314,11 +312,11 @@ export class EventGalleryPage implements OnDestroy {
   }
 
   protected toggleCurrentPageSelection(): void {
-    const pageIds = this.savedPhotos().map((photo) => photo.id);
+    const pageIds = this.savedPhotos().slice(0, 300).map((photo) => photo.id);
     const selected = this.selectedPhotoIds();
     this.selectedPhotoIds.set(this.allCurrentPageSelected()
       ? selected.filter((id) => !pageIds.includes(id))
-      : [...new Set([...selected, ...pageIds])]);
+      : pageIds);
   }
 
   protected async downloadSelectedPhotos(): Promise<void> {

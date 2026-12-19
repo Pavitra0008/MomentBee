@@ -30,34 +30,34 @@
           <input #folderInput maxlength="80" placeholder="Folder name, e.g. Haldi" [value]="folderName()" (input)="folderName.set(folderInput.value)" (keydown.enter)="createFolder()" />
           <button type="button" class="cover-action" [disabled]="folderBusy() || !folderName().trim()" (click)="createFolder()">Create folder</button>
         </div>
-        @for (folder of folders(); track folder.id) {
-          <div class="folder-row"><strong>{{ folder.name }}</strong><span>{{ folder.photoCount }} photos</span>
-            <button type="button" (click)="shareFolder(folder)" [disabled]="folderBusy()">Share</button>
-            <button type="button" (click)="renameFolder(folder)" [disabled]="folderBusy()">Rename</button>
-            <button type="button" (click)="deleteFolder(folder)" [disabled]="folderBusy()">Delete</button>
+        @if (!folderFilter()) {
+          <div class="folder-tiles">
+            @for (folder of folders(); track folder.id) {
+              <article class="folder-tile">
+                <button type="button" class="folder-tile__open" (click)="filterFolder(folder.id)" [disabled]="savedPhotosLoading()">
+                  <svg viewBox="0 0 48 40" aria-hidden="true"><path fill="#e6a83b" d="M3 8a4 4 0 0 1 4-4h12l5 5h17a4 4 0 0 1 4 4v21a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z"/><path fill="#f6c65b" d="M3 15a3 3 0 0 1 3-3h36a3 3 0 0 1 3 3v19a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z"/></svg>
+                  <strong>{{ folder.name }}</strong><span>{{ folder.photoCount }} photos</span>
+                </button>
+                <details #folderMenu class="folder-tile__menu">
+                  <summary [attr.aria-label]="'Actions for ' + folder.name">•••</summary>
+                  <div>
+                    <button type="button" (click)="shareFolder(folder); folderMenu.open = false" [disabled]="folderBusy()">Share</button>
+                    <button type="button" (click)="renameFolder(folder); folderMenu.open = false" [disabled]="folderBusy()">Rename</button>
+                    <button type="button" (click)="deleteFolder(folder); folderMenu.open = false" [disabled]="folderBusy()">Delete folder</button>
+                  </div>
+                </details>
+              </article>
+            }
           </div>
+        } @else {
+          <button type="button" class="folder-control-button" (click)="filterFolder(null)" [disabled]="savedPhotosLoading()">← All folders</button>
         }
         @if (folderMessage()) { <p role="status">{{ folderMessage() }}</p> }
       </section>
       <section class="saved-gallery-section" aria-labelledby="saved-photos-title">
-        <div class="photos-heading"><div><h2 id="saved-photos-title">Event photos</h2><p>Page {{ photoPageIndex() + 1 }} · {{ savedPhotos().length }} photos</p></div><div class="photos-actions"><button class="demo-upload-button secondary-action" type="button" (click)="toggleCurrentPageSelection()" [disabled]="savedPhotosLoading() || !savedPhotos().length">{{ allCurrentPageSelected() ? 'Clear page selection' : 'Select all on this page' }}</button>@if (selectedPhotoIds().length) {<button class="demo-upload-button secondary-action" type="button" (click)="downloadSelectedPhotos()" [disabled]="isDownloadingAll()">{{ isDownloadingAll() ? 'Preparing…' : 'Download ' + selectedPhotoIds().length + ' selected' }}</button><button class="delete-photo-action" type="button" (click)="deleteSelectedPhotos()" [disabled]="!!deletingPhotoId()">Delete selected</button>}<button class="demo-upload-button secondary-action" type="button" (click)="setSelectedCover()" [disabled]="selectedPhotoIds().length !== 1 || coverBusy() || coverPhotoId() === selectedPhotoIds()[0]">{{ coverBusy() ? 'Saving…' : 'Set as cover' }}</button><button class="demo-upload-button secondary-action" type="button" (click)="loadSavedPhotos()" [disabled]="savedPhotosLoading()">Refresh</button></div></div>
+        <div class="photos-heading"><div><h2 id="saved-photos-title">Event photos</h2><p>{{ folderFilter() ? folderFilterName() : 'Unfiled photos' }} · {{ savedPhotos().length }} loaded</p></div><div class="photos-actions"><button class="demo-upload-button secondary-action" type="button" (click)="toggleCurrentPageSelection()" [disabled]="savedPhotosLoading() || !savedPhotos().length">{{ allCurrentPageSelected() ? 'Clear selection' : 'Select up to 300 loaded' }}</button>@if (selectedPhotoIds().length) {<button class="demo-upload-button secondary-action" type="button" (click)="downloadSelectedPhotos()" [disabled]="isDownloadingAll()">{{ isDownloadingAll() ? 'Preparing…' : 'Download ' + selectedPhotoIds().length + ' selected' }}</button><button class="delete-photo-action" type="button" (click)="deleteSelectedPhotos()" [disabled]="!!deletingPhotoId()">Delete selected</button>}<button class="demo-upload-button secondary-action" type="button" (click)="setSelectedCover()" [disabled]="selectedPhotoIds().length !== 1 || coverBusy() || coverPhotoId() === selectedPhotoIds()[0]">{{ coverBusy() ? 'Saving…' : 'Set as cover' }}</button><button class="demo-upload-button secondary-action" type="button" (click)="loadSavedPhotos()" [disabled]="savedPhotosLoading()">Refresh</button></div></div>
         <div class="folder-controls gallery-folder-controls">
-          <details #filterMenu class="folder-filter">
-            <summary class="folder-control-button">
-              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                <path d="M2 5h10m4 0h2M2 10h16M2 15h3m4 0h9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-                <circle cx="14" cy="5" r="2" stroke="currentColor" stroke-width="1.6"/>
-                <circle cx="7" cy="15" r="2" stroke="currentColor" stroke-width="1.6"/>
-              </svg>
-              Filter: {{ folderFilterName() }} <span aria-hidden="true">▾</span>
-            </summary>
-            <div class="folder-filter__options">
-              <button type="button" (click)="filterFolder(null); filterMenu.open = false">All photos</button>
-              @for (folder of folders(); track folder.id) {
-                <button type="button" (click)="filterFolder(folder.id); filterMenu.open = false">{{ folder.name }}</button>
-              }
-            </div>
-          </details>
+          <span class="folder-location">{{ folderFilter() ? folderFilterName() : 'Unfiled photos' }}</span>
           <label class="folder-destination">Move to
             <select #destination [value]="folderDestination()" (change)="folderDestination.set(destination.value)">
               <option value="">No folder</option>@for (folder of folders(); track folder.id) { <option [value]="folder.id">{{ folder.name }}</option> }
@@ -81,9 +81,11 @@
         } @else if (savedPhotosLoading()) {
           <div class="gallery-empty" role="status"><h3>Loading event photos…</h3></div>
         } @else if (!savedPhotosError()) {
-          <div class="gallery-empty"><span aria-hidden="true">▧</span><h3>No event photos yet</h3><p>Upload photos below and they’ll appear here for you and your guests.</p></div>
+          <div class="gallery-empty"><span aria-hidden="true">▧</span><h3>No photos in this view</h3><p>Upload photos below and they’ll appear here for you and your guests.</p></div>
         }
-        @if (hasPreviousPhotos() || hasMorePhotos()) {<div class="load-more-wrap">@if (hasPreviousPhotos()) {<button class="demo-upload-button secondary-action" type="button" (click)="loadSavedPhotos('previous')" [disabled]="savedPhotosLoading()">Previous page</button>}@if (hasMorePhotos()) {<button class="demo-upload-button secondary-action" type="button" (click)="loadSavedPhotos('next')" [disabled]="savedPhotosLoading()">{{ savedPhotosLoading() ? 'Loading…' : 'Next page' }}</button>}</div>}
+        @if (hasMorePhotos()) {
+          <div class="load-more-wrap"><button class="demo-upload-button secondary-action" type="button" (click)="loadSavedPhotos('next')" [disabled]="savedPhotosLoading()">{{ savedPhotosLoading() ? 'Loading…' : 'Load more' }}</button></div>
+        }
       </section>
     }
 
