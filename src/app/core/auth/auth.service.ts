@@ -36,7 +36,19 @@ export class AuthService {
   }
 
   async signInWithGoogle(credential: string): Promise<void> {
-    const result = await firstValueFrom(this.http.post<GoogleLoginResponse>(`${API_BASE_URL}/api/auth/google`, { credential }).pipe(timeout(30000)));
+    await this.authenticate('/google', { credential });
+  }
+
+  async signInWithPassword(userId: string, password: string): Promise<void> {
+    await this.authenticate('/login', { userId, password });
+  }
+
+  async register(displayName: string, userId: string, password: string): Promise<void> {
+    await this.authenticate('/register', { displayName, userId, password });
+  }
+
+  private async authenticate(path: string, body: object): Promise<void> {
+    const result = await firstValueFrom(this.http.post<GoogleLoginResponse>(`${API_BASE_URL}/api/auth${path}`, body).pipe(timeout(30000)));
     if (!result.photographer || this.expiryTime(result.accessToken) <= Date.now()) {
       throw new Error('The server returned an invalid session.');
     }

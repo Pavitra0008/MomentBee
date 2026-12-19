@@ -1,5 +1,5 @@
 import { GlobalLoadingService } from '../../shared/components/global-loader/global-loading.service';
-import { Component, ElementRef, OnDestroy, ViewChild, computed, inject, signal } from '@angular/core';
+import { Component, ElementRef, HostListener, OnDestroy, ViewChild, computed, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { DecimalPipe } from '@angular/common';
 import { PhotoDownloadList, startPhotoDownloads } from '../../shared/components/photo-download-list/photo-download-list';
@@ -8,6 +8,8 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { EventStatus, MomentEvent, readCreatedEvents, sampleEvents, updateCreatedEvent } from './event-data';
 import { EventApiService, EventPhoto, EventFolder, eventApiErrorMessage } from '../../core/events/event-api.service';
 import { AccountPlan, AccountPlanService } from '../../core/account/account-plan.service';
+
+interface CachedPhotoView { key: string; photos: EventPhoto[]; cursor: string | null; hasMore: boolean; loadedAt: number; }
 
 interface PreviewPhoto { id: string; file: File; contentType: string; url: string; progress: number; state: 'ready' | 'uploading' | 'processing' | 'failed' | 'demo-done' | 'duplicate'; }
 
@@ -26,6 +28,7 @@ const SUPPORTED_IMAGE_TYPES = new Set(Object.values(MIME_BY_EXTENSION));
   styleUrl: './event-gallery-page.scss',
 })
 export class EventGalleryPage implements OnDestroy {
+  private readonly host: ElementRef<HTMLElement> = inject(ElementRef);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly eventId = this.route.snapshot.paramMap.get('eventId');
@@ -83,6 +86,8 @@ export class EventGalleryPage implements OnDestroy {
     finally { this.nameBusy.set(false); }
   }
 
+  protected readonly photoViews = signal<CachedPhotoView[]>([]);
+  protected readonly activePhotoViewKey = computed(() => this.folderFilter() ?? 'unfiled');
   protected readonly folders = signal<EventFolder[]>([]);
   protected readonly folderFilter = signal<string | null>(null);
   protected readonly folderMessage = signal('');
@@ -122,21 +127,65 @@ export class EventGalleryPage implements OnDestroy {
       await this.eventApi.deleteFolder(this.eventId, folder.id);
       if (this.folderFilter() === folder.id) this.folderFilter.set(null);
       this.folderDestination.set('');
+      this.photoViews.set([]);
       await Promise.all([this.loadFolders(), this.loadSavedPhotos()]);
       this.folderMessage.set('Folder deleted. Photos were preserved.');
     } catch (error) { this.folderMessage.set(eventApiErrorMessage(error)); }
     finally { this.folderBusy.set(false); }
   }
   protected async filterFolder(id: string | null): Promise<void> {
-    if (this.savedPhotosLoading()) return;
+    if (this.savedPhotosLoading() || this.folderFilter() === id) return;
+    this.closeFolderMenus();
     this.folderFilter.set(id);
+    this.selectedPhotoIds.set([]);
+    const cached = this.photoViews().find(view => view.key === this.activePhotoViewKey());
+    if (cached && Date.now() - cached.loadedAt < 12 * 60 * 1000) {
+      this.savedPhotos.set(cached.photos);
+      this.photoCursor.set(cached.cursor);
+      this.hasMorePhotos.set(cached.hasMore);
+      this.savedPhotosError.set('');
+      return;
+    }
+    this.photoViews.update(views => views.filter(view => view.key !== this.activePhotoViewKey()));
+    this.savedPhotos.set([]);
+    this.photoCursor.set(null);
+    this.hasMorePhotos.set(false);
     await this.loadSavedPhotos();
   }
+
+  protected positionFolderMenu(event: Event): void {
+    const menu = event.currentTarget as HTMLDetailsElement;
+    if (!menu.open) return;
+    this.closeFolderMenus(menu);
+    const anchor = menu.querySelector('summary')!.getBoundingClientRect();
+    const panel = menu.querySelector<HTMLElement>('.folder-menu-panel')!;
+    panel.style.top = Math.max(8, Math.min(anchor.bottom + 4, window.innerHeight - panel.offsetHeight - 8)) + 'px';
+    panel.style.left = Math.max(8, Math.min(anchor.right - panel.offsetWidth, window.innerWidth - panel.offsetWidth - 8)) + 'px';
+  }
+
+  @HostListener('document:click', ['$event'])
+  protected onDocumentClick(event: MouseEvent): void {
+    const target = event.target as Node | null;
+    this.host.nativeElement.querySelectorAll<HTMLDetailsElement>('.folder-tile__menu[open]')
+      .forEach(menu => { if (!target || !menu.contains(target)) menu.open = false; });
+  }
+
+  @HostListener('window:scroll')
+  @HostListener('window:resize')
+  protected onViewportChange(): void { this.closeFolderMenus(); }
+
+  @HostListener('document:keydown.escape')
+  protected closeFolderMenus(except?: HTMLDetailsElement): void {
+    this.host.nativeElement.querySelectorAll<HTMLDetailsElement>('.folder-tile__menu[open]')
+      .forEach(menu => { if (menu !== except) menu.open = false; });
+  }
+
   protected async moveSelectedToFolder(): Promise<void> {
     if (!this.eventId || !this.selectedPhotoIds().length || this.folderBusy()) return;
     this.folderBusy.set(true);
     try {
       await this.eventApi.assignFolder(this.eventId, this.folderDestination() || null, this.selectedPhotoIds());
+      this.photoViews.set([]);
       await Promise.all([this.loadFolders(), this.loadSavedPhotos()]);
       this.folderMessage.set('Photo folders updated.');
     } catch (error) { this.folderMessage.set(eventApiErrorMessage(error)); }
@@ -210,7 +259,7 @@ export class EventGalleryPage implements OnDestroy {
     this.savedPhotosError.set('');
     try {
       await this.eventApi.deletePhoto(event.id, photo.id);
-      this.savedPhotos.update(photos => photos.filter(item => item.id !== photo.id));
+      this.removeCachedPhoto(photo.id);
       this.selectedPhotoIds.update(ids => ids.filter(id => id !== photo.id));
       if (this.coverPhotoId() === photo.id) this.coverPhotoId.set(null);
     } catch (error) {
@@ -238,7 +287,7 @@ export class EventGalleryPage implements OnDestroy {
       this.deletingPhotoId.set(id);
       try {
         await this.eventApi.deletePhoto(event.id, id);
-        this.savedPhotos.update(photos => photos.filter(photo => photo.id !== id));
+        this.removeCachedPhoto(id);
         this.selectedPhotoIds.update(selected => selected.filter(item => item !== id));
         if (this.coverPhotoId() === id) this.coverPhotoId.set(null);
       } catch (error) { this.savedPhotosError.set(eventApiErrorMessage(error)); break; }
@@ -280,27 +329,52 @@ export class EventGalleryPage implements OnDestroy {
     const currentEvent = this.event();
     if (!currentEvent || currentEvent.sample || this.savedPhotosLoading()) return;
     if (direction === 'next' && !this.hasMorePhotos()) return;
+    const key = this.activePhotoViewKey();
+    const cached = this.photoViews().find(view => view.key === key);
+    if (direction === 'next' && cached && Date.now() - cached.loadedAt >= 12 * 60 * 1000) {
+      await this.refreshPhotos();
+      return;
+    }
     const cursor = direction === 'next' ? this.photoCursor() : null;
     this.savedPhotosLoading.set(true);
     this.savedPhotosError.set('');
     try {
       const page = await this.eventApi.getEventPhotos(currentEvent.id, cursor, this.folderFilter(), !this.folderFilter());
-      if (direction === 'next') {
-        this.savedPhotos.update(existing => {
-          const ids = new Set(existing.map(photo => photo.id));
-          return [...existing, ...page.items.filter(photo => !ids.has(photo.id))];
-        });
-      } else {
-        this.savedPhotos.set(page.items);
-        this.selectedPhotoIds.set([]);
-      }
+      const existing = this.photoViews().find(view => view.key === key);
+      const photos = direction === 'next' ? [...new Map([...this.savedPhotos(), ...page.items].map(photo => [photo.id, photo])).values()] : page.items;
+      const view: CachedPhotoView = {
+        key, photos, cursor: page.nextCursor, hasMore: page.hasMore,
+        loadedAt: direction === 'next' && existing ? existing.loadedAt : Date.now(),
+      };
+      this.photoViews.update(views => [...views.filter(item => item.key !== key), view]);
+      this.savedPhotos.set(photos);
       this.photoCursor.set(page.nextCursor);
       this.hasMorePhotos.set(page.hasMore);
+      if (direction === 'first') this.selectedPhotoIds.set([]);
     } catch (error) {
       this.savedPhotosError.set(eventApiErrorMessage(error));
     } finally {
       this.savedPhotosLoading.set(false);
     }
+  }
+
+  protected async refreshPhotos(): Promise<void> {
+    if (this.savedPhotosLoading()) return;
+    this.photoViews.set([]);
+    this.photoViews.update(views => views.filter(view => view.key !== this.activePhotoViewKey()));
+    this.savedPhotos.set([]);
+    await this.loadSavedPhotos();
+  }
+
+  protected onThumbnailError(key: string): void {
+    const view = this.photoViews().find(item => item.key === key);
+    if (key === this.activePhotoViewKey() && view && Date.now() - view.loadedAt >= 12 * 60 * 1000)
+      void this.refreshPhotos();
+  }
+
+  private removeCachedPhoto(id: string): void {
+    this.photoViews.update(views => views.map(view => ({ ...view, photos: view.photos.filter(photo => photo.id !== id) })));
+    this.savedPhotos.update(photos => photos.filter(photo => photo.id !== id));
   }
 
   protected isPhotoSelected(photoId: string): boolean { return this.selectedPhotoIds().includes(photoId); }
@@ -388,7 +462,7 @@ export class EventGalleryPage implements OnDestroy {
 
   protected async saveUploadedPhotos(): Promise<void> {
     if (this.isDemoRunning() || !this.completedCount()) return;
-    await this.loadSavedPhotos();
+    await this.refreshPhotos();
     if (this.savedPhotosError()) return;
     for (const photo of this.photos().filter(item => (item.state === 'demo-done' || item.state === 'duplicate'))) this.removePhoto(photo.id);
   }

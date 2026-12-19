@@ -1,3 +1,4 @@
+import { LocalAuthForm } from './local-auth-form';
 import { inject } from '@angular/core';
 import { GlobalLoadingService } from '../../shared/components/global-loader/global-loading.service';
 import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild, signal } from '@angular/core';
@@ -11,7 +12,7 @@ interface GoogleIdentityApi {
   } };
 }
 
-@Component({ selector: 'app-join-page', imports: [RouterLink], templateUrl: './join-page.html', styleUrl: './auth-pages.scss' })
+@Component({ selector: 'app-join-page', imports: [RouterLink, LocalAuthForm], templateUrl: './join-page.html', styleUrl: './auth-pages.scss' })
 export class JoinPage implements AfterViewInit, OnDestroy {
   private readonly globalLoading = inject(GlobalLoadingService);
   private endGoogleInitialization?: () => void;

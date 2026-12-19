@@ -50,10 +50,11 @@
       <ellipse cx="63" cy="38" rx="5" ry="6" fill="white"/><circle cx="63" cy="38" r="2.5" fill="#283b43"/>
       <path d="m61 27 4-7m-10 6 1-8M17 42l-7 4 8 2" stroke="#283b43" stroke-width="2.5" stroke-linecap="round"/>
     </svg></div>
-  <div class="auth-form-wrap"><div class="auth-form-head"><p class="eyebrow">Your account</p><h2>Log in</h2><p>Continue securely with your Google account.</p></div>
+  <div class="auth-form-wrap"><div class="auth-form-head"><p class="eyebrow">Your account</p><h2>Log in</h2><p>Sign in with Google or your user ID and password.</p></div>
     @if (error()) {<div class="auth-notice" role="alert"><strong>Could not sign in</strong><p>{{ error() }}</p></div>}
     @if (loading()) {<p class="auth-notice" role="status">Verifying your Google account…</p>}
     <div class="google-signin" #googleButton aria-label="Sign in with Google"></div>
+    <app-local-auth-form mode="login" />
     <p class="auth-switch-note">New to MomentBee? <a routerLink="/join">Create an account</a></p>
   </div>
 </section>

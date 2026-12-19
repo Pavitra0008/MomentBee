@@ -1,10 +1,11 @@
 <section class="auth-page">
   <div class="auth-aside"><a class="auth-brand" routerLink="/">Moment<span>Bee</span> 🐝</a><p class="eyebrow">Bring every perspective together</p><h1>More moments<br /><em>to remember.</em></h1><p>One shared place for event photos, guests, and the people behind the camera.</p><img src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1000&q=85" alt="A couple celebrating with their guests"/></div>
   <div class="auth-form-wrap">
-    <div class="auth-form-head"><p class="eyebrow">Create your account</p><h2>Join MomentBee</h2><p>Continue with Google to create your photographer account and open your dashboard.</p></div>
+    <div class="auth-form-head"><p class="eyebrow">Create your account</p><h2>Join MomentBee</h2><p>Create your photographer account with Google or a user ID and password.</p></div>
     @if (error()) {<div class="auth-notice" role="alert"><strong>Could not create account</strong><p>{{ error() }}</p></div>}
     @if (loading()) {<p class="auth-notice" role="status">Verifying your Google account…</p>}
     <div class="google-signin" #googleButton aria-label="Create account with Google"></div>
+    <app-local-auth-form mode="register" />
     <p class="auth-switch-note">By continuing, you agree to the <a routerLink="/terms">Terms</a> and <a routerLink="/privacy">Privacy Policy</a>.</p>
     <p class="auth-switch-note">Already have an account? <a routerLink="/login">Log in</a></p>
   </div>
