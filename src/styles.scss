@@ -455,3 +455,25 @@ html:not([data-theme='dark']):not([data-palette='orchid']):not([data-palette='bl
 html:not([data-theme='dark']):not([data-palette='orchid']):not([data-palette='bluegrey']):not([data-palette='berry']):not([data-palette='lily']):not([data-palette='ocean']):not([data-palette='serenity']) body { background: #f2f5f8; color: #253447; }
 :focus-visible { outline-color: #087f83; }
 ::selection { background: #c5e9e5; color: #253447; }
+
+/* Shared accessibility and responsive polish */
+body { min-height: 100svh; }
+app-root { display: block; min-height: 100svh; }
+:where(button, .button, .share-button, .demo-upload-button) { white-space: nowrap; }
+:where(button, a, input, select, textarea):focus-visible {
+  outline: 3px solid #087f83;
+  outline-offset: 3px;
+}
+:where(main, section, article, nav, header, footer) { min-width: 0; }
+:where(p, h1, h2, h3, label) { overflow-wrap: break-word; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+@media (forced-colors: active) {
+  :focus-visible { outline: 3px solid Highlight !important; }
+}
