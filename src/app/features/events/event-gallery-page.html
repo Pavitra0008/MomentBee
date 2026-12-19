@@ -88,7 +88,7 @@
     }
 
     <section class="upload-panel" aria-labelledby="upload-title">
-      <div class="upload-panel__heading"><div><p class="eyebrow">Add photographs</p><h2 id="upload-title">Build your gallery</h2><p>Original uploads are temporary. MomentBee keeps optimized gallery and thumbnail copies.</p></div><span class="photo-total">{{ photos().length }} selected</span></div>
+      <div class="upload-panel__heading"><div><p class="eyebrow">Add photographs</p><h2 id="upload-title">Build your gallery</h2><p>Originals are kept for downloads. Optimized copies are used for galleries and thumbnails.</p></div><span class="photo-total">{{ photos().length }} selected</span></div>
       @if (currentEvent.sample) {
         <p>Open one of your own events to upload photos.</p>
       } @else if (planLoading()) {
