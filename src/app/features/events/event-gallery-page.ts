@@ -93,7 +93,7 @@ export class EventGalleryPage implements OnDestroy {
   protected readonly folderMessage = signal('');
   protected readonly folderBusy = signal(false);
   protected readonly folderName = signal('');
-  protected readonly folderDestination = signal('');
+  protected readonly movePickerOpen = signal(false);
   protected readonly folderFilterName = computed(() =>
     this.folders().find(folder => folder.id === this.folderFilter())?.name ?? 'All photos');
   private async loadFolders(): Promise<void> {
@@ -126,7 +126,7 @@ export class EventGalleryPage implements OnDestroy {
     try {
       await this.eventApi.deleteFolder(this.eventId, folder.id);
       if (this.folderFilter() === folder.id) this.folderFilter.set(null);
-      this.folderDestination.set('');
+      this.movePickerOpen.set(false);
       this.photoViews.set([]);
       await Promise.all([this.loadFolders(), this.loadSavedPhotos()]);
       this.folderMessage.set('Folder deleted. Photos were preserved.');
@@ -165,6 +165,7 @@ export class EventGalleryPage implements OnDestroy {
 
   @HostListener('document:click', ['$event'])
   protected onDocumentClick(event: MouseEvent): void {
+    this.movePickerOpen.set(false);
     const target = event.target as Node | null;
     this.host.nativeElement.querySelectorAll<HTMLDetailsElement>('.folder-tile__menu[open]')
       .forEach(menu => { if (!target || !menu.contains(target)) menu.open = false; });
@@ -180,14 +181,18 @@ export class EventGalleryPage implements OnDestroy {
       .forEach(menu => { if (menu !== except) menu.open = false; });
   }
 
-  protected async moveSelectedToFolder(): Promise<void> {
+  // Confirm the destination before moving any selected photos.
+  protected async confirmMove(folderId: string | null, folderName: string): Promise<void> {
+    this.movePickerOpen.set(false);
+    const count = this.selectedPhotoIds().length;
+    if (!count || !window.confirm("Move " + count + " selected photo" + (count === 1 ? "" : "s") + " to " + folderName + "?")) return;
     if (!this.eventId || !this.selectedPhotoIds().length || this.folderBusy()) return;
     this.folderBusy.set(true);
     try {
-      await this.eventApi.assignFolder(this.eventId, this.folderDestination() || null, this.selectedPhotoIds());
+      await this.eventApi.assignFolder(this.eventId, folderId, this.selectedPhotoIds());
       this.photoViews.set([]);
       await Promise.all([this.loadFolders(), this.loadSavedPhotos()]);
-      this.folderMessage.set('Photo folders updated.');
+      this.folderMessage.set("Moved " + count + " photo" + (count === 1 ? "" : "s") + " to " + folderName + ".");
     } catch (error) { this.folderMessage.set(eventApiErrorMessage(error)); }
     finally { this.folderBusy.set(false); }
   }
