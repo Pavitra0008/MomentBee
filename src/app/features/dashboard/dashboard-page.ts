@@ -1,6 +1,6 @@
 import { ContentSkeleton } from '../../shared/content-skeleton';
 import { MATERIAL_ICONS } from '../../shared/material-icons';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, HostListener, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { EventStatus, MomentEvent, readCreatedEvents, removeCreatedEvent, replaceCreatedEvent, sampleEvents, updateCreatedEvent } from '../events/event-data';
@@ -43,7 +43,16 @@ export class DashboardPage {
     try { localStorage.setItem(EVENT_VIEW_KEY, value); } catch { /* Preference storage may be unavailable. */ }
   }
   protected readonly dateOrder = signal<'newest' | 'oldest'>('newest');
-  protected toggleDateOrder(): void { this.dateOrder.update(order => order === 'newest' ? 'oldest' : 'newest'); }
+  protected readonly preferencesOpen = signal(false);
+  protected readonly preferenceSection = signal<'view' | 'sort'>('view');
+  protected togglePreferences(): void {
+    this.preferencesOpen.update(open => !open);
+    if (this.preferencesOpen()) this.preferenceSection.set('view');
+  }
+  @HostListener('document:click')
+  protected closePreferences(): void { this.preferencesOpen.set(false); }
+  protected setDateOrder(order: 'newest' | 'oldest'): void { this.dateOrder.set(order); }
+
   private eventDateValue(event: MomentEvent): number {
     const value = Date.parse(event.eventDate ? event.eventDate + 'T12:00:00' : event.date);
     return Number.isFinite(value) ? value : NaN;

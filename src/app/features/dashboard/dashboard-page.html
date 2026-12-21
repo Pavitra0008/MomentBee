@@ -65,17 +65,41 @@
         <button type="button" [class.event-filter--active]="activeFilter() === filter.value" [attr.aria-pressed]="activeFilter() === filter.value" (click)="setFilter(filter.value)">{{ filter.label }}</button>
       }
     </div>
-    <button type="button" class="date-sort" (click)="toggleDateOrder()" [attr.aria-label]="'Sort by event date. Currently ' + (dateOrder() === 'newest' ? 'newest first' : 'oldest first') + '. Activate to reverse.'">
-      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 4v16m-3-3 3 3 3-3M13 6h7m-7 5h5m-5 5h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      Date · {{ dateOrder() === 'newest' ? 'Newest first' : 'Oldest first' }}
-    </button>
-    <label class="view-select">
-      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="13" y="4" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="4" y="13" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="13" y="13" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/></svg>
-      <span>View</span>
-      <select aria-label="Event list view" [value]="eventView()" (change)="setEventView($any($event.target).value)">
-        @for (view of eventViews; track view.value) { <option [value]="view.value">{{ view.label }}</option> }
-      </select>
-    </label>
+    <div class="preferences" (click)="$event.stopPropagation()" (keydown.escape)="closePreferences(); preferenceTrigger.focus(); $event.stopPropagation()">
+      <button #preferenceTrigger type="button" class="preferences-trigger" [attr.aria-expanded]="preferencesOpen()" aria-controls="event-preferences" (click)="togglePreferences()">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h10m4 0h2M4 17h3m4 0h9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="16" cy="7" r="2" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="17" r="2" stroke="currentColor" stroke-width="1.8"/></svg>
+        View &amp; sort <span class="preferences-chevron" [class.preferences-chevron--open]="preferencesOpen()" aria-hidden="true">⌄</span>
+      </button>
+      @if (preferencesOpen()) {
+        <div class="preferences-panel" id="event-preferences">
+          <p class="preferences-title">Event display</p>
+          <button type="button" class="preferences-section" [attr.aria-expanded]="preferenceSection() === 'view'" (click)="preferenceSection.set('view')">
+            <span>View style <small>{{ eventView() }}</small></span><span aria-hidden="true">›</span>
+          </button>
+          @if (preferenceSection() === 'view') {
+            <div class="preferences-options" role="group" aria-label="View style">
+              @for (view of eventViews; track view.value) {
+                <button type="button" [class.preference-active]="eventView() === view.value" [attr.aria-pressed]="eventView() === view.value" (click)="setEventView(view.value)">
+                  {{ view.label }} <span aria-hidden="true">{{ eventView() === view.value ? '✓' : '' }}</span>
+                </button>
+              }
+            </div>
+          }
+          <button type="button" class="preferences-section" [attr.aria-expanded]="preferenceSection() === 'sort'" (click)="preferenceSection.set('sort')">
+            <span>Sort by date <small>{{ dateOrder() === 'newest' ? 'Newest first' : 'Oldest first' }}</small></span><span aria-hidden="true">›</span>
+          </button>
+          @if (preferenceSection() === 'sort') {
+            <div class="preferences-options" role="group" aria-label="Sort by event date">
+              @for (order of [{ value: 'newest', label: 'Newest first' }, { value: 'oldest', label: 'Oldest first' }]; track order.value) {
+                <button type="button" [class.preference-active]="dateOrder() === order.value" [attr.aria-pressed]="dateOrder() === order.value" (click)="setDateOrder(order.value === 'newest' ? 'newest' : 'oldest')">
+                  {{ order.label }} <span aria-hidden="true">{{ dateOrder() === order.value ? '✓' : '' }}</span>
+                </button>
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>
     </div>
 
     @if (loadError()) {
