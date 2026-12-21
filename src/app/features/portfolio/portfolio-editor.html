@@ -17,7 +17,27 @@
     </section>
     <section class="panel">
       <h2>Featured photographs</h2>
-      <p>Select up to 30 photos you have permission to display publicly. The first selected photo becomes the cover.</p>
+      <p>Upload photos directly or select from your event galleries. Choose up to 30 images you have permission to publish.</p>
+      <label class="upload-area">
+        <strong>{{ uploading() ? 'Uploading images…' : 'Upload portfolio photos' }}</strong>
+        <span>JPEG, PNG or WebP · up to 10 MB each</span>
+        <input type="file" accept="image/jpeg,image/png,image/webp" multiple [disabled]="uploading()" (change)="uploadFiles($event)" />
+      </label>
+      @if (draft()?.uploads?.length) {
+        <h3>Direct uploads</h3>
+        <div class="photo-grid">
+          @for (photo of draft()!.uploads; track photo.id) {
+            <div class="upload-card">
+              <button type="button" class="photo" [class.selected]="selected().includes(photo.id)" [attr.aria-pressed]="selected().includes(photo.id)" (click)="toggle(photo.id)">
+                <img [src]="photo.thumbnailUrl" [alt]="photo.name || 'Uploaded portfolio photo'" loading="lazy" />
+                <span>{{ selected().includes(photo.id) ? 'Selected' : 'Select' }}</span>
+              </button>
+              @if (!selected().includes(photo.id)) { <button type="button" (click)="deleteUpload(photo.id)">Remove upload</button> }
+            </div>
+          }
+        </div>
+      }
+      <h3>Event photos</h3>
       <p class="hint">{{ selected().length }} selected</p>
       @if (selected().length) {
         <div class="selected-list">
@@ -42,6 +62,17 @@
       </div>
       @if (!photos().length && !photoBusy()) { <p>Upload photos to an event first to select them here.</p> }
       @if (hasMore()) { <button type="button" (click)="more()" [disabled]="photoBusy()">{{ photoBusy() ? 'Loading…' : 'Load more' }}</button> }
+    </section>
+    <section class="panel portfolio-preview">
+      <h2>Live preview</h2>
+      <p class="hint">Preview your current edits before publishing.</p>
+      @if (selectedPreviews()[0]?.image; as cover) {
+        <img class="preview-cover" [src]="cover.url" alt="Portfolio cover preview" />
+      }
+      <h3>{{ model.name || 'Your studio name' }}</h3>
+      @if (model.location) { <p>{{ model.location }}</p> }
+      <p>{{ model.bio || 'Add a description to introduce your work.' }}</p>
+      @if (model.contactEmail) { <p>Contact · {{ model.contactEmail }}</p> }
     </section>
     <section class="panel">
       <h2>Publish portfolio</h2>

@@ -14,8 +14,9 @@ export class PortfolioEditor implements OnInit {
   protected readonly draft = signal<PortfolioDraft | null>(null);
   protected readonly photos = signal<PortfolioImage[]>([]);
   protected readonly selected = signal<string[]>([]);
+  protected readonly uploading = signal(false);
   protected readonly selectedPreviews = computed(() => {
-    const images = new Map([...(this.draft()?.photos ?? []), ...this.photos()].map(photo => [photo.id, photo]));
+    const images = new Map([...(this.draft()?.photos ?? []), ...(this.draft()?.uploads ?? []), ...this.photos()].map(photo => [photo.id, photo]));
     return this.selected().map(id => ({ id, image: images.get(id) }));
   });
   protected readonly page = signal(0);
@@ -45,6 +46,34 @@ export class PortfolioEditor implements OnInit {
       this.hasMore.set(result.hasMore);
     } catch (error) { this.error.set(this.errorText(error)); }
     finally { this.photoBusy.set(false); }
+  }
+  protected async uploadFiles(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const files = Array.from(input.files ?? []);
+    input.value = '';
+    if (this.uploading()) return;
+    this.uploading.set(true); this.error.set(''); this.message.set('');
+    try {
+      for (const file of files) {
+        if (file.size > 10 * 1024 * 1024 || !['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+          this.error.set('Choose JPEG, PNG or WebP images up to 10 MB.'); continue;
+        }
+        if ((this.draft()?.uploads.length ?? 0) >= 30) { this.error.set('Direct upload library is full.'); break; }
+        const image = await this.api.upload(file);
+        this.draft.update(draft => draft ? { ...draft, uploads: [...draft.uploads, image] } : draft);
+        if (this.selected().length < 30) this.selected.update(ids => [...ids, image.id]);
+      }
+      this.message.set('Images uploaded. Save your portfolio to update the public selection.');
+    } catch (error) { this.error.set(this.errorText(error)); }
+    finally { this.uploading.set(false); }
+  }
+  protected async deleteUpload(id: string) {
+    if (this.selected().includes(id)) { this.error.set('Remove the photo from your selection and save first.'); return; }
+    try {
+      await this.api.deleteUpload(id);
+      this.draft.update(draft => draft ? { ...draft, uploads: draft.uploads.filter(x => x.id !== id) } : draft);
+      this.message.set('Upload removed.');
+    } catch (error) { this.error.set(this.errorText(error)); }
   }
   protected async more() { this.page.update(n => n + 1); await this.loadPhotos(); }
   protected toggle(id: string) {

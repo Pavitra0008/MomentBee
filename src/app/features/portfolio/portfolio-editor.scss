@@ -26,3 +26,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .selected-preview img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: .4rem; }
 .selected-preview span { border: 0; padding: .2rem; font-weight: 700; }
 .selected-preview button { font-size: .72rem; padding: .3rem; }
+.upload-area { border: 1px dashed #72a2a6; border-radius: .8rem; background: #e9f4f3; padding: 1rem; cursor: pointer; }
+.upload-area span { font-size: .85rem; color: #496366; }
+.upload-area input { max-width: 100%; font-size: .85rem; }
+.preview-cover { width: 100%; max-height: 22rem; object-fit: cover; border-radius: .8rem; }
+.portfolio-preview { overflow-wrap: anywhere; }
