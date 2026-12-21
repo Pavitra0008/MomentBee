@@ -1,5 +1,34 @@
 @if (eventLoading()) {
-  <main class="gallery-page" role="status"><p>Loading event…</p></main>
+  <main class="gallery-page gallery-loading" aria-busy="true" aria-label="Loading event gallery">
+    <span class="gallery-loading__sr" role="status">Loading event gallery…</span>
+    <div aria-hidden="true">
+      <div class="gallery-loading__block gallery-loading__back"></div>
+      <div class="gallery-loading__header">
+        <div class="gallery-loading__intro">
+          <div class="gallery-loading__block gallery-loading__eyebrow"></div>
+          <div class="gallery-loading__block gallery-loading__title"></div>
+          <div class="gallery-loading__block gallery-loading__meta"></div>
+        </div>
+        <div class="gallery-loading__block gallery-loading__action"></div>
+      </div>
+      <div class="gallery-loading__panel">
+        <div class="gallery-loading__block gallery-loading__heading"></div>
+        <div class="gallery-loading__block gallery-loading__meta"></div>
+        <div class="gallery-loading__folders">
+          @for (item of [1, 2, 3]; track item) { <div class="gallery-loading__block gallery-loading__folder"></div> }
+        </div>
+      </div>
+      <div class="gallery-loading__photo-heading">
+        <div class="gallery-loading__block gallery-loading__heading"></div>
+        <div class="gallery-loading__block gallery-loading__action"></div>
+      </div>
+      <div class="gallery-loading__photos">
+        @for (item of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]; track item) {
+          <div class="gallery-loading__card"><div class="gallery-loading__block gallery-loading__image"></div><div class="gallery-loading__block gallery-loading__caption"></div></div>
+        }
+      </div>
+    </div>
+  </main>
 } @else if (event(); as currentEvent) {
   <main class="gallery-page">
     <a class="back-link" routerLink="/dashboard">← Back to events</a>

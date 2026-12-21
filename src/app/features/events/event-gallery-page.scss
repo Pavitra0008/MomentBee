@@ -235,3 +235,26 @@ h2 { margin: 0; font-size: 1.25rem; letter-spacing: -.03em; }
 .layout-demo[data-style="mix"] { grid-template-columns: 1fr 1fr 1fr 1fr; }
 .layout-demo[data-style="feed"] { grid-template-columns: 1fr; grid-template-rows: repeat(3,1fr); width: 55%; justify-self: center; }
 .layout-demo[data-style="feed"] i:nth-child(n+4) { display: none; }
+
+/* Reserve gallery space while the event is fetched to avoid layout shifts. */
+.gallery-loading__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.gallery-loading__block { background: #dbe5e6; border-radius: .5rem; animation: gallery-loading-pulse 1.4s ease-in-out infinite alternate; }
+.gallery-loading__back { width: 6.5rem; height: .8rem; }
+.gallery-loading__header, .gallery-loading__photo-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.gallery-loading__header { padding: 1.8rem 0 1.3rem; }
+.gallery-loading__intro { display: grid; gap: .65rem; }
+.gallery-loading__eyebrow { width: 10rem; height: .7rem; }
+.gallery-loading__title { width: min(15rem, 60vw); height: clamp(2rem, 8vw, 3.4rem); }
+.gallery-loading__meta { width: min(17rem, 65vw); height: .85rem; }
+.gallery-loading__action { width: 10rem; height: 2.8rem; }
+.gallery-loading__panel { border: 1px solid #c7d5d6; border-radius: 1rem; padding: 1.25rem; display: grid; gap: .75rem; }
+.gallery-loading__heading { width: 8rem; height: 1.25rem; }
+.gallery-loading__folders { display: flex; gap: .75rem; margin-top: .4rem; }
+.gallery-loading__folder { width: 6.5rem; height: 5rem; }
+.gallery-loading__photo-heading { margin: 2rem 0 1rem; }
+.gallery-loading__photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(9rem, 100%), 1fr)); gap: .8rem; }
+.gallery-loading__card { overflow: hidden; padding: .45rem; border: 1px solid #c7d5d6; border-radius: .75rem; }
+.gallery-loading__image { aspect-ratio: 1; }
+.gallery-loading__caption { height: .75rem; width: 70%; margin: .7rem .2rem .35rem; }
+@keyframes gallery-loading-pulse { to { opacity: .55; } }
+@media (prefers-reduced-motion: reduce) { .gallery-loading__block { animation: none; } }
