@@ -238,3 +238,10 @@ h2 { margin: 0; font-size: clamp(1.55rem, 3vw, 2.1rem); line-height: 1.2; letter
   padding-right: 3rem;
 }
 .event-grid[data-view="compact"] .event-menu { top: calc(100% - .15rem); right: .45rem; }
+
+/* Keep the display panel above all card actions, including open card menus. */
+.event-list-controls { position: relative; z-index: 12; }
+.event-grid { position: relative; z-index: 0; }
+.preferences-trigger .preferences-chevron { width: 1rem; height: 1rem; color: var(--dash-muted); flex: none; }
+.preferences-section .section-chevron { width: .95rem; height: .95rem; color: var(--dash-muted); flex: none; }
+.preferences-section[aria-expanded="true"] .section-chevron { transform: rotate(90deg); }

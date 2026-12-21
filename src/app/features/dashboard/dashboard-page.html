@@ -68,13 +68,13 @@
     <div class="preferences" (click)="$event.stopPropagation()" (keydown.escape)="closePreferences(); preferenceTrigger.focus(); $event.stopPropagation()">
       <button #preferenceTrigger type="button" class="preferences-trigger" [attr.aria-expanded]="preferencesOpen()" aria-controls="event-preferences" (click)="togglePreferences()">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h10m4 0h2M4 17h3m4 0h9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="16" cy="7" r="2" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="17" r="2" stroke="currentColor" stroke-width="1.8"/></svg>
-        View &amp; sort <span class="preferences-chevron" [class.preferences-chevron--open]="preferencesOpen()" aria-hidden="true">⌄</span>
+        View &amp; sort <svg class="preferences-chevron" [class.preferences-chevron--open]="preferencesOpen()" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 9 6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
       @if (preferencesOpen()) {
         <div class="preferences-panel" id="event-preferences">
           <p class="preferences-title">Event display</p>
           <button type="button" class="preferences-section" [attr.aria-expanded]="preferenceSection() === 'view'" (click)="preferenceSection.set('view')">
-            <span>View style <small>{{ eventView() }}</small></span><span aria-hidden="true">›</span>
+            <span>View style <small>{{ eventView() }}</small></span><svg class="section-chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </button>
           @if (preferenceSection() === 'view') {
             <div class="preferences-options" role="group" aria-label="View style">
@@ -86,7 +86,7 @@
             </div>
           }
           <button type="button" class="preferences-section" [attr.aria-expanded]="preferenceSection() === 'sort'" (click)="preferenceSection.set('sort')">
-            <span>Sort by date <small>{{ dateOrder() === 'newest' ? 'Newest first' : 'Oldest first' }}</small></span><span aria-hidden="true">›</span>
+            <span>Sort by date <small>{{ dateOrder() === 'newest' ? 'Newest first' : 'Oldest first' }}</small></span><svg class="section-chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </button>
           @if (preferenceSection() === 'sort') {
             <div class="preferences-options" role="group" aria-label="Sort by event date">
