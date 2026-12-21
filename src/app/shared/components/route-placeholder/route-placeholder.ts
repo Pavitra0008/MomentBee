@@ -1,8 +1,9 @@
 import { Component, inject } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { RouterLink, ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'app-route-placeholder',
+  imports: [RouterLink],
   templateUrl: './route-placeholder.html',
   styleUrl: './route-placeholder.scss',
 })

@@ -477,3 +477,8 @@ app-root { display: block; min-height: 100svh; }
 @media (forced-colors: active) {
   :focus-visible { outline: 3px solid Highlight !important; }
 }
+/* Keep responsive media and form controls within the viewport. */
+img, video, svg { max-width: 100%; }
+*, *::before, *::after { box-sizing: border-box; }
+input, textarea, select { min-width: 0; max-width: 100%; }
+app-root, app-site-layout { min-width: 0; }

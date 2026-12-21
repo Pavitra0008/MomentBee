@@ -1,0 +1,28 @@
+:host { display: block; }
+.portfolio-editor { max-width: 68rem; margin: 0 auto; padding: clamp(1rem, 3vw, 2.5rem); color: var(--text, #253032); }
+h1 { font-size: clamp(2rem, 4vw, 3.2rem); margin: .3rem 0; letter-spacing: -.05em; }
+h2 { margin: 0 0 .6rem; }
+.eyebrow { text-transform: uppercase; letter-spacing: .12em; font-size: .75rem; font-weight: 700; color: #16787d; }
+.panel { background: var(--surface, #fffdfa); border: 1px solid #cbdadb; border-radius: 1rem; padding: clamp(1rem, 2.5vw, 1.6rem); margin-top: 1.3rem; }
+label { display: grid; gap: .4rem; margin: .9rem 0; font-weight: 650; }
+input, textarea { width: 100%; box-sizing: border-box; border: 1px solid #b9cbce; border-radius: .55rem; padding: .7rem; font: inherit; color: inherit; background: transparent; }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); gap: 1rem; }
+.hint { font-size: .85rem; color: #617577; }
+.photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr)); gap: .7rem; margin: 1rem 0; }
+button, .actions a { border: 1px solid #b9cbce; background: transparent; border-radius: .6rem; padding: .6rem .85rem; color: inherit; font: inherit; cursor: pointer; text-decoration: none; }
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid #16868a; outline-offset: 2px; }
+.photo { padding: 0; overflow: hidden; display: grid; gap: 0; }
+.photo img { width: 100%; aspect-ratio: 1; object-fit: cover; }
+.photo span { padding: .35rem; font-size: .8rem; }
+.photo.selected { outline: 2px solid #16868a; }
+.selected-list, .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.selected-list span { border: 1px solid #b9cbce; border-radius: 1rem; padding-left: .65rem; font-size: .8rem; }
+.selected-list button { border: 0; padding: .25rem .5rem; }
+.primary { background: #176f74; color: white; border-color: #176f74; }
+.notice { padding: .75rem; border: 1px solid #9abeb8; border-radius: .5rem; }
+.error { color: #a12e26; }
+
+.selected-preview { display: grid; gap: .3rem; width: 7rem; border: 1px solid #b9cbce; border-radius: .65rem; padding: .4rem; }
+.selected-preview img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: .4rem; }
+.selected-preview span { border: 0; padding: .2rem; font-weight: 700; }
+.selected-preview button { font-size: .72rem; padding: .3rem; }

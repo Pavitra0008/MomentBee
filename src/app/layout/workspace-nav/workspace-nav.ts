@@ -13,6 +13,7 @@ export class WorkspaceNav {
   protected readonly pageTitle = computed(() => {
     const path = this.url().split(/[?#]/)[0];
     if (path === '/dashboard') return 'Dashboard';
+    if (path === '/dashboard/portfolio') return 'Portfolio';
     if (path === '/dashboard/events/new') return 'Create event';
     if (path.endsWith('/share')) return 'Share gallery';
     if (path.startsWith('/dashboard/events/')) return 'Manage gallery';
@@ -35,6 +36,7 @@ export class WorkspaceNav {
   protected readonly sidebarLinks = [
     { label: 'Dashboard', url: '/dashboard', icon: 'dashboard' },
     { label: 'Create event', url: '/dashboard/events/new', icon: 'calendar' },
+    { label: 'Portfolio', url: '/dashboard/portfolio', icon: 'photos' },
     { label: 'Plans', url: '/pricing', icon: 'layers' },
     { label: 'Account settings', url: '/account/settings', icon: 'user' },
     { label: 'Help & support', url: '/help', icon: 'help' },

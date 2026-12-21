@@ -1,0 +1,60 @@
+<main class="portfolio-editor">
+  <p class="eyebrow">Photographer workspace</p>
+  <h1>Your public portfolio</h1>
+  <p>Showcase your best work and introduce your studio to potential clients.</p>
+  @if (error()) { <p class="notice error" role="alert">{{ error() }}</p> }
+  @if (message()) { <p class="notice" role="status">{{ message() }}</p> }
+  @if (draft(); as model) {
+    <section class="panel">
+      <h2>Studio details</h2>
+      <label>Public name <input maxlength="160" [(ngModel)]="model.name" /></label>
+      <label>About your work <textarea maxlength="1500" rows="5" [(ngModel)]="model.bio" placeholder="Describe your photography style and services"></textarea></label>
+      <div class="fields">
+        <label>Location <input maxlength="160" [(ngModel)]="model.location" placeholder="Pune, India" /></label>
+        <label>Public contact email <input type="email" maxlength="320" [(ngModel)]="model.contactEmail" placeholder="hello@studio.com" /></label>
+      </div>
+      <p class="hint">Your contact email will be visible to visitors when published.</p>
+    </section>
+    <section class="panel">
+      <h2>Featured photographs</h2>
+      <p>Select up to 30 photos you have permission to display publicly. The first selected photo becomes the cover.</p>
+      <p class="hint">{{ selected().length }} selected</p>
+      @if (selected().length) {
+        <div class="selected-list">
+          @for (item of selectedPreviews(); track item.id; let i = $index) {
+            <div class="selected-preview">
+              @if (item.image; as image) { <img [src]="image.thumbnailUrl" [alt]="image.name || 'Selected photo'" /> }
+              <span>{{ i === 0 ? 'Cover' : 'Photo ' + (i + 1) }}</span>
+              @if (i !== 0) { <button type="button" (click)="makeCover(item.id)">Make cover</button> }
+              <button type="button" (click)="remove(item.id)" [attr.aria-label]="'Remove selected photo ' + (i + 1)">Remove</button>
+            </div>
+          }
+        </div>
+      }
+      <div class="photo-grid">
+        @for (photo of photos(); track photo.id) {
+          <button type="button" class="photo" [class.selected]="selected().includes(photo.id)" [attr.aria-pressed]="selected().includes(photo.id)" (click)="toggle(photo.id)">
+            <img [src]="photo.thumbnailUrl" [alt]="photo.name || 'Portfolio candidate'" loading="lazy" />
+            <span>{{ selected().includes(photo.id) ? 'Selected' : 'Select' }}</span>
+          </button>
+        }
+      </div>
+      @if (!photos().length && !photoBusy()) { <p>Upload photos to an event first to select them here.</p> }
+      @if (hasMore()) { <button type="button" (click)="more()" [disabled]="photoBusy()">{{ photoBusy() ? 'Loading…' : 'Load more' }}</button> }
+    </section>
+    <section class="panel">
+      <h2>Publish portfolio</h2>
+      <p>{{ model.published ? 'Your portfolio is public.' : 'Your portfolio is private until you publish it.' }}</p>
+      <div class="actions">
+        @if (!model.published) { <button type="button" [disabled]="busy()" (click)="save(false)">Save draft</button> }
+        <button class="primary" type="button" [disabled]="busy()" (click)="save(true)">{{ model.published ? 'Save published changes' : 'Publish portfolio' }}</button>
+        @if (model.published) {
+          <button type="button" [disabled]="busy()" (click)="save(false)">Unpublish</button>
+          <a [routerLink]="['/p', model.id]" target="_blank" rel="noopener">View public page ↗</a>
+          <button type="button" (click)="copyLink(model.id)">Copy link</button>
+        }
+      </div>
+    </section>
+  } @else if (busy()) { <p role="status">Loading portfolio…</p> }
+  @else { <button type="button" (click)="load()">Retry</button> }
+</main>

@@ -1,0 +1,24 @@
+<main class="public-portfolio">
+  @if (loading()) { <p role="status">Loading portfolio…</p> }
+  @else if (failed()) { <section><h1>Portfolio unavailable</h1><p>This portfolio may be private or no longer available.</p><a routerLink="/">Visit MomentBee</a></section> }
+  @else if (portfolio(); as p) {
+    <section class="hero" [class.hero--plain]="!p.photos.length">
+      @if (p.photos[0]; as cover) { <img [src]="cover.url" alt="" fetchpriority="high" /> }
+      <div class="hero__content">
+        <p class="eyebrow">Photography portfolio</p>
+        <h1>{{ p.name }}</h1>
+        @if (p.location) { <p>{{ p.location }}</p> }
+        @if (p.contactEmail) { <a class="contact" [href]="'mailto:' + p.contactEmail">Enquire about a shoot</a> }
+      </div>
+    </section>
+    <section class="about"><p class="eyebrow">About the photographer</p><h2>Meet {{ p.name }}</h2><p class="bio">{{ p.bio }}</p></section>
+    <section><p class="eyebrow">Selected work</p><h2>Portfolio gallery</h2>
+      <div class="gallery">
+        @for (photo of p.photos; track photo.id) {
+          <img [src]="photo.url" [alt]="photo.name || 'Photographer portfolio image'" loading="lazy" decoding="async" />
+        }
+      </div>
+    </section>
+    <footer>Portfolio shared with <a routerLink="/">MomentBee</a></footer>
+  }
+</main>

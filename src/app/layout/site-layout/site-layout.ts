@@ -17,21 +17,24 @@ export class SiteLayout {
   private readonly router = inject(Router);
   private readonly auth = inject(AuthService);
   private readonly destroyRef = inject(DestroyRef);
-  protected readonly guestView = signal(this.router.url.startsWith('/g/'));
+  protected readonly guestView = signal(this.isSharedView(this.router.url));
   private readonly currentUrl = signal(this.router.url);
   protected readonly workspaceView = computed(() => this.isWorkspace(this.currentUrl()));
+  private isSharedView(url: string): boolean {
+    return url.startsWith('/g/') || url.startsWith('/p/');
+  }
   private isWorkspace(url: string): boolean {
     const path = url.split(/[?#]/, 1)[0].replace(/\/$/, '');
     // Every signed-in page shares the workspace shell. Guest galleries and
     // authentication screens retain their own public presentation.
-    return this.auth.isAuthenticated && !path.startsWith('/g/')
+    return this.auth.isAuthenticated && !this.isSharedView(path)
       && !['/login', '/join'].includes(path);
   }
 
   constructor() {
     this.router.events.pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd), takeUntilDestroyed(this.destroyRef))
       .subscribe((event) => {
-        this.guestView.set(event.urlAfterRedirects.startsWith('/g/'));
+        this.guestView.set(this.isSharedView(event.urlAfterRedirects));
         this.currentUrl.set(event.urlAfterRedirects);
       });
   }
