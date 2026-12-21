@@ -219,3 +219,22 @@ h2 { margin: 0; font-size: clamp(1.55rem, 3vw, 2.1rem); line-height: 1.2; letter
 .preferences-options .preference-active { color: var(--dash-accent); font-weight: 700; }
 .preferences button:focus-visible { outline: 2px solid var(--dash-accent); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .preferences-chevron { transition: none; } }
+
+/* Center the actions button in compact rows and reserve room beside the photo count. */
+.event-grid[data-view="compact"] .more-button {
+  top: 50%;
+  right: .45rem;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border-radius: .55rem;
+  line-height: 1;
+}
+.event-grid[data-view="compact"] .event-card__body {
+  min-height: 2.9rem;
+  padding-right: 3rem;
+}
+.event-grid[data-view="compact"] .event-menu { top: calc(100% - .15rem); right: .45rem; }
