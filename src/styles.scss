@@ -485,3 +485,7 @@ app-root, app-site-layout { min-width: 0; }
 /* Immediate feedback without shifting surrounding controls. */
 :where(button, .create-button, .demo-upload-button):active:not(:disabled) { transform: scale(.98); }
 :where(button, a) { -webkit-tap-highlight-color: #16868a22; }
+/* Shared interaction timing and spacing. */
+:root { --space-1: .25rem; --space-2: .5rem; --space-3: .75rem; --space-4: 1rem; --space-6: 1.5rem; --motion-fast: 160ms; --motion-enter: cubic-bezier(.2,.75,.25,1); }
+:where(.action-modal, .workspace-profile__menu, .move-picker__options, .account-menu__panel) { animation: surface-enter var(--motion-fast) var(--motion-enter) both; transform-origin: top right; }
+@keyframes surface-enter { from { opacity: 0; transform: translateY(-.25rem) scale(.985); } to { opacity: 1; transform: none; } }

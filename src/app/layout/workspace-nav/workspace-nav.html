@@ -9,7 +9,7 @@
     <nav class="sidebar-nav" aria-label="Workspace navigation">
       @for (link of sidebarLinks; track link.url) {
         <a [routerLink]="link.url" routerLinkActive="sidebar-nav__active" [routerLinkActiveOptions]="{ exact: true }" (click)="closeNavigation()">
-          <span class="sidebar-nav__icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path [attr.d]="icons[link.icon]" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="sidebar-nav__icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path [attr.d]="icons[link.icon]" fill="currentColor"/></svg></span>
           {{ link.label }}
         </a>
       }
@@ -24,7 +24,7 @@
 
     <header class="workspace-topbar">
       <button class="sidebar-toggle" type="button" aria-label="Open workspace navigation" [attr.aria-expanded]="sidebarOpen()" (click)="sidebarOpen.set(!sidebarOpen())">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path [attr.d]="icons['menu']" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path [attr.d]="icons['menu']" fill="currentColor"/></svg>
       </button>
       <div class="workspace-breadcrumb"><span>Workspace</span><span aria-hidden="true">/</span><strong>{{ pageTitle() }}</strong></div>
       <div class="workspace-profile">
