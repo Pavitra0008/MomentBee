@@ -23,6 +23,21 @@
     @if (currentEvent.sample) {<aside class="prototype-banner"><span class="prototype-banner__icon" aria-hidden="true">i</span><p><strong>Sample event.</strong> Create or open one of your own events to upload photos to its gallery.</p></aside>}
 
     @if (!currentEvent.sample) {
+      <section class="layout-panel" aria-labelledby="guest-layout-title">
+        <h2 id="guest-layout-title">Guest gallery style</h2>
+        <p>Choose how guests see photos for this event, including shared folders.</p>
+        <div class="layout-options" role="group" aria-label="Gallery styles">
+          @for (layout of layouts; track layout.id) {
+            <button type="button" class="layout-option" [class.layout-option--active]="guestLayout() === layout.id"
+              [attr.aria-pressed]="guestLayout() === layout.id" [disabled]="!layoutLoaded() || layoutBusy()" (click)="chooseLayout(layout.id)">
+              <span class="layout-demo" [attr.data-style]="layout.id" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+              <strong>{{ layout.name }}</strong><small>{{ layout.description }}</small>
+            </button>
+          }
+        </div>
+        <button type="button" class="cover-action" [disabled]="!layoutLoaded() || layoutBusy() || guestLayout() === savedLayout()" (click)="saveGuestLayout()">{{ layoutBusy() ? 'Saving…' : 'Save gallery style' }}</button>
+        @if (layoutMessage()) { <p role="status">{{ layoutMessage() }}</p> }
+      </section>
       <section class="folder-panel" aria-label="Event folders">
         <h2>Event folders</h2>
         <p>Organize photos by ceremony. Select photos below to move them into a folder.</p>

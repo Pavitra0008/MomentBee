@@ -8,7 +8,7 @@ import { PhotoDownloadList, startPhotoDownloads } from '../../shared/components/
 import { PhotoFileDownload } from '../../core/events/event-api.service';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { EventStatus, MomentEvent, readCreatedEvents, sampleEvents, updateCreatedEvent } from './event-data';
-import { EventApiService, EventPhoto, EventFolder, eventApiErrorMessage } from '../../core/events/event-api.service';
+import { EventApiService, EventPhoto, EventFolder, GuestLayout, eventApiErrorMessage } from '../../core/events/event-api.service';
 import { AccountPlan, AccountPlanService } from '../../core/account/account-plan.service';
 
 interface CachedPhotoView { key: string; photos: EventPhoto[]; cursor: string | null; hasMore: boolean; loadedAt: number; }
@@ -49,6 +49,35 @@ export class EventGalleryPage implements OnDestroy {
       && plan.photosRemaining !== null && plan.photosRemaining > 0;
   });
   protected readonly event = signal<MomentEvent | null>([...readCreatedEvents(), ...sampleEvents].find((item) => item.id === this.eventId) ?? null);
+  protected readonly layouts: { id: GuestLayout; name: string; description: string }[] = [
+    { id: 'justified', name: 'Justified', description: 'Neat rows with natural proportions' },
+    { id: 'masonry', name: 'Masonry', description: 'Staggered columns of varied heights' },
+    { id: 'mix', name: 'Editorial Mix', description: 'Large feature images and smaller tiles' },
+    { id: 'feed', name: 'Vertical Feed', description: 'One large photo at a time' },
+  ];
+  protected readonly guestLayout = signal<GuestLayout>('justified');
+  protected readonly savedLayout = signal<GuestLayout>('justified');
+  protected readonly layoutBusy = signal(false);
+  protected readonly layoutMessage = signal('');
+  protected readonly layoutLoaded = signal(false);
+  private async loadGuestLayout(): Promise<void> {
+    if (!this.eventId) return;
+    try {
+      const result = await this.eventApi.getGuestLayout(this.eventId);
+      this.guestLayout.set(result.layout); this.savedLayout.set(result.layout);
+      this.layoutLoaded.set(true);
+    } catch { this.layoutMessage.set('Could not load the guest layout. Refresh to try again.'); }
+  }
+  protected async saveGuestLayout(): Promise<void> {
+    if (!this.eventId || this.layoutBusy() || !this.layoutLoaded()) return;
+    this.layoutBusy.set(true); this.layoutMessage.set('');
+    try {
+      const result = await this.eventApi.saveGuestLayout(this.eventId, this.guestLayout());
+      this.savedLayout.set(result.layout); this.layoutMessage.set('Guest gallery style saved.');
+    } catch (error) { this.layoutMessage.set(eventApiErrorMessage(error)); }
+    finally { this.layoutBusy.set(false); }
+  }
+  protected chooseLayout(layout: GuestLayout): void { this.guestLayout.set(layout); this.layoutMessage.set(''); }
   protected readonly editingName = signal(false);
   protected readonly nameDraft = signal('');
   protected readonly nameBusy = signal(false);
@@ -238,7 +267,7 @@ export class EventGalleryPage implements OnDestroy {
 
   constructor() {
     const currentEvent = this.event();
-    if (currentEvent && !currentEvent.sample) void this.loadFolders();
+    if (currentEvent && !currentEvent.sample) { void this.loadFolders(); void this.loadGuestLayout(); }
     if (currentEvent && !currentEvent.sample) {
       void this.loadCover();
       void this.loadSavedPhotos();
@@ -255,6 +284,7 @@ export class EventGalleryPage implements OnDestroy {
       const date = item.eventDate ? new Date(`${item.eventDate}T12:00:00`).toLocaleDateString('en-IN', {
         day: 'numeric', month: 'long', year: 'numeric',
       }) : 'Date not set';
+      void this.loadGuestLayout();
       this.event.set({
         id: item.id, title: item.name, date, location: item.location ?? '',
         eventType: item.eventType ?? undefined, timezone: item.timezone,

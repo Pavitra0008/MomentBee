@@ -3,7 +3,7 @@ import { mergeGalleryItems } from './gallery-items';
 import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { EventStatus, MomentEvent, readCreatedEvents, sampleEvents } from '../events/event-data';
-import { EventApiService, PublicStudio, EventFolder, eventApiErrorMessage } from '../../core/events/event-api.service';
+import { EventApiService, PublicStudio, EventFolder, GuestLayout, eventApiErrorMessage } from '../../core/events/event-api.service';
 import { API_BASE_URL } from '../../core/api-config';
 import { PhotoFileDownload } from '../../core/events/event-api.service';
 import { PhotoDownloadList, startPhotoDownloads } from '../../shared/components/photo-download-list/photo-download-list';
@@ -27,6 +27,11 @@ const photoSamples: GuestPhoto[] = [
   styleUrl: './guest-gallery-page.scss',
 })
 export class GuestGalleryPage {
+  protected readonly layout = signal<GuestLayout>('justified');
+  protected measurePhoto(event: Event): void {
+    const img = event.target as HTMLImageElement;
+    if (img.naturalWidth && img.naturalHeight) img.closest<HTMLElement>('.guest-photo-card')?.style.setProperty('--ratio', String(Math.max(.5, Math.min(2.5, img.naturalWidth / img.naturalHeight))));
+  }
   private readonly route = inject(ActivatedRoute);
   private readonly eventApi = inject(EventApiService);
   private readonly eventId = this.route.snapshot.paramMap.get('eventId');
@@ -95,6 +100,7 @@ export class GuestGalleryPage {
         eventType: gallery.eventType ?? undefined,
         timezone: gallery.timezone,
       });
+      this.layout.set(gallery.layout ?? 'justified');
       this.studio.set(gallery.studio ?? null);
       this.folders.set(gallery.folders ?? []);
       this.sharedFolderId.set(gallery.sharedFolderId ?? null);

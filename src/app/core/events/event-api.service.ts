@@ -26,7 +26,8 @@ export interface PublicGalleryPhoto { id: string; filename: string | null; uploa
 export interface EventPhoto { id: string; filename: string | null; contentType: string; sizeBytes: number; gallerySizeBytes: number | null; uploadedAt: string; imageUrl: string; thumbnailUrl: string; }
 export interface EventPhotoPage { items: EventPhoto[]; nextCursor: string | null; hasMore: boolean; }
 export interface PublicStudio { name: string | null; contactEmail: string | null; website: string | null; logoUrl: string | null; }
-export interface PublicGallery { sharedFolderId?: string | null; folders?: EventFolder[]; id: string; name: string; location: string | null; eventType: string | null; eventDate: string | null; timezone: string; photos: PublicGalleryPhoto[]; studio: PublicStudio | null; coverUrl: string | null; photoCount?: number; nextCursor?: string | null; hasMore?: boolean; }
+export type GuestLayout = 'justified' | 'masonry' | 'mix' | 'feed';
+export interface PublicGallery { layout?: GuestLayout; sharedFolderId?: string | null; folders?: EventFolder[]; id: string; name: string; location: string | null; eventType: string | null; eventDate: string | null; timezone: string; photos: PublicGalleryPhoto[]; studio: PublicStudio | null; coverUrl: string | null; photoCount?: number; nextCursor?: string | null; hasMore?: boolean; }
 export interface ShareLinkResponse { token: string; expiresAt: string | null; }
 export interface PhotoUploadUrl { photoId: string; uploadUrl: string; contentType: string; uploadUrlExpiresAt: string; }
 export interface PhotoProcessingStatus { status: 'uploading' | 'uploaded' | 'processing' | 'ready' | 'failed' | 'deleting' | 'deleted' | 'duplicate'; gallerySizeBytes: number | null; }
@@ -45,6 +46,13 @@ export function eventApiErrorMessage(error: unknown): string {
 
 @Injectable({ providedIn: 'root' })
 export class EventApiService {
+  getGuestLayout(eventId: string): Promise<{ layout: GuestLayout }> {
+    return firstValueFrom(this.http.get<{ layout: GuestLayout }>(`${API_BASE_URL}/api/events/${eventId}/gallery-layout`));
+  }
+  saveGuestLayout(eventId: string, layout: GuestLayout): Promise<{ layout: GuestLayout }> {
+    return firstValueFrom(this.http.put<{ layout: GuestLayout }>(`${API_BASE_URL}/api/events/${eventId}/gallery-layout`, { layout }));
+  }
+
   constructor(private readonly http: HttpClient) {}
 
   getEvents(cursor?: string | null): Promise<ApiEventPage> {
