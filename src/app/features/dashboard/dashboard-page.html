@@ -69,11 +69,7 @@
       <p role="alert">{{ loadError() }} <button type="button" (click)="loadEvents()">Retry</button></p>
     }
     @if (loadingEvents()) {
-      <div class="event-grid" role="status" aria-label="Loading events">
-        @for (item of [1, 2, 3]; track item) {
-          <div class="event-skeleton"><div></div><span></span><span></span></div>
-        }
-      </div>
+      <app-content-skeleton variant="cards" />
     } @else if (filteredEvents().length) {
       <div class="event-grid">
         @for (event of filteredEvents(); track event.id) {

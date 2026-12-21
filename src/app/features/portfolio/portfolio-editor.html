@@ -31,6 +31,7 @@
           }
         </div>
       }
+      @if (photoBusy()) { <app-content-skeleton /> }
       <div class="photo-grid">
         @for (photo of photos(); track photo.id) {
           <button type="button" class="photo" [class.selected]="selected().includes(photo.id)" [attr.aria-pressed]="selected().includes(photo.id)" (click)="toggle(photo.id)">

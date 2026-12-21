@@ -1,3 +1,4 @@
+import { ContentSkeleton } from '../../shared/content-skeleton';
 import { FeedbackService } from '../../shared/feedback.service';
 import { GlobalLoadingService } from '../../shared/components/global-loader/global-loading.service';
 import { Component, ElementRef, HostListener, OnDestroy, ViewChild, computed, inject, signal } from '@angular/core';
@@ -24,7 +25,7 @@ const SUPPORTED_IMAGE_TYPES = new Set(Object.values(MIME_BY_EXTENSION));
 
 @Component({
   selector: 'app-event-gallery-page',
-  imports: [RouterLink, DecimalPipe, PhotoDownloadList],
+  imports: [RouterLink, DecimalPipe, PhotoDownloadList, ContentSkeleton],
   templateUrl: './event-gallery-page.html',
   styleUrl: './event-gallery-page.scss',
 })

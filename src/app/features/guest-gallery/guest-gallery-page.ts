@@ -1,3 +1,4 @@
+import { ContentSkeleton } from '../../shared/content-skeleton';
 import { mergeGalleryItems } from './gallery-items';
 import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -21,7 +22,7 @@ const photoSamples: GuestPhoto[] = [
 
 @Component({
   selector: 'app-guest-gallery-page',
-  imports: [RouterLink, PhotoDownloadList],
+  imports: [RouterLink, PhotoDownloadList, ContentSkeleton],
   templateUrl: './guest-gallery-page.html',
   styleUrl: './guest-gallery-page.scss',
 })

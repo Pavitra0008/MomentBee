@@ -1,3 +1,4 @@
+import { ContentSkeleton } from '../../shared/content-skeleton';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -5,7 +6,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { PortfolioDraft, PortfolioImage, PortfolioService } from '../../core/portfolio/portfolio.service';
 
 @Component({
-  selector: 'app-portfolio-editor', imports: [FormsModule, RouterLink],
+  selector: 'app-portfolio-editor', imports: [FormsModule, RouterLink, ContentSkeleton],
   templateUrl: './portfolio-editor.html', styleUrl: './portfolio-editor.scss',
 })
 export class PortfolioEditor implements OnInit {

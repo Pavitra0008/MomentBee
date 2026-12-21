@@ -1,6 +1,4 @@
-@if (galleryLoading()) {
-  <main class="guest-page"><section class="private-state"><p class="eyebrow">Opening gallery</p><h1>Just a moment…</h1><p>We’re loading the shared event gallery.</p></section></main>
-} @else if (event(); as galleryEvent) {
+@if (galleryLoading()) { <main class="guest-page"><app-content-skeleton variant="hero" /><section class="guest-gallery"><app-content-skeleton /></section></main> } @else if (event(); as galleryEvent) {
   <main class="guest-page">
     <header class="guest-header">
       @if (studio(); as brand) {

@@ -1,3 +1,4 @@
+import { ContentSkeleton } from '../../shared/content-skeleton';
 import { MATERIAL_ICONS } from '../../shared/material-icons';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -10,7 +11,7 @@ type EventFilter = 'all' | EventStatus;
 
 @Component({
   selector: 'app-dashboard-page',
-  imports: [RouterLink, ReactiveFormsModule],
+  imports: [RouterLink, ReactiveFormsModule, ContentSkeleton],
   templateUrl: './dashboard-page.html',
   styleUrls: ['./dashboard-page.scss', './dashboard-workspace.scss'],
 })
