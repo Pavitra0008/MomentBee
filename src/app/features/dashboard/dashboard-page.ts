@@ -8,6 +8,14 @@ import { AuthService } from '../../core/auth/auth.service';
 import { ApiEvent, EventApiService } from '../../core/events/event-api.service';
 
 type EventFilter = 'all' | EventStatus;
+type EventView = 'grid' | 'list' | 'details' | 'compact';
+const EVENT_VIEW_KEY = 'momentbee.dashboard.event-view';
+function readEventView(): EventView {
+  try {
+    const value = localStorage.getItem(EVENT_VIEW_KEY);
+    return value === 'list' || value === 'details' || value === 'compact' ? value : 'grid';
+  } catch { return 'grid'; }
+}
 
 @Component({
   selector: 'app-dashboard-page',
@@ -23,6 +31,17 @@ export class DashboardPage {
   private readonly builder = new FormBuilder();
   protected readonly activeFilter = signal<EventFilter>('all');
   protected readonly searchTerm = signal('');
+  protected readonly eventViews: { value: EventView; label: string }[] = [
+    { value: 'grid', label: 'Grid' }, { value: 'list', label: 'List' },
+    { value: 'details', label: 'Details' }, { value: 'compact', label: 'Compact' },
+  ];
+  protected readonly eventView = signal<EventView>(readEventView());
+  protected setEventView(value: string): void {
+    if (!this.eventViews.some(view => view.value === value)) return;
+    this.eventView.set(value as EventView);
+    this.closeMenu();
+    try { localStorage.setItem(EVENT_VIEW_KEY, value); } catch { /* Preference storage may be unavailable. */ }
+  }
   protected readonly dateOrder = signal<'newest' | 'oldest'>('newest');
   protected toggleDateOrder(): void { this.dateOrder.update(order => order === 'newest' ? 'oldest' : 'newest'); }
   private eventDateValue(event: MomentEvent): number {

@@ -69,6 +69,13 @@
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 4v16m-3-3 3 3 3-3M13 6h7m-7 5h5m-5 5h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
       Date · {{ dateOrder() === 'newest' ? 'Newest first' : 'Oldest first' }}
     </button>
+    <label class="view-select">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="13" y="4" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="4" y="13" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="13" y="13" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/></svg>
+      <span>View</span>
+      <select aria-label="Event list view" [value]="eventView()" (change)="setEventView($any($event.target).value)">
+        @for (view of eventViews; track view.value) { <option [value]="view.value">{{ view.label }}</option> }
+      </select>
+    </label>
     </div>
 
     @if (loadError()) {
@@ -77,7 +84,7 @@
     @if (loadingEvents()) {
       <app-content-skeleton variant="cards" />
     } @else if (filteredEvents().length) {
-      <div class="event-grid">
+      <div class="event-grid" [attr.data-view]="eventView()">
         @for (event of filteredEvents(); track event.id) {
           <article class="event-card">
             <a class="event-card__main" [routerLink]="['/dashboard/events', event.id]" [attr.aria-label]="'Manage gallery for ' + event.title">
@@ -88,6 +95,15 @@
               <div class="event-card__body">
                 <p class="event-card__date">{{ event.date }} <span aria-hidden="true">·</span> {{ event.location }}</p>
                 <h3>{{ event.title }}</h3>
+                @if (eventView() !== 'grid') {
+                  <span class="event-row-status" [class.status--live]="event.status === 'live'" [class.status--completed]="event.status === 'completed'"><span></span>{{ statusLabel(event.status) }}</span>
+                }
+                @if (eventView() === 'details') {
+                  <div class="event-row-details">
+                    <span><small>Event type</small>{{ event.eventType || 'Celebration' }}</span>
+                    <span><small>Location</small>{{ event.location || 'Not set' }}</span>
+                  </div>
+                }
                 <div class="event-card__footer">
                   <span class="photo-count"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3" stroke="currentColor" stroke-width="1.7"/><path d="m5 17 4.5-4.5 3 3 3.5-4 3.5 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>{{ event.photoCount }} photos</span>
                   <span class="manage-button">Manage gallery <span aria-hidden="true">↗</span></span>
