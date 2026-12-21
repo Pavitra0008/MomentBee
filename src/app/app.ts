@@ -1,3 +1,4 @@
+import { FeedbackToast } from './shared/feedback-toast';
 import { Meta } from '@angular/platform-browser';
 import { Component, DestroyRef, inject } from '@angular/core';
 import { NavigationStart, NavigationEnd, NavigationCancel, NavigationError, NavigationSkipped, Router } from '@angular/router';
@@ -7,7 +8,7 @@ import { GlobalLoadingService } from './shared/components/global-loader/global-l
 import { SiteLayout } from './layout/site-layout/site-layout';
 
 @Component({
-  imports: [SiteLayout, GlobalLoader],
+  imports: [SiteLayout, GlobalLoader, FeedbackToast],
   selector: 'app-root',
   styleUrl: './app.scss',
   templateUrl: './app.html',

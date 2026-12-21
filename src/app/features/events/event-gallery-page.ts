@@ -1,3 +1,4 @@
+import { FeedbackService } from '../../shared/feedback.service';
 import { GlobalLoadingService } from '../../shared/components/global-loader/global-loading.service';
 import { Component, ElementRef, HostListener, OnDestroy, ViewChild, computed, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -32,6 +33,7 @@ export class EventGalleryPage implements OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly eventId = this.route.snapshot.paramMap.get('eventId');
+  private readonly feedback = inject(FeedbackService);
   private readonly eventApi = inject(EventApiService);
   private readonly planService = inject(AccountPlanService);
   private readonly globalLoading = inject(GlobalLoadingService);
@@ -182,7 +184,7 @@ export class EventGalleryPage implements OnDestroy {
       .forEach(menu => { if (menu !== except) menu.open = false; });
   }
 
-  // Confirm the destination before moving any selected photos.
+  // Preserve the previous folder so the move can be undone.
   protected async confirmMove(folderId: string | null, folderName: string): Promise<void> {
     this.movePickerOpen.set(false);
     const count = this.selectedPhotoIds().length;
@@ -195,7 +197,7 @@ export class EventGalleryPage implements OnDestroy {
       this.lastMove.set(previous);
       this.photoViews.set([]);
       await Promise.all([this.loadFolders(), this.loadSavedPhotos()]);
-      this.folderMessage.set("Moved " + count + " photo" + (count === 1 ? "" : "s") + " to " + folderName + ".");
+      this.feedback.show("Moved " + count + " photo" + (count === 1 ? "" : "s") + " to " + folderName + ".");
     } catch (error) { this.folderMessage.set(eventApiErrorMessage(error)); }
     finally { this.folderBusy.set(false); }
   }
@@ -208,7 +210,7 @@ export class EventGalleryPage implements OnDestroy {
       this.lastMove.set(null);
       this.photoViews.set([]);
       await Promise.all([this.loadFolders(), this.loadSavedPhotos()]);
-      this.folderMessage.set('Move undone.');
+      this.feedback.show('Move undone.');
     } catch (error) { this.folderMessage.set(eventApiErrorMessage(error)); }
     finally { this.folderBusy.set(false); }
   }
