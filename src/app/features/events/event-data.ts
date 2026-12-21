@@ -3,6 +3,7 @@ export interface MomentEvent {
   id: string;
   title: string;
   date: string;
+  eventDate?: string;
   location: string;
   status: EventStatus;
   photoCount: number;

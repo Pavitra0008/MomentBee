@@ -23,6 +23,12 @@ export class DashboardPage {
   private readonly builder = new FormBuilder();
   protected readonly activeFilter = signal<EventFilter>('all');
   protected readonly searchTerm = signal('');
+  protected readonly dateOrder = signal<'newest' | 'oldest'>('newest');
+  protected toggleDateOrder(): void { this.dateOrder.update(order => order === 'newest' ? 'oldest' : 'newest'); }
+  private eventDateValue(event: MomentEvent): number {
+    const value = Date.parse(event.eventDate ? event.eventDate + 'T12:00:00' : event.date);
+    return Number.isFinite(value) ? value : NaN;
+  }
   protected readonly events = signal<MomentEvent[]>([...readCreatedEvents(), ...sampleEvents]);
   protected readonly openMenuId = signal<string | null>(null);
   protected readonly editingEvent = signal<MomentEvent | null>(null);
@@ -45,7 +51,14 @@ export class DashboardPage {
     const filter = this.activeFilter();
     const term = this.searchTerm().trim().toLowerCase();
     return this.events().filter((event) => (filter === 'all' || event.status === filter)
-      && (!term || `${event.title} ${event.location}`.toLowerCase().includes(term)));
+      && (!term || `${event.title} ${event.location}`.toLowerCase().includes(term)))
+      .sort((a, b) => {
+        const x = this.eventDateValue(a), y = this.eventDateValue(b);
+        // Undated events stay at the end in either direction.
+        if (!Number.isFinite(x)) return Number.isFinite(y) ? 1 : 0;
+        if (!Number.isFinite(y)) return -1;
+        return this.dateOrder() === 'newest' ? y - x : x - y;
+      });
   });
   protected readonly liveCount = computed(() => this.events().filter((event) => !event.sample && event.status === 'live').length);
   protected readonly eventCount = computed(() => this.events().filter((event) => !event.sample).length);
@@ -93,6 +106,7 @@ export class DashboardPage {
       id: apiEvent.id,
       title: apiEvent.name,
       date,
+      eventDate: apiEvent.eventDate ?? undefined,
       location: apiEvent.location ?? '',
       eventType: apiEvent.eventType ?? undefined,
       timezone: apiEvent.timezone,
@@ -140,7 +154,7 @@ export class DashboardPage {
         eventId = created.id;
       }
       const eventDate = new Date(`${values.date}T12:00:00`);
-      const updated: MomentEvent = { ...current, id: eventId, title: values.title.trim(), location: values.location.trim(), eventType: values.eventType, date: eventDate.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }), timezone: current.timezone ?? 'Asia/Kolkata' };
+      const updated: MomentEvent = { ...current, id: eventId, title: values.title.trim(), location: values.location.trim(), eventType: values.eventType, eventDate: values.date, date: eventDate.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }), timezone: current.timezone ?? 'Asia/Kolkata' };
       if (eventId === current.id) updateCreatedEvent(updated);
       else replaceCreatedEvent(current.id, updated);
       this.events.update((items) => items.map((item) => item.id === current.id ? updated : item));

@@ -59,10 +59,16 @@
         <input type="search" placeholder="Search events" [value]="searchTerm()" (input)="searchTerm.set($any($event.target).value)" />
       </label>
     </div>
+    <div class="event-list-controls">
     <div class="event-filters" role="group" aria-label="Filter events">
       @for (filter of filters; track filter.value) {
         <button type="button" [class.event-filter--active]="activeFilter() === filter.value" [attr.aria-pressed]="activeFilter() === filter.value" (click)="setFilter(filter.value)">{{ filter.label }}</button>
       }
+    </div>
+    <button type="button" class="date-sort" (click)="toggleDateOrder()" [attr.aria-label]="'Sort by event date. Currently ' + (dateOrder() === 'newest' ? 'newest first' : 'oldest first') + '. Activate to reverse.'">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 4v16m-3-3 3 3 3-3M13 6h7m-7 5h5m-5 5h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Date · {{ dateOrder() === 'newest' ? 'Newest first' : 'Oldest first' }}
+    </button>
     </div>
 
     @if (loadError()) {
