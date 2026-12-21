@@ -216,3 +216,5 @@ h2 { margin: 0; font-size: 1.25rem; letter-spacing: -.03em; }
   color: inherit; text-align: left; cursor: pointer; overflow-wrap: anywhere;
 }
 .move-picker__options button:hover, .move-picker__options button:focus-visible { background: var(--line, #d8e2e5); }
+.photo-skeleton { aspect-ratio: 1; border-radius: .7rem; background: #dce7e8; animation: photo-pulse 1.5s ease-in-out infinite alternate; }
+@keyframes photo-pulse { to { opacity: .55; } }

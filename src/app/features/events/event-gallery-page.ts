@@ -94,6 +94,7 @@ export class EventGalleryPage implements OnDestroy {
   protected readonly folderBusy = signal(false);
   protected readonly folderName = signal('');
   protected readonly movePickerOpen = signal(false);
+  protected readonly lastMove = signal<{ ids: string[]; folderId: string | null } | null>(null);
   protected readonly folderFilterName = computed(() =>
     this.folders().find(folder => folder.id === this.folderFilter())?.name ?? 'All photos');
   private async loadFolders(): Promise<void> {
@@ -185,14 +186,29 @@ export class EventGalleryPage implements OnDestroy {
   protected async confirmMove(folderId: string | null, folderName: string): Promise<void> {
     this.movePickerOpen.set(false);
     const count = this.selectedPhotoIds().length;
-    if (!count || !window.confirm("Move " + count + " selected photo" + (count === 1 ? "" : "s") + " to " + folderName + "?")) return;
+    if (!count) return;
     if (!this.eventId || !this.selectedPhotoIds().length || this.folderBusy()) return;
     this.folderBusy.set(true);
     try {
-      await this.eventApi.assignFolder(this.eventId, folderId, this.selectedPhotoIds());
+      const previous = { ids: [...this.selectedPhotoIds()], folderId: this.folderFilter() };
+      await this.eventApi.assignFolder(this.eventId, folderId, previous.ids);
+      this.lastMove.set(previous);
       this.photoViews.set([]);
       await Promise.all([this.loadFolders(), this.loadSavedPhotos()]);
       this.folderMessage.set("Moved " + count + " photo" + (count === 1 ? "" : "s") + " to " + folderName + ".");
+    } catch (error) { this.folderMessage.set(eventApiErrorMessage(error)); }
+    finally { this.folderBusy.set(false); }
+  }
+  protected async undoMove(): Promise<void> {
+    const move = this.lastMove();
+    if (!move || !this.eventId || this.folderBusy()) return;
+    this.folderBusy.set(true);
+    try {
+      await this.eventApi.assignFolder(this.eventId, move.folderId, move.ids);
+      this.lastMove.set(null);
+      this.photoViews.set([]);
+      await Promise.all([this.loadFolders(), this.loadSavedPhotos()]);
+      this.folderMessage.set('Move undone.');
     } catch (error) { this.folderMessage.set(eventApiErrorMessage(error)); }
     finally { this.folderBusy.set(false); }
   }

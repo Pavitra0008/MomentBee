@@ -26,6 +26,8 @@ export class DashboardPage {
   protected readonly deletingEvent = signal<MomentEvent | null>(null);
   protected readonly deleteConfirmation = signal('');
   protected readonly actionBusy = signal(false);
+  protected readonly loadingEvents = signal(true);
+  protected readonly loadError = signal('');
   protected readonly actionError = signal('');
   protected readonly editForm = this.builder.nonNullable.group({
     title: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(200)]],
@@ -52,7 +54,8 @@ export class DashboardPage {
 
   constructor() { void this.loadEvents(); }
 
-  private async loadEvents(): Promise<void> {
+  protected async loadEvents(): Promise<void> {
+    this.loadingEvents.set(true); this.loadError.set('');
     try {
       const apiEvents: ApiEvent[] = [];
       let cursor: string | null = null;
@@ -70,8 +73,8 @@ export class DashboardPage {
       const browserOnlyEvents = savedEvents.filter((event) => !this.isApiEventId(event.id));
       this.events.set([...browserOnlyEvents, ...serverEvents, ...sampleEvents]);
     } catch {
-      // Keep locally cached events visible if the API is temporarily unavailable.
-    }
+      this.loadError.set('Events could not be refreshed. Check your connection and retry.');
+    } finally { this.loadingEvents.set(false); }
   }
 
   private toMomentEvent(apiEvent: ApiEvent, saved?: MomentEvent): MomentEvent {

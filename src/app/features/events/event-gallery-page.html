@@ -69,6 +69,7 @@
         </div>
         <button class="demo-upload-button secondary-action" type="button" (click)="refreshPhotos()" [disabled]="savedPhotosLoading()">Refresh</button></div></div>
         <p class="cover-help">Choose a gallery photo as the event cover. It appears on your dashboard and in the guest gallery banner.</p>
+        @if (lastMove()) { <button class="folder-control-button" type="button" (click)="undoMove()" [disabled]="folderBusy()">Undo move</button> }
         @if (coverMessage()) { <p class="cover-help" role="status">{{ coverMessage() }}</p> }
         @if (coverPhotoId()) { <button class="demo-upload-button secondary-action" type="button" [disabled]="coverBusy()" (click)="setCover(null)">Remove cover</button> }
         <app-photo-download-list [files]="downloadFiles()" (dismissed)="downloadFiles.set([])" />
@@ -81,7 +82,11 @@
           }
         }
         @if (!savedPhotos().length && savedPhotosLoading()) {
-          <div class="gallery-empty" role="status"><h3>Loading event photos…</h3></div>
+          <div class="photo-grid" role="status" aria-label="Loading event photos">
+            @for (item of [1, 2, 3, 4, 5, 6]; track item) {
+              <div class="photo-skeleton" aria-hidden="true"></div>
+            }
+          </div>
         } @else if (!savedPhotos().length && !savedPhotosError()) {
           <div class="gallery-empty"><span aria-hidden="true">▧</span><h3>No photos in this view</h3><p>Upload photos below or move photos into this folder.</p></div>
         }

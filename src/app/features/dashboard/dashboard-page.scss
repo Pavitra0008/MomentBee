@@ -158,3 +158,10 @@ h2 { margin: 0; font-size: clamp(1.55rem, 3vw, 2.1rem); line-height: 1.2; letter
 :host-context(html[data-theme='dark']) .event-filters button.event-filter--active { color: #102a30; }
 :host-context(html[data-theme='dark']) .summary-card__icon--live { background: #25473e; color: #8ddbb5; }
 :host-context(html[data-theme='dark']) .summary-card__icon--photos { background: #363451; color: #c2b6ff; }
+
+.event-skeleton { border: 1px solid #cbdadb; border-radius: 1rem; overflow: hidden; padding-bottom: 1rem; }
+.event-skeleton div, .event-skeleton span { background: #dce7e8; animation: skeleton-pulse 1.5s ease-in-out infinite alternate; }
+.event-skeleton div { aspect-ratio: 1.9; }
+.event-skeleton span { display: block; height: .85rem; width: 65%; margin: 1rem 1rem 0; border-radius: .3rem; }
+.event-skeleton span:last-child { width: 40%; }
+@keyframes skeleton-pulse { to { opacity: .55; } }

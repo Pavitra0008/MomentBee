@@ -482,3 +482,6 @@ img, video, svg { max-width: 100%; }
 *, *::before, *::after { box-sizing: border-box; }
 input, textarea, select { min-width: 0; max-width: 100%; }
 app-root, app-site-layout { min-width: 0; }
+/* Immediate feedback without shifting surrounding controls. */
+:where(button, .create-button, .demo-upload-button):active:not(:disabled) { transform: scale(.98); }
+:where(button, a) { -webkit-tap-highlight-color: #16868a22; }
