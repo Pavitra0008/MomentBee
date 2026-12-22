@@ -72,38 +72,36 @@
           }
         </div>
       }
-      @if (libraryPhotos().length) {
-        <h3>Direct uploads</h3>
+      <h3>Portfolio pictures</h3>
+      <p class="hint">{{ selected().length }} selected · The first selected picture is your cover.</p>
+      @if (portfolioPictures().length) {
         <div class="photo-grid">
-          @for (photo of libraryPhotos(); track photo.id) {
+          @for (photo of portfolioPictures(); track photo.id) {
             <div class="upload-card">
-              <button type="button" class="photo" [class.selected]="selected().includes(photo.id)" [attr.aria-pressed]="selected().includes(photo.id)" (click)="toggle(photo.id)">
-                <img [src]="photo.thumbnailUrl" [alt]="photo.name || 'Uploaded portfolio photo'" loading="lazy" />
-                <span>{{ selected().includes(photo.id) ? 'Selected' : 'Select' }}</span>
+              <button type="button" class="photo" [class.selected]="selected().includes(photo.id)"
+                [disabled]="busy()" [attr.aria-pressed]="selected().includes(photo.id)" (click)="toggle(photo.id)">
+                <img [src]="photo.thumbnailUrl" [alt]="photo.name || 'Portfolio picture'" loading="lazy" />
+                <span>{{ selected()[0] === photo.id ? 'Cover' : selected().includes(photo.id) ? 'Selected' : 'Select' }}</span>
               </button>
+              @if (selected().includes(photo.id) && selected()[0] !== photo.id) {
+                <button type="button" class="cover-action" [disabled]="busy()" (click)="makeCover(photo.id)">Make cover</button>
+              }
               @if (photo.id.startsWith('local-') || !selected().includes(photo.id)) {
                 <button type="button" class="remove-upload" [disabled]="busy()" (click)="deleteUpload(photo.id)"
-                  [attr.aria-label]="'Remove upload ' + (photo.name || 'photo')" title="Remove upload">
+                  [attr.aria-label]="'Remove ' + (photo.name || 'picture')" title="Remove picture">
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                </button>
+              } @else {
+                <button type="button" class="remove-upload" [disabled]="busy()" (click)="remove(photo.id)"
+                  [attr.aria-label]="'Remove ' + (photo.name || 'picture') + ' from portfolio'" title="Remove from portfolio">
                   <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
                 </button>
               }
             </div>
           }
         </div>
-      }
-      <h3>Selected portfolio photos</h3>
-      <p class="hint">{{ selected().length }} selected</p>
-      @if (selected().length) {
-        <div class="selected-list">
-          @for (item of selectedPreviews(); track item.id; let i = $index) {
-            <div class="selected-preview">
-              @if (item.image; as image) { <img [src]="image.thumbnailUrl" [alt]="image.name || 'Selected photo'" /> }
-              <span>{{ i === 0 ? 'Cover' : 'Photo ' + (i + 1) }}</span>
-              @if (i !== 0) { <button type="button" (click)="makeCover(item.id)">Make cover</button> }
-              <button type="button" (click)="remove(item.id)" [attr.aria-label]="'Remove selected photo ' + (i + 1)">Remove</button>
-            </div>
-          }
-        </div>
+      } @else {
+        <p class="hint">Choose photos above to add them to your portfolio.</p>
       }
     </section>
 

@@ -79,6 +79,13 @@ export class PortfolioEditor implements OnInit, OnDestroy {
     const images = new Map([...(this.draft()?.photos ?? []), ...this.libraryPhotos()].map(photo => [photo.id, photo]));
     return this.selected().map(id => ({ id, image: images.get(id) }));
   });
+  // Keep selected pictures first so the cover and preview order stay in sync.
+  protected readonly portfolioPictures = computed(() => {
+    const images = new Map<string, PortfolioImage>();
+    for (const item of this.selectedPreviews()) if (item.image) images.set(item.id, item.image);
+    for (const photo of this.libraryPhotos()) if (!images.has(photo.id)) images.set(photo.id, photo);
+    return [...images.values()];
+  });
   protected readonly busy = signal(false);
   protected readonly message = signal('');
   protected readonly error = signal('');
