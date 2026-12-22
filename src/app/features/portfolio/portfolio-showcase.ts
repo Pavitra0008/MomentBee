@@ -1,7 +1,9 @@
-import { Component, ElementRef, HostListener, ViewChild, input, output, signal } from '@angular/core';
-import { PortfolioImage, PortfolioLayout } from '../../core/portfolio/portfolio.service';
+import { Component, ElementRef, HostListener, ViewChild, computed, inject, input, output, signal } from '@angular/core';
+import { FeedbackService } from '../../shared/feedback.service';
+import { PortfolioImage, PortfolioLayout, StudioDetails } from '../../core/portfolio/portfolio.service';
 
 export interface ShowcaseData {
+  details?: StudioDetails | null;
   name: string;
   bio: string | null;
   location: string | null;
@@ -20,8 +22,51 @@ export interface ShowcaseData {
 export class PortfolioShowcase {
   readonly data = input.required<ShowcaseData>();
   readonly preview = input(false);
+  readonly compact = input(false);
   readonly editableCover = input(false);
   readonly coverPositionChange = output<{ x: number; y: number }>();
+  private readonly feedback = inject(FeedbackService);
+  protected readonly dark = signal(false);
+  protected readonly menuOpen = signal(false);
+  protected readonly inquiryOpen = signal(false);
+  protected readonly layoutOverride = signal<PortfolioLayout | null>(null);
+  protected readonly layout = computed(() => this.layoutOverride() ?? this.data().layout ?? 'justified');
+  protected readonly layouts: { id: PortfolioLayout; label: string }[] = [
+    { id: 'justified', label: 'Justified' }, { id: 'masonry', label: 'Masonry' }, { id: 'mix', label: 'Editorial mix' }
+  ];
+  protected sectionLink(section: string): string { return window.location.pathname + window.location.search + '#' + section; }
+  protected initials(): string {
+    return (this.data().name || 'Photography Studio').trim().split(/\s+/).slice(0, 2).map(part => part[0]?.toUpperCase() ?? '').join('');
+  }
+  @ViewChild('inquiryClose') private inquiryClose?: ElementRef<HTMLButtonElement>;
+  private inquiryOpener: HTMLElement | null = null;
+  private inquiryPackage = '';
+  protected openInquiry(packageName = ''): void {
+    this.inquiryPackage = packageName;
+    this.inquiryOpener = document.activeElement as HTMLElement;
+    this.inquiryOpen.set(true);
+    setTimeout(() => this.inquiryClose?.nativeElement.focus());
+  }
+  protected closeInquiry(): void {
+    this.inquiryOpen.set(false);
+    this.inquiryOpener?.focus();
+  }
+  protected sendInquiry(event: Event, name: string, date: string, notes: string): void {
+    event.preventDefault();
+    const email = this.data().contactEmail;
+    if (!email || this.preview()) return;
+    const body = 'Name: ' + name + '\nEvent date: ' + (date || 'Not specified') + '\n\n' + notes;
+    window.location.href = 'mailto:' + encodeURIComponent(email) + '?subject=' + encodeURIComponent(this.inquiryPackage ? 'Enquiry: ' + this.inquiryPackage : 'Photography availability enquiry') + '&body=' + encodeURIComponent(body);
+    this.closeInquiry();
+  }
+  protected async share(): Promise<void> {
+    try {
+      if (navigator.share) await navigator.share({ title: this.data().name, url: window.location.href });
+      else { await navigator.clipboard.writeText(window.location.href); this.feedback.show('Portfolio link copied.'); }
+    } catch (error) {
+      if (!(error instanceof DOMException && error.name === 'AbortError')) this.feedback.show('Could not share the portfolio link.', 'error');
+    }
+  }
   private drag: { pointerId: number; x: number; y: number; startX: number; startY: number; overflowX: number; overflowY: number } | null = null;
   protected startCoverDrag(event: PointerEvent, image: HTMLImageElement): void {
     if (!this.editableCover() || !image.naturalWidth || event.button !== 0) return;
@@ -75,6 +120,7 @@ export class PortfolioShowcase {
   }
   @HostListener('document:keydown', ['$event'])
   protected handleKey(event: KeyboardEvent): void {
+    if (this.inquiryOpen() && event.key === 'Escape') { this.closeInquiry(); return; }
     if (this.activePhoto() === null) return;
     if (event.key === 'Escape') { event.preventDefault(); this.closePhoto(); }
     if (event.key === 'ArrowRight') { event.preventDefault(); this.step(1); }

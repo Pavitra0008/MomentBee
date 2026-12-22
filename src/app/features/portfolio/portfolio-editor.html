@@ -45,6 +45,36 @@
         <label>Public contact email <input type="email" maxlength="320" [(ngModel)]="model.contactEmail" placeholder="hello@studio.com" /></label>
       </div>
       <p class="hint">Your contact email will be visible to visitors when published.</p>
+      @let details = editDetails(model);
+      <div class="studio-extras">
+        <h3>Studio highlights</h3>
+        <label>Hero tagline <input maxlength="240" [(ngModel)]="details.tagline" placeholder="Describe your photography in one line" /></label>
+        @for (highlight of details.highlights; track $index; let i = $index) {
+          <div class="detail-row"><input maxlength="100" [(ngModel)]="details.highlights[i]" [attr.aria-label]="'Highlight ' + (i + 1)" />
+            <button type="button" (click)="details.highlights.splice(i, 1)">Remove</button></div>
+        }
+        <button type="button" [disabled]="details.highlights.length >= 4" (click)="addHighlight(model)">Add highlight</button>
+        <h3>Packages</h3>
+        @for (pack of details.packages; track $index; let i = $index) {
+          <div class="detail-card">
+            <label>Package name <input maxlength="100" [(ngModel)]="pack.name" /></label>
+            <label>Price or quote <input maxlength="60" [(ngModel)]="pack.price" placeholder="On request" /></label>
+            <label>Description <textarea maxlength="500" [(ngModel)]="pack.description"></textarea></label>
+            <button type="button" (click)="details.packages.splice(i, 1)">Remove package</button>
+          </div>
+        }
+        <button type="button" [disabled]="details.packages.length >= 6" (click)="addPackage(model)">Add package</button>
+        <h3>Client reviews</h3>
+        @for (review of details.reviews; track $index; let i = $index) {
+          <div class="detail-card">
+            <label>Client name <input maxlength="100" [(ngModel)]="review.author" /></label>
+            <label>Review <textarea maxlength="800" [(ngModel)]="review.quote"></textarea></label>
+            <label>Event or location <input maxlength="120" [(ngModel)]="review.context" /></label>
+            <button type="button" (click)="details.reviews.splice(i, 1)">Remove review</button>
+          </div>
+        }
+        <button type="button" [disabled]="details.reviews.length >= 8" (click)="addReview(model)">Add review</button>
+      </div>
     </section>
 
             <div class="actions"><button class="primary" type="button" (click)="tab.set('photos')">Next · Photographs →</button></div>
@@ -103,7 +133,7 @@
         </div>
         <aside class="preview-aside" aria-label="Live portfolio preview">
           <div class="preview-bar"><div><p class="eyebrow">Client view</p><h2>Live preview</h2></div><button type="button" (click)="tab.set('preview')">Expand ↗</button></div>
-          <app-portfolio-showcase [data]="previewData(model)" [preview]="true" [editableCover]="true" (coverPositionChange)="setCoverPosition($event)" />
+          <app-portfolio-showcase [data]="previewData(model)" [preview]="true" [editableCover]="true" [compact]="true" (coverPositionChange)="setCoverPosition($event)" />
         </aside>
       </div>
     }

@@ -6,7 +6,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { PortfolioStagingService, StagedFile } from '../../core/portfolio/portfolio-staging.service';
-import { PortfolioImage, PortfolioDraft, PortfolioLayout, PortfolioService } from '../../core/portfolio/portfolio.service';
+import { PortfolioImage, PortfolioDraft, PortfolioLayout, PortfolioService, StudioDetails } from '../../core/portfolio/portfolio.service';
 
 @Component({
   selector: 'app-portfolio-editor', imports: [FormsModule, RouterLink, ContentSkeleton, PortfolioShowcase],
@@ -70,8 +70,14 @@ export class PortfolioEditor implements OnInit, OnDestroy {
   }
   protected readonly tab = signal<'studio' | 'photos' | 'preview'>('studio');
   protected readonly tabs = [{ id: 'studio', label: 'Studio details' }, { id: 'photos', label: 'Photographs' }, { id: 'preview', label: 'Preview & publish' }] as const;
+  protected editDetails(model: PortfolioDraft): StudioDetails {
+    return model.details ??= { tagline: '', highlights: [], packages: [], reviews: [] };
+  }
+  protected addHighlight(model: PortfolioDraft) { const d = this.editDetails(model); if (d.highlights.length < 4) d.highlights.push(''); }
+  protected addPackage(model: PortfolioDraft) { const d = this.editDetails(model); if (d.packages.length < 6) d.packages.push({ name: '', price: '', description: '' }); }
+  protected addReview(model: PortfolioDraft) { const d = this.editDetails(model); if (d.reviews.length < 8) d.reviews.push({ author: '', quote: '', context: '' }); }
   protected previewData(model: PortfolioDraft) {
-    return { name: model.name, bio: model.bio, location: model.location, contactEmail: model.contactEmail, coverX: model.coverX ?? 50, coverY: model.coverY ?? 50, layout: model.layout ?? 'justified',
+    return { details: model.details, name: model.name, bio: model.bio, location: model.location, contactEmail: model.contactEmail, coverX: model.coverX ?? 50, coverY: model.coverY ?? 50, layout: model.layout ?? 'justified',
       photos: this.selectedPreviews().flatMap(item => item.image ? [item.image] : []) };
   }
   protected setCoverPosition(position: { x: number; y: number }): void {

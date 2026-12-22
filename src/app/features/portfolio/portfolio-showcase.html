@@ -1,62 +1,155 @@
-<div class="showcase" [class.showcase--preview]="preview()">
-  <header class="showcase-hero" [class.showcase-hero--empty]="!data().photos.length">
-    @if (data().photos[0]; as cover) {
-      <img #coverImage class="hero-image" [style.object-position]="(data().coverX ?? 50) + '% ' + (data().coverY ?? 50) + '%'" [src]="cover.url" alt="" [attr.fetchpriority]="preview() ? 'auto' : 'high'" />
-    @if (editableCover()) {
-      <button type="button" class="cover-drag" aria-label="Adjust cover position. Drag or use arrow keys."
-        (pointerdown)="startCoverDrag($event, coverImage)" (pointermove)="moveCover($event)"
-        (pointerup)="endCoverDrag()" (pointercancel)="endCoverDrag()" (lostpointercapture)="endCoverDrag()" (keydown)="coverKey($event)">
-        <span>Drag to reposition cover</span>
-      </button>
-    }
-    }
-    <div class="hero-content">
-      <p class="kicker"><span></span> Photography studio</p>
-      <h1>{{ data().name || 'Your studio name' }}</h1>
-      @if (data().location) { <p class="hero-location">{{ data().location }}</p> }
-      @if (data().contactEmail) {
-        <a class="enquire" [href]="preview() ? null : 'mailto:' + data().contactEmail" [attr.tabindex]="preview() ? -1 : null">Enquire about a shoot <span aria-hidden="true">↗</span></a>
+<div class="showcase" [class.showcase--preview]="preview()" [class.showcase--compact]="compact()" [class.showcase--dark]="dark()">
+  @if (!compact()) {
+    <header class="studio-header">
+      <div class="header-inner">
+        <a class="studio-brand" [href]="sectionLink('studio-top')"><span class="monogram">{{ initials() }}</span><strong>{{ data().name || 'Photography studio' }}</strong></a>
+        <nav class="desktop-nav" aria-label="Portfolio navigation">
+          <a [href]="sectionLink('work')">Work</a>
+          @if (data().bio) { <a [href]="sectionLink('about')">About</a> }
+          @if (data().details?.packages?.length) { <a [href]="sectionLink('packages')">Packages</a> }
+          @if (data().details?.reviews?.length) { <a [href]="sectionLink('reviews')">Reviews</a> }
+          @if (data().contactEmail) { <a [href]="sectionLink('contact')">Contact</a> }
+        </nav>
+        <div class="header-actions">
+          @if (!preview()) { <button class="icon-button" type="button" (click)="share()" aria-label="Share portfolio" title="Share portfolio">↗</button> }
+          <button class="icon-button" type="button" (click)="dark.set(!dark())" [attr.aria-label]="dark() ? 'Use light theme' : 'Use dark theme'">{{ dark() ? '☀' : '☾' }}</button>
+          @if (data().contactEmail) { <button class="primary-cta desktop-cta" type="button" (click)="openInquiry()">Check availability</button> }
+          <button class="icon-button menu-button" type="button" [attr.aria-expanded]="menuOpen()" (click)="menuOpen.set(!menuOpen())" aria-label="Toggle navigation">☰</button>
+        </div>
+      </div>
+      @if (menuOpen()) {
+        <nav class="mobile-nav" aria-label="Mobile portfolio navigation">
+          <a [href]="sectionLink('work')" (click)="menuOpen.set(false)">Work</a>
+          @if (data().bio) { <a [href]="sectionLink('about')" (click)="menuOpen.set(false)">About</a> }
+          @if (data().details?.packages?.length) { <a [href]="sectionLink('packages')" (click)="menuOpen.set(false)">Packages</a> }
+          @if (data().details?.reviews?.length) { <a [href]="sectionLink('reviews')" (click)="menuOpen.set(false)">Reviews</a> }
+          @if (data().contactEmail) { <a [href]="sectionLink('contact')" (click)="menuOpen.set(false)">Contact</a> }
+        </nav>
       }
-    </div>
-  </header>
-  @if (editableCover() && data().photos.length) {
-    <div class="cover-tools"><span>Cover position · drag the image or use arrow keys</span><button type="button" (click)="resetCover()">Reset</button></div>
+    </header>
   }
-  @if (data().bio) {
-    <section class="about">
-      <p class="kicker">About the studio</p>
-      <div><h2>Meet {{ data().name || 'the photographer' }}</h2><p class="bio">{{ data().bio }}</p></div>
-    </section>
-  }
-  <section class="work" aria-label="Selected photography">
-    <div class="work-heading"><div><p class="kicker">The portfolio</p><h2>Selected work</h2></div><span>{{ data().photos.length }} photographs</span></div>
-    @if (data().photos.length) {
-      <div class="work-scroll" tabindex="0" role="region" aria-label="Selected work photos">
-      <div class="work-grid" [attr.data-layout]="data().layout ?? 'justified'">
-        @for (photo of data().photos; track photo.id; let i = $index) {
-          <button type="button" class="work-photo" (click)="openPhoto(i, $event)" [attr.aria-label]="'View photograph ' + (i + 1)">
-            <img (load)="measurePhoto($event)" [src]="photo.thumbnailUrl || photo.url" [alt]="photo.name || 'Portfolio photograph'" loading="lazy" decoding="async" />
+  <div class="showcase-content" id="studio-top">
+    <section class="showcase-hero" [class.showcase-hero--empty]="!data().photos.length">
+      @if (data().photos[0]; as cover) {
+        <img #coverImage class="hero-image" [style.object-position]="(data().coverX ?? 50) + '% ' + (data().coverY ?? 50) + '%'" [src]="cover.url" alt="" [attr.fetchpriority]="preview() ? 'auto' : 'high'" />
+        @if (editableCover()) {
+          <button type="button" class="cover-drag" aria-label="Adjust cover position. Drag or use arrow keys."
+            (pointerdown)="startCoverDrag($event, coverImage)" (pointermove)="moveCover($event)"
+            (pointerup)="endCoverDrag()" (pointercancel)="endCoverDrag()" (lostpointercapture)="endCoverDrag()" (keydown)="coverKey($event)">
+            <span>Drag to reposition cover</span>
           </button>
         }
+      }
+      <div class="hero-content">
+        <p class="kicker"><span></span> Photography studio</p>
+        <h1>{{ data().name || 'Your studio name' }}</h1>
+        @if (data().details?.tagline) { <p class="hero-tagline">{{ data().details?.tagline }}</p> }
+        @if (data().location) { <p class="hero-location">{{ data().location }}</p> }
+        @if (data().contactEmail) {
+          <div class="hero-actions"><button class="primary-cta" type="button" (click)="openInquiry()">Check availability ↗</button></div>
+        }
       </div>
-      </div>
-    } @else { <p class="empty-work">Selected photographs will appear here.</p> }
-  </section>
-  @if (data().contactEmail) {
-    <section class="contact-strip"><div><p class="kicker">Get in touch</p><h2>Have a celebration in mind?</h2></div>
-      <a class="enquire" [href]="preview() ? null : 'mailto:' + data().contactEmail" [attr.tabindex]="preview() ? -1 : null">Contact the studio ↗</a>
     </section>
-  }
-  <footer>Portfolio shared with <strong>MomentBee</strong></footer>
+    @if (editableCover() && data().photos.length) {
+      <div class="cover-tools"><span>Cover position · drag the image or use arrow keys</span><button type="button" (click)="resetCover()">Reset</button></div>
+    }
+    @if (data().details?.highlights?.length) {
+      <div class="highlights" aria-label="Studio highlights">
+        @for (highlight of data().details?.highlights; track $index) { <div><span aria-hidden="true">✦</span><strong>{{ highlight }}</strong></div> }
+      </div>
+    }
+    @else if (!compact()) {
+      <div class="highlights" aria-label="Studio highlights">
+        <div><span aria-hidden="true">✦</span><strong>{{ data().photos.length }} portfolio photographs</strong></div>
+        @if (data().location) { <div><span aria-hidden="true">⌖</span><strong>{{ data().location }}</strong></div> }
+        <div><span aria-hidden="true">▧</span><strong>MomentBee portfolio</strong></div>
+      </div>
+    }
+    <section class="work content-section" id="work">
+      <p class="kicker">Selected works</p><h2>Selected photography</h2>
+      <div class="gallery-toolbar">
+        <span>{{ data().photos.length }} photographs</span>
+        @if (!compact()) {
+          <div class="layout-switcher" role="group" aria-label="Gallery layout">
+            @for (option of layouts; track option.id) {
+              <button type="button" [class.active]="layout() === option.id" [attr.aria-pressed]="layout() === option.id" (click)="layoutOverride.set(option.id)">{{ option.label }}</button>
+            }
+          </div>
+        }
+      </div>
+      @if (data().photos.length) {
+        <div class="work-scroll" [class.work-scroll--public]="!preview()" [attr.tabindex]="preview() ? 0 : null" role="region" aria-label="Selected work photos">
+          <div class="work-grid" [attr.data-layout]="layout()">
+            @for (photo of data().photos; track photo.id; let i = $index) {
+              <button type="button" class="work-photo" (click)="openPhoto(i, $event)" [attr.aria-label]="'View photograph ' + (i + 1)">
+                <img (load)="measurePhoto($event)" [src]="photo.thumbnailUrl || photo.url" [alt]="photo.name || 'Portfolio photograph'" loading="lazy" decoding="async" />
+              </button>
+            }
+          </div>
+        </div>
+      } @else { <p class="empty-work">Selected photographs will appear here.</p> }
+    </section>
+    @if (data().bio) {
+      <section class="about content-section" id="about">
+        <div><p class="kicker">About the studio</p><h2>Meet {{ data().name || 'the studio' }}</h2><p class="bio">{{ data().bio }}</p></div>
+        @if (data().photos[1]; as portrait) { <img class="about-image" [src]="portrait.thumbnailUrl || portrait.url" alt="" loading="lazy" /> }
+      </section>
+    }
+    @if (data().details?.packages?.length) {
+      <section class="content-section" id="packages">
+        <p class="kicker">Investment</p><h2>Photography packages</h2>
+        <div class="cards">
+          @for (pack of data().details?.packages; track $index) {
+            <article class="detail-card"><h3>{{ pack.name }}</h3>
+              @if (pack.price) { <strong class="price">{{ pack.price }}</strong> }
+              <p>{{ pack.description }}</p>
+              @if (data().contactEmail) { <button type="button" (click)="openInquiry(pack.name)">Enquire ↗</button> }
+            </article>
+          }
+        </div>
+      </section>
+    }
+    @if (data().details?.reviews?.length) {
+      <section class="content-section" id="reviews">
+        <p class="kicker">Client love</p><h2>Client reviews</h2>
+        <div class="cards">
+          @for (review of data().details?.reviews; track $index) {
+            <article class="detail-card"><blockquote>{{ review.quote }}</blockquote><strong>{{ review.author }}</strong>
+              @if (review.context) { <p>{{ review.context }}</p> }
+            </article>
+          }
+        </div>
+      </section>
+    }
+    @if (data().contactEmail) {
+      <section class="contact-strip" id="contact"><div><p class="kicker">Get in touch</p><h2>Have a celebration in mind?</h2></div>
+        <button class="primary-cta" type="button" (click)="openInquiry()">Check availability ↗</button>
+      </section>
+    }
+    <footer>Portfolio shared with <strong>MomentBee</strong></footer>
+  </div>
   @if (activePhoto() !== null) {
     @let index = activePhoto()!;
     <div class="lightbox" (click)="closePhoto()">
       <section class="lightbox-panel" role="dialog" aria-modal="true" aria-label="Portfolio photograph preview" (click)="$event.stopPropagation()">
         <button #closeButton type="button" class="lightbox-close" (click)="closePhoto()" aria-label="Close photo preview">×</button>
-        <img [src]="data().photos[index].url" [alt]="data().photos[index].name || 'Portfolio photograph'" />
-        <div class="lightbox-controls">
-          <button type="button" (click)="step(-1)">← Previous</button><span>{{ index + 1 }} / {{ data().photos.length }}</span><button type="button" (click)="step(1)">Next →</button>
-        </div>
+        @if (data().photos[index]; as photo) { <img [src]="photo.url" [alt]="photo.name || 'Portfolio photograph'" /> }
+        <div class="lightbox-controls"><button type="button" (click)="step(-1)">← Previous</button><span>{{ index + 1 }} / {{ data().photos.length }}</span><button type="button" (click)="step(1)">Next →</button></div>
+      </section>
+    </div>
+  }
+  @if (inquiryOpen()) {
+    <div class="lightbox" (click)="closeInquiry()">
+      <section class="inquiry-panel" role="dialog" aria-modal="true" aria-label="Check availability" (click)="$event.stopPropagation()">
+        <button #inquiryClose type="button" class="inquiry-close" (click)="closeInquiry()" aria-label="Close inquiry">×</button>
+        <p class="kicker">Contact the studio</p><h2>Check availability</h2>
+        @if (preview()) { <p>Enquiries will open an email to the studio on the public page.</p> }
+        <form (submit)="sendInquiry($event, inquiryName.value, inquiryDate.value, inquiryNotes.value)">
+          <label>Your name <input #inquiryName required maxlength="100" /></label>
+          <label>Event date <input #inquiryDate type="date" /></label>
+          <label>Tell us about your event <textarea #inquiryNotes required maxlength="1500" rows="4"></textarea></label>
+          <button class="primary-cta" type="submit" [disabled]="preview()">Open email enquiry</button>
+        </form>
       </section>
     </div>
   }

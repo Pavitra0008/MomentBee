@@ -1,4 +1,1 @@
-:host { display: block; background: #f5f8f8; }
-.public-portfolio { width: min(100%, 82rem); min-height: 60svh; margin: auto; padding: clamp(1rem, 3vw, 2.5rem); }
-.unavailable { padding: 3rem 1rem; text-align: center; }
-.unavailable a { color: #23787b; }
+:host { display: block; } .public-portfolio { min-height: 100svh; } .unavailable { padding: 3rem 1rem; text-align: center; } .unavailable a { color: #23787b; }
