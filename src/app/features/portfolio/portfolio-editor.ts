@@ -1,6 +1,6 @@
 import { PortfolioShowcase } from './portfolio-showcase';
 import { ContentSkeleton } from '../../shared/content-skeleton';
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -10,7 +10,17 @@ import { PortfolioDraft, PortfolioLayout, PortfolioService } from '../../core/po
   selector: 'app-portfolio-editor', imports: [FormsModule, RouterLink, ContentSkeleton, PortfolioShowcase],
   templateUrl: './portfolio-editor.html', styleUrl: './portfolio-editor.scss',
 })
-export class PortfolioEditor implements OnInit {
+export class PortfolioEditor implements OnInit, OnDestroy {
+  private progressTimer?: number;
+  protected readonly uploadProgress = signal<{
+    total: number; completed: number; failed: number; index: number; name: string;
+    percent: number; phase: 'uploading' | 'processing' | 'finished'; remaining: number | null;
+  } | null>(null);
+  ngOnDestroy(): void { if (this.progressTimer !== undefined) window.clearInterval(this.progressTimer); }
+  protected formatRemaining(seconds: number): string {
+    if (seconds < 60) return Math.max(1, Math.ceil(seconds)) + ' sec';
+    return Math.floor(seconds / 60) + ' min ' + Math.ceil(seconds % 60) + ' sec';
+  }
   private readonly api = inject(PortfolioService);
   protected readonly layoutOptions: { id: PortfolioLayout; label: string; description: string }[] = [
     { id: 'justified', label: 'Justified', description: 'Balanced rows' },
@@ -55,21 +65,60 @@ export class PortfolioEditor implements OnInit {
     const input = event.target as HTMLInputElement;
     const files = Array.from(input.files ?? []);
     input.value = '';
-    if (this.uploading()) return;
-    this.uploading.set(true); this.error.set(''); this.message.set('');
+    if (this.uploading() || !files.length) return;
+    this.error.set(''); this.message.set(''); this.uploadProgress.set(null);
+    const valid = files.filter(file => file.size > 0 && file.size <= 10 * 1024 * 1024
+      && ['image/jpeg', 'image/png', 'image/webp'].includes(file.type));
+    if (valid.length !== files.length) this.error.set('Choose JPEG, PNG or WebP images up to 10 MB each.');
+    const available = 30 - (this.draft()?.uploads.length ?? 0);
+    if (valid.length > available) this.error.set('Only ' + Math.max(0, available) + ' more direct uploads fit in your library.');
+    const batch = valid.slice(0, Math.max(0, available));
+    if (!batch.length) return;
+    this.uploading.set(true);
+    let completed = 0, failed = 0, duration = 0;
     try {
-      for (const file of files) {
-        if (file.size > 10 * 1024 * 1024 || !['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-          this.error.set('Choose JPEG, PNG or WebP images up to 10 MB.'); continue;
+      for (let index = 0; index < batch.length; index++) {
+        const file = batch[index], started = performance.now();
+        let fraction = 0, processing = false;
+        const refresh = () => {
+          const elapsed = (performance.now() - started) / 1000;
+          const average = index > 0 ? duration / index : null;
+          // Processing time varies by image, so only show an estimate after a measured file.
+          const remaining = average === null || elapsed > average ? null
+            : Math.max(0, average - elapsed) + average * (batch.length - index - 1);
+          this.uploadProgress.set({ total: batch.length, completed, failed, index: index + 1,
+            name: file.name, percent: Math.min(99, Math.floor((index + fraction) * 100 / batch.length)),
+            phase: processing ? 'processing' : 'uploading', remaining });
+        };
+        refresh();
+        this.progressTimer = window.setInterval(refresh, 500);
+        try {
+          const image = await this.api.upload(file, (loaded, total) => {
+            const ratio = total > 0 ? Math.min(1, loaded / total) : 0;
+            fraction = ratio * .9;
+            processing = ratio >= 1;
+            refresh();
+          });
+          completed++;
+          this.draft.update(draft => draft ? { ...draft, uploads: [...draft.uploads, image] } : draft);
+          if (this.selected().length < 30) this.selected.update(ids => [...ids, image.id]);
+        } catch (error) {
+          failed++;
+          this.error.set(this.errorText(error));
+        } finally {
+          duration += (performance.now() - started) / 1000;
+          if (this.progressTimer !== undefined) window.clearInterval(this.progressTimer);
+          this.progressTimer = undefined;
         }
-        if ((this.draft()?.uploads.length ?? 0) >= 30) { this.error.set('Direct upload library is full.'); break; }
-        const image = await this.api.upload(file);
-        this.draft.update(draft => draft ? { ...draft, uploads: [...draft.uploads, image] } : draft);
-        if (this.selected().length < 30) this.selected.update(ids => [...ids, image.id]);
       }
-      this.message.set('Images uploaded. Save your portfolio to update the public selection.');
-    } catch (error) { this.error.set(this.errorText(error)); }
-    finally { this.uploading.set(false); }
+      this.uploadProgress.set({ total: batch.length, completed, failed, index: batch.length,
+        name: '', percent: 100, phase: 'finished', remaining: 0 });
+      if (completed) this.message.set(completed + ' photo' + (completed === 1 ? '' : 's') + ' uploaded. Save your portfolio to update the public selection.');
+    } finally {
+      if (this.progressTimer !== undefined) window.clearInterval(this.progressTimer);
+      this.progressTimer = undefined;
+      this.uploading.set(false);
+    }
   }
   protected async deleteUpload(id: string) {
     if (this.selected().includes(id)) { this.error.set('Remove the photo from your selection and save first.'); return; }
@@ -89,7 +138,7 @@ export class PortfolioEditor implements OnInit {
   protected remove(id: string) { this.selected.update(ids => ids.filter(x => x !== id)); }
   protected async save(published: boolean) {
     const draft = this.draft();
-    if (!draft || this.busy()) return;
+    if (!draft || this.busy() || this.uploading()) return;
     this.error.set(''); this.message.set(''); this.busy.set(true);
     const updated = { ...draft, published, photoIds: this.selected() };
     try {

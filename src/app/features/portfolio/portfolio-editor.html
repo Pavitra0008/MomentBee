@@ -57,6 +57,20 @@
         <span>JPEG, PNG or WebP · up to 10 MB each</span>
         <input type="file" accept="image/jpeg,image/png,image/webp" multiple [disabled]="uploading()" (change)="uploadFiles($event)" />
       </label>
+      @if (uploadProgress(); as progress) {
+        <div class="upload-progress" role="status" aria-live="polite">
+          <div class="upload-progress__heading">
+            <strong>{{ progress.phase === 'finished' ? 'Upload complete' : progress.phase === 'processing' ? 'Processing photo' : 'Uploading photos' }}</strong>
+            <span>{{ progress.percent }}%</span>
+          </div>
+          <progress max="100" [value]="progress.percent" aria-label="Portfolio upload progress"></progress>
+          <p>{{ progress.completed }} of {{ progress.total }} uploaded@if (progress.failed) { · {{ progress.failed }} failed }</p>
+          @if (progress.phase !== 'finished') {
+            <p class="upload-progress__file">{{ progress.index }} / {{ progress.total }} · {{ progress.name }}</p>
+            <p>{{ progress.remaining !== null ? 'About ' + formatRemaining(progress.remaining) + ' remaining' : 'Estimating time remaining…' }}</p>
+          }
+        </div>
+      }
       @if (draft()?.uploads?.length) {
         <h3>Direct uploads</h3>
         <div class="photo-grid">
@@ -100,10 +114,10 @@
       <h2>Publish portfolio</h2>
       <p>{{ model.published ? 'Your portfolio is public.' : 'Your portfolio is private until you publish it.' }}</p>
       <div class="actions">
-        @if (!model.published) { <button type="button" [disabled]="busy()" (click)="save(false)">Save draft</button> }
-        <button class="primary" type="button" [disabled]="busy()" (click)="save(true)">{{ model.published ? 'Save published changes' : 'Publish portfolio' }}</button>
+        @if (!model.published) { <button type="button" [disabled]="busy() || uploading()" (click)="save(false)">Save draft</button> }
+        <button class="primary" type="button" [disabled]="busy() || uploading()" (click)="save(true)">{{ model.published ? 'Save published changes' : 'Publish portfolio' }}</button>
         @if (model.published) {
-          <button type="button" [disabled]="busy()" (click)="save(false)">Unpublish</button>
+          <button type="button" [disabled]="busy() || uploading()" (click)="save(false)">Unpublish</button>
           <a [routerLink]="['/p', model.id]" target="_blank" rel="noopener">View public page ↗</a>
           <button type="button" (click)="copyLink(model.id)">Copy link</button>
         }
