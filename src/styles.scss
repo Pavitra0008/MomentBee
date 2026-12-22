@@ -493,3 +493,10 @@ app-root, app-site-layout { min-width: 0; }
 .feedback-toast--error { background: #87352d; }
 .feedback-toast button { border: 0; background: transparent; color: inherit; font-size: 1.3rem; cursor: pointer; }
 .event-filters button, .navigation > a { transition: background-color 160ms ease, color 160ms ease; }
+/* Stack notifications above dialogs while keeping the page usable. */
+.toast-stack { position: fixed; z-index: 1500; right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom)); display: grid; gap: .6rem; width: min(25rem, calc(100vw - 2rem)); pointer-events: none; }
+.toast-stack .feedback-toast { position: static; max-width: none; width: 100%; pointer-events: auto; }
+.feedback-toast--info { background: #285778; }
+.toast-icon { display: grid; place-items: center; flex: 0 0 1.45rem; height: 1.45rem; border: 1px solid #ffffff9c; border-radius: 50%; font-size: .85rem; font-weight: 750; }
+.feedback-toast > span:nth-child(2) { flex: 1; overflow-wrap: anywhere; }
+.feedback-toast button:focus-visible { outline: 2px solid white; outline-offset: 2px; }
