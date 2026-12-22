@@ -1,3 +1,4 @@
+import { PortfolioShowcase } from './portfolio-showcase';
 import { ContentSkeleton } from '../../shared/content-skeleton';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -6,11 +7,17 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { PortfolioDraft, PortfolioImage, PortfolioService } from '../../core/portfolio/portfolio.service';
 
 @Component({
-  selector: 'app-portfolio-editor', imports: [FormsModule, RouterLink, ContentSkeleton],
+  selector: 'app-portfolio-editor', imports: [FormsModule, RouterLink, ContentSkeleton, PortfolioShowcase],
   templateUrl: './portfolio-editor.html', styleUrl: './portfolio-editor.scss',
 })
 export class PortfolioEditor implements OnInit {
   private readonly api = inject(PortfolioService);
+  protected readonly tab = signal<'studio' | 'photos' | 'preview'>('studio');
+  protected readonly tabs = [{ id: 'studio', label: 'Studio details' }, { id: 'photos', label: 'Photographs' }, { id: 'preview', label: 'Preview & publish' }] as const;
+  protected previewData(model: PortfolioDraft) {
+    return { name: model.name, bio: model.bio, location: model.location, contactEmail: model.contactEmail,
+      photos: this.selectedPreviews().flatMap(item => item.image ? [item.image] : []) };
+  }
   protected readonly draft = signal<PortfolioDraft | null>(null);
   protected readonly photos = signal<PortfolioImage[]>([]);
   protected readonly selected = signal<string[]>([]);

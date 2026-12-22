@@ -1,0 +1,46 @@
+:host { display: block; min-width: 0; container-type: inline-size; }
+.showcase { --ink: #25343b; --muted: #62757a; --accent: #23787b; color: var(--ink); background: #f5f8f8; overflow-wrap: anywhere; }
+.showcase-hero { position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: end; min-height: clamp(22rem, 54cqw, 39rem); border-radius: 1rem; background: #275b60; color: white; }
+.hero-image, .showcase-hero::after { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+.hero-image { object-fit: cover; }
+.showcase-hero::after { content: ''; background: linear-gradient(0deg, #112a31e8, #112a3110 85%); }
+.showcase-hero--empty { background: radial-gradient(ellipse at 75% 15%, #76a8a9, #275b60 65%); }
+.hero-content { padding: clamp(1.5rem, 5cqw, 4rem); }
+.kicker { margin: 0 0 .55rem; font-size: .72rem; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+.hero-content .kicker { color: #c4efea; display: flex; align-items: center; gap: .5rem; }
+.hero-content .kicker span { width: 1.5rem; height: 2px; background: currentColor; }
+h1, h2, p { margin: 0; }
+h1 { font-size: clamp(2.5rem, 7cqw, 6rem); line-height: 1.02; letter-spacing: -.06em; }
+h2 { font-size: clamp(1.6rem, 4cqw, 3rem); line-height: 1.12; letter-spacing: -.045em; }
+.hero-location { margin-top: .6rem; color: #e0eeee; }
+.enquire { display: inline-flex; align-items: center; gap: .55rem; margin-top: 1rem; padding: .75rem 1rem; border-radius: .65rem; background: #d5f1ec; color: #173f43; text-decoration: none; font-weight: 700; font-size: .88rem; }
+.about, .work, .contact-strip { padding: clamp(1.5rem, 4cqw, 3.5rem) 0; }
+.about { display: grid; grid-template-columns: 1fr 2fr; gap: 1rem; border-bottom: 1px solid #d2dfe0; }
+.bio { white-space: pre-line; line-height: 1.7; color: var(--muted); margin-top: .8rem; max-width: 68ch; }
+.work-heading, .contact-strip { display: flex; justify-content: space-between; align-items: end; gap: 1rem; flex-wrap: wrap; }
+.work-heading > span, footer, .empty-work { color: var(--muted); font-size: .85rem; }
+.work-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; margin-top: 1.25rem; }
+.work-photo { padding: 0; border: 0; border-radius: .75rem; overflow: hidden; background: #dce8e8; cursor: zoom-in; }
+.work-photo img { display: block; width: 100%; aspect-ratio: 1.2; object-fit: cover; transition: transform .2s ease; }
+.work-photo:hover img { transform: scale(1.035); }
+.contact-strip { padding: 1.5rem; border-radius: .9rem; background: #e0eeee; }
+footer { padding: 1.5rem 0; }
+.lightbox { position: fixed; inset: 0; z-index: 1100; display: grid; place-items: center; padding: 1rem; background: #102329dc; }
+.lightbox-panel { position: relative; max-width: min(64rem, 100%); width: 100%; padding: .75rem; background: #18343b; border-radius: 1rem; color: white; }
+.lightbox-panel img { width: 100%; max-height: 75svh; object-fit: contain; display: block; }
+.lightbox-close, .lightbox-controls button { border: 1px solid #ffffff70; border-radius: .6rem; background: #18343b; color: white; padding: .5rem .8rem; cursor: pointer; }
+.lightbox-close { position: absolute; top: .8rem; right: .8rem; font-size: 1.3rem; }
+.lightbox-controls { display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin-top: .6rem; }
+button:focus-visible, a:focus-visible { outline: 3px solid #35a4a5; outline-offset: 3px; }
+@container (max-width: 550px) {
+  .showcase-hero { min-height: 17rem; }
+  .about { grid-template-columns: 1fr; }
+  .work-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+  .hero-content { padding: 1.2rem; }
+}
+.showcase--preview .showcase-hero { min-height: 15rem; }
+.showcase--preview h1 { font-size: clamp(1.8rem, 7cqw, 3rem); }
+.showcase--preview h2 { font-size: 1.35rem; }
+.showcase--preview .about, .showcase--preview .work { padding: 1rem .25rem; }
+.showcase--preview .contact-strip, .showcase--preview footer { display: none; }
+@media (prefers-reduced-motion: reduce) { .work-photo img { transition: none; } }

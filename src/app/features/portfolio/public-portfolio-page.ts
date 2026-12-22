@@ -1,9 +1,11 @@
+import { PortfolioShowcase } from './portfolio-showcase';
+import { ContentSkeleton } from '../../shared/content-skeleton';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { PortfolioService, PublicPortfolio } from '../../core/portfolio/portfolio.service';
 
 @Component({
-  selector: 'app-public-portfolio', imports: [RouterLink],
+  selector: 'app-public-portfolio', imports: [RouterLink, PortfolioShowcase, ContentSkeleton],
   templateUrl: './public-portfolio-page.html', styleUrl: './public-portfolio-page.scss',
 })
 export class PublicPortfolioPage implements OnInit {

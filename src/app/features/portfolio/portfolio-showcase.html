@@ -1,0 +1,51 @@
+<div class="showcase" [class.showcase--preview]="preview()">
+  <header class="showcase-hero" [class.showcase-hero--empty]="!data().photos.length">
+    @if (data().photos[0]; as cover) {
+      <img class="hero-image" [src]="cover.url" alt="" [attr.fetchpriority]="preview() ? 'auto' : 'high'" />
+    }
+    <div class="hero-content">
+      <p class="kicker"><span></span> Photography studio</p>
+      <h1>{{ data().name || 'Your studio name' }}</h1>
+      @if (data().location) { <p class="hero-location">{{ data().location }}</p> }
+      @if (data().contactEmail) {
+        <a class="enquire" [href]="preview() ? null : 'mailto:' + data().contactEmail" [attr.tabindex]="preview() ? -1 : null">Enquire about a shoot <span aria-hidden="true">↗</span></a>
+      }
+    </div>
+  </header>
+  @if (data().bio) {
+    <section class="about">
+      <p class="kicker">About the studio</p>
+      <div><h2>Meet {{ data().name || 'the photographer' }}</h2><p class="bio">{{ data().bio }}</p></div>
+    </section>
+  }
+  <section class="work" aria-label="Selected photography">
+    <div class="work-heading"><div><p class="kicker">The portfolio</p><h2>Selected work</h2></div><span>{{ data().photos.length }} photographs</span></div>
+    @if (data().photos.length) {
+      <div class="work-grid">
+        @for (photo of data().photos; track photo.id; let i = $index) {
+          <button type="button" class="work-photo" (click)="openPhoto(i, $event)" [attr.aria-label]="'View photograph ' + (i + 1)">
+            <img [src]="photo.thumbnailUrl || photo.url" [alt]="photo.name || 'Portfolio photograph'" loading="lazy" decoding="async" />
+          </button>
+        }
+      </div>
+    } @else { <p class="empty-work">Selected photographs will appear here.</p> }
+  </section>
+  @if (data().contactEmail) {
+    <section class="contact-strip"><div><p class="kicker">Get in touch</p><h2>Have a celebration in mind?</h2></div>
+      <a class="enquire" [href]="preview() ? null : 'mailto:' + data().contactEmail" [attr.tabindex]="preview() ? -1 : null">Contact the studio ↗</a>
+    </section>
+  }
+  <footer>Portfolio shared with <strong>MomentBee</strong></footer>
+  @if (activePhoto() !== null) {
+    @let index = activePhoto()!;
+    <div class="lightbox" (click)="closePhoto()">
+      <section class="lightbox-panel" role="dialog" aria-modal="true" aria-label="Portfolio photograph preview" (click)="$event.stopPropagation()">
+        <button #closeButton type="button" class="lightbox-close" (click)="closePhoto()" aria-label="Close photo preview">×</button>
+        <img [src]="data().photos[index].url" [alt]="data().photos[index].name || 'Portfolio photograph'" />
+        <div class="lightbox-controls">
+          <button type="button" (click)="step(-1)">← Previous</button><span>{{ index + 1 }} / {{ data().photos.length }}</span><button type="button" (click)="step(1)">Next →</button>
+        </div>
+      </section>
+    </div>
+  }
+</div>

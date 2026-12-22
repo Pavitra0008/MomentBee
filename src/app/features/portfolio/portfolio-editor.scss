@@ -31,3 +31,27 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .upload-area input { max-width: 100%; font-size: .85rem; }
 .preview-cover { width: 100%; max-height: 22rem; object-fit: cover; border-radius: .8rem; }
 .portfolio-preview { overflow-wrap: anywhere; }
+.editor-heading, .preview-bar { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; }
+.editor-heading > div > p:last-child { color: #617577; margin: .5rem 0; }
+.publish-badge { display: inline-flex; align-items: center; gap: .45rem; border: 1px solid #c8d6d7; border-radius: 2rem; padding: .45rem .7rem; font-size: .8rem; font-weight: 700; }
+.publish-badge i { width: .5rem; height: .5rem; border-radius: 50%; background: #829497; }
+.publish-badge--live i { background: #24976b; }
+.editor-tabs { display: flex; gap: .4rem; flex-wrap: wrap; margin: 1.4rem 0 .5rem; border-bottom: 1px solid #cbdadb; padding-bottom: .65rem; }
+.editor-tabs button { display: inline-flex; align-items: center; gap: .45rem; border-color: transparent; font-size: .85rem; font-weight: 650; }
+.editor-tabs button span { display: grid; place-items: center; width: 1.4rem; height: 1.4rem; border-radius: 50%; background: #e1ebec; color: #426267; }
+.editor-tabs button.active { background: #dcefee; color: #185f63; border-color: #a8cbcc; }
+.editor-layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 1.25rem; align-items: start; }
+.editor-fields { min-width: 0; }
+.preview-aside, .full-preview { min-width: 0; border: 1px solid #cbdadb; border-radius: 1rem; padding: 1rem; background: var(--surface, #fffdfa); }
+.preview-aside { position: sticky; top: 5.5rem; margin-top: 1.3rem; max-height: calc(100svh - 6.5rem); overflow: auto; }
+.full-preview { margin: 1.3rem 0; }
+.preview-bar { margin-bottom: 1rem; }
+.preview-bar h2 { margin: 0; font-size: 1.2rem; }
+.preview-bar .eyebrow { margin: 0 0 .25rem; }
+.preview-bar button { font-size: .8rem; }
+.editor-fields > .actions { margin-top: 1rem; }
+.photo-grid { max-height: 30rem; overflow-y: auto; padding: .2rem; }
+@media (max-width: 850px) {
+  .editor-layout { grid-template-columns: minmax(0, 1fr); }
+  .preview-aside { position: static; max-height: none; margin-top: 0; }
+}
