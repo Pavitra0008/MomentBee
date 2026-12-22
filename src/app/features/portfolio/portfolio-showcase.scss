@@ -68,3 +68,9 @@ button:focus-visible, a:focus-visible { outline: 3px solid #35a4a5; outline-offs
   [data-layout="justified"] .work-photo { flex-basis: calc(var(--ratio, 1.4) * 6rem); }
   .work-grid[data-layout="masonry"] { columns: 2; }
 }
+
+/* Keep the page scroll available when the gallery reaches either edge. */
+.work-scroll { max-height: min(70svh, 42rem); overflow-y: auto; overflow-x: hidden; overscroll-behavior-y: auto; scrollbar-gutter: stable; padding: .25rem .35rem .35rem .25rem; margin-top: 1rem; border-radius: .65rem; }
+.work-scroll .work-grid { margin-top: 0; }
+.work-scroll:focus-visible { outline: 2px solid #23787b; outline-offset: 2px; }
+.showcase--preview .work-scroll { max-height: min(55svh, 28rem); }
