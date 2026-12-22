@@ -1,3 +1,4 @@
+import { FeedbackService } from '../../shared/feedback.service';
 import { PortfolioShowcase } from './portfolio-showcase';
 import { ContentSkeleton } from '../../shared/content-skeleton';
 import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
@@ -53,6 +54,10 @@ export class PortfolioEditor implements OnInit, OnDestroy {
     if (seconds < 60) return Math.max(1, Math.ceil(seconds)) + ' sec';
     return Math.floor(seconds / 60) + ' min ' + Math.ceil(seconds % 60) + ' sec';
   }
+  private readonly feedback = inject(FeedbackService);
+  // Hide removed pictures immediately while preserving enough state to restore them.
+  private readonly removedPictures = signal<Set<string>>(new Set());
+  private readonly pendingDeletes = new Map<string, { index: number; selected: boolean }>();
   private readonly api = inject(PortfolioService);
   protected readonly layoutOptions: { id: PortfolioLayout; label: string; description: string }[] = [
     { id: 'justified', label: 'Justified', description: 'Balanced rows' },
@@ -84,7 +89,7 @@ export class PortfolioEditor implements OnInit, OnDestroy {
     const images = new Map<string, PortfolioImage>();
     for (const item of this.selectedPreviews()) if (item.image) images.set(item.id, item.image);
     for (const photo of this.libraryPhotos()) if (!images.has(photo.id)) images.set(photo.id, photo);
-    return [...images.values()];
+    return [...images.values()].filter(photo => !this.removedPictures().has(photo.id));
   });
   protected readonly busy = signal(false);
   protected readonly message = signal('');
@@ -184,18 +189,47 @@ export class PortfolioEditor implements OnInit, OnDestroy {
     }
   }
 
+  private hidePicture(id: string): void {
+    this.removedPictures.update(ids => new Set([...ids, id]));
+  }
+  private restorePicture(id: string, index: number, wasSelected: boolean): void {
+    this.removedPictures.update(ids => { const next = new Set(ids); next.delete(id); return next; });
+    if (wasSelected && !this.selected().includes(id)) {
+      this.selected.update(ids => { const next = [...ids]; next.splice(Math.min(index, next.length), 0, id); return next; });
+    }
+    void this.persistStaging();
+  }
   protected async deleteUpload(id: string) {
-    if (this.busy()) return;
+    if (this.busy() || this.removedPictures().has(id)) return;
     if (this.localFiles().some(item => item.id === id)) {
       this.selected.update(ids => ids.filter(value => value !== id));
       this.dropLocal(id); await this.persistStaging(); return;
     }
-    if (this.selected().includes(id)) { this.error.set('Remove the photo from your selection and save first.'); return; }
+    const index = this.selected().indexOf(id);
+    const wasSelected = index >= 0;
+    const persisted = this.draft()?.photoIds.includes(id) ?? false;
+    this.hidePicture(id);
+    this.selected.update(ids => ids.filter(value => value !== id));
+    // Published/saved selections must be detached by saving before storage can delete them.
+    if (!this.draft()?.uploads.some(photo => photo.id === id)) {
+      this.pendingDeletes.set(id, { index, selected: false });
+      return;
+    }
+    if (persisted) {
+      this.pendingDeletes.set(id, { index, selected: wasSelected });
+      return;
+    }
+    await this.finishDelete(id, index, wasSelected);
+  }
+  private async finishDelete(id: string, index: number, wasSelected: boolean): Promise<void> {
     try {
       await this.api.deleteUpload(id);
       this.draft.update(draft => draft ? { ...draft, uploads: draft.uploads.filter(x => x.id !== id) } : draft);
-      this.message.set('Upload removed.');
-    } catch (error) { this.error.set(this.errorText(error)); }
+      this.removedPictures.update(ids => { const next = new Set(ids); next.delete(id); return next; });
+    } catch (error) {
+      this.restorePicture(id, index, wasSelected);
+      this.feedback.show('Photo could not be removed. It has been restored. Please try again.', 'error');
+    }
   }
   protected toggle(id: string) {
     if (this.busy()) return;
@@ -216,7 +250,17 @@ export class PortfolioEditor implements OnInit, OnDestroy {
       if (!draft) return;
       const updated = { ...draft, published, photoIds: this.selected() };
       await this.api.save(updated);
-      this.draft.set(updated);
+      this.draft.set({ ...updated, photos: updated.photos.filter(photo => updated.photoIds.includes(photo.id)) });
+      // Saving detaches previously published photos; delete their uploads afterward.
+      const deletions = [...this.pendingDeletes.entries()];
+      this.pendingDeletes.clear();
+      for (const [id, state] of deletions) {
+        if (updated.uploads.some(photo => photo.id === id)) {
+          void this.finishDelete(id, state.index, false);
+        } else {
+          this.removedPictures.update(ids => { const next = new Set(ids); next.delete(id); return next; });
+        }
+      }
       await this.persistStaging(false);
       this.message.set(published ? 'Portfolio published.' : 'Draft saved. Your portfolio is private.');
     } catch (error) { this.error.set(this.errorText(error)); }

@@ -86,17 +86,10 @@
               @if (selected().includes(photo.id) && selected()[0] !== photo.id) {
                 <button type="button" class="cover-action" [disabled]="busy()" (click)="makeCover(photo.id)">Make cover</button>
               }
-              @if (photo.id.startsWith('local-') || !selected().includes(photo.id)) {
-                <button type="button" class="remove-upload" [disabled]="busy()" (click)="deleteUpload(photo.id)"
-                  [attr.aria-label]="'Remove ' + (photo.name || 'picture')" title="Remove picture">
-                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-                </button>
-              } @else {
-                <button type="button" class="remove-upload" [disabled]="busy()" (click)="remove(photo.id)"
-                  [attr.aria-label]="'Remove ' + (photo.name || 'picture') + ' from portfolio'" title="Remove from portfolio">
-                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-                </button>
-              }
+              <button type="button" class="remove-upload" [disabled]="busy()" (click)="deleteUpload(photo.id)"
+                [attr.aria-label]="'Remove ' + (photo.name || 'picture')" title="Remove picture">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              </button>
             </div>
           }
         </div>
