@@ -4,7 +4,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
-import { PortfolioDraft, PortfolioImage, PortfolioService } from '../../core/portfolio/portfolio.service';
+import { PortfolioDraft, PortfolioService } from '../../core/portfolio/portfolio.service';
 
 @Component({
   selector: 'app-portfolio-editor', imports: [FormsModule, RouterLink, ContentSkeleton, PortfolioShowcase],
@@ -22,17 +22,13 @@ export class PortfolioEditor implements OnInit {
     this.draft.update(model => model ? { ...model, coverX: position.x, coverY: position.y } : model);
   }
   protected readonly draft = signal<PortfolioDraft | null>(null);
-  protected readonly photos = signal<PortfolioImage[]>([]);
   protected readonly selected = signal<string[]>([]);
   protected readonly uploading = signal(false);
   protected readonly selectedPreviews = computed(() => {
-    const images = new Map([...(this.draft()?.photos ?? []), ...(this.draft()?.uploads ?? []), ...this.photos()].map(photo => [photo.id, photo]));
+    const images = new Map([...(this.draft()?.photos ?? []), ...(this.draft()?.uploads ?? [])].map(photo => [photo.id, photo]));
     return this.selected().map(id => ({ id, image: images.get(id) }));
   });
-  protected readonly page = signal(0);
-  protected readonly hasMore = signal(false);
   protected readonly busy = signal(false);
-  protected readonly photoBusy = signal(false);
   protected readonly message = signal('');
   protected readonly error = signal('');
   protected readonly origin = window.location.origin;
@@ -43,19 +39,8 @@ export class PortfolioEditor implements OnInit {
     try {
       const draft = await this.api.mine();
       this.draft.set(draft); this.selected.set(draft.photoIds);
-      await this.loadPhotos();
     } catch (error) { this.error.set(this.errorText(error)); }
     finally { this.busy.set(false); }
-  }
-  protected async loadPhotos() {
-    if (this.photoBusy()) return;
-    this.photoBusy.set(true);
-    try {
-      const result = await this.api.photos(this.page());
-      this.photos.update(existing => [...existing, ...result.items]);
-      this.hasMore.set(result.hasMore);
-    } catch (error) { this.error.set(this.errorText(error)); }
-    finally { this.photoBusy.set(false); }
   }
   protected async uploadFiles(event: Event) {
     const input = event.target as HTMLInputElement;
@@ -85,7 +70,6 @@ export class PortfolioEditor implements OnInit {
       this.message.set('Upload removed.');
     } catch (error) { this.error.set(this.errorText(error)); }
   }
-  protected async more() { this.page.update(n => n + 1); await this.loadPhotos(); }
   protected toggle(id: string) {
     const selected = this.selected();
     if (selected.includes(id)) this.selected.set(selected.filter(x => x !== id));
