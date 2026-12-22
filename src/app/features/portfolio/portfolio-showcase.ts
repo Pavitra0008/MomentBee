@@ -1,5 +1,5 @@
 import { Component, ElementRef, HostListener, ViewChild, input, output, signal } from '@angular/core';
-import { PortfolioImage } from '../../core/portfolio/portfolio.service';
+import { PortfolioImage, PortfolioLayout } from '../../core/portfolio/portfolio.service';
 
 export interface ShowcaseData {
   name: string;
@@ -9,6 +9,7 @@ export interface ShowcaseData {
   photos: PortfolioImage[];
   coverX?: number;
   coverY?: number;
+  layout?: PortfolioLayout;
 }
 
 @Component({
@@ -52,6 +53,10 @@ export class PortfolioShowcase {
     this.coverPositionChange.emit({ x: clamp((this.data().coverX ?? 50) + delta[0]), y: clamp((this.data().coverY ?? 50) + delta[1]) });
   }
   protected resetCover(): void { this.coverPositionChange.emit({ x: 50, y: 50 }); }
+  protected measurePhoto(event: Event): void {
+    const image = event.target as HTMLImageElement;
+    if (image.naturalWidth && image.naturalHeight) image.closest<HTMLElement>('.work-photo')?.style.setProperty('--ratio', String(Math.max(.5, Math.min(2.5, image.naturalWidth / image.naturalHeight))));
+  }
   protected readonly activePhoto = signal<number | null>(null);
   @ViewChild('closeButton') private closeButton?: ElementRef<HTMLButtonElement>;
   private opener: HTMLElement | null = null;

@@ -31,10 +31,10 @@
   <section class="work" aria-label="Selected photography">
     <div class="work-heading"><div><p class="kicker">The portfolio</p><h2>Selected work</h2></div><span>{{ data().photos.length }} photographs</span></div>
     @if (data().photos.length) {
-      <div class="work-grid">
+      <div class="work-grid" [attr.data-layout]="data().layout ?? 'justified'">
         @for (photo of data().photos; track photo.id; let i = $index) {
           <button type="button" class="work-photo" (click)="openPhoto(i, $event)" [attr.aria-label]="'View photograph ' + (i + 1)">
-            <img [src]="photo.thumbnailUrl || photo.url" [alt]="photo.name || 'Portfolio photograph'" loading="lazy" decoding="async" />
+            <img (load)="measurePhoto($event)" [src]="photo.thumbnailUrl || photo.url" [alt]="photo.name || 'Portfolio photograph'" loading="lazy" decoding="async" />
           </button>
         }
       </div>

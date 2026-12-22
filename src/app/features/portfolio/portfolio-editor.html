@@ -14,6 +14,19 @@
         <button type="button" [class.active]="tab() === item.id" [attr.aria-current]="tab() === item.id ? 'page' : null" (click)="tab.set(item.id)"><span>{{ i + 1 }}</span>{{ item.label }}</button>
       }
     </nav>
+    @if (tab() !== 'studio') {
+      <section class="layout-picker" aria-labelledby="portfolio-layout-title">
+        <div><p class="eyebrow">Client view</p><h2 id="portfolio-layout-title">Photo layout</h2><p class="hint">Choose how your photographs appear on the public portfolio.</p></div>
+        <div class="layout-choices" role="group" aria-label="Portfolio photo layouts">
+          @for (option of layoutOptions; track option.id) {
+            <button type="button" [class.active]="(model.layout ?? 'justified') === option.id" [attr.aria-pressed]="(model.layout ?? 'justified') === option.id" (click)="setLayout(option.id)">
+              <span class="layout-illustration" [attr.data-layout]="option.id" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+              <strong>{{ option.label }}</strong><small>{{ option.description }}</small>
+            </button>
+          }
+        </div>
+      </section>
+    }
     @if (tab() === 'preview') {
       <section class="full-preview" aria-label="Portfolio preview">
         <div class="preview-bar"><div><p class="eyebrow">Client experience</p><h2>Portfolio preview</h2></div><button type="button" (click)="tab.set('studio')">Back to editing</button></div>
