@@ -1,4 +1,4 @@
-import { Component, ElementRef, HostListener, ViewChild, input, signal } from '@angular/core';
+import { Component, ElementRef, HostListener, ViewChild, input, output, signal } from '@angular/core';
 import { PortfolioImage } from '../../core/portfolio/portfolio.service';
 
 export interface ShowcaseData {
@@ -7,6 +7,8 @@ export interface ShowcaseData {
   location: string | null;
   contactEmail: string | null;
   photos: PortfolioImage[];
+  coverX?: number;
+  coverY?: number;
 }
 
 @Component({
@@ -17,6 +19,39 @@ export interface ShowcaseData {
 export class PortfolioShowcase {
   readonly data = input.required<ShowcaseData>();
   readonly preview = input(false);
+  readonly editableCover = input(false);
+  readonly coverPositionChange = output<{ x: number; y: number }>();
+  private drag: { pointerId: number; x: number; y: number; startX: number; startY: number; overflowX: number; overflowY: number } | null = null;
+  protected startCoverDrag(event: PointerEvent, image: HTMLImageElement): void {
+    if (!this.editableCover() || !image.naturalWidth || event.button !== 0) return;
+    const rect = image.getBoundingClientRect();
+    const scale = Math.max(rect.width / image.naturalWidth, rect.height / image.naturalHeight);
+    this.drag = { pointerId: event.pointerId, x: event.clientX, y: event.clientY,
+      startX: this.data().coverX ?? 50, startY: this.data().coverY ?? 50,
+      overflowX: Math.max(0, image.naturalWidth * scale - rect.width),
+      overflowY: Math.max(0, image.naturalHeight * scale - rect.height) };
+    (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+    event.preventDefault();
+  }
+  protected moveCover(event: PointerEvent): void {
+    const drag = this.drag;
+    if (!drag || event.pointerId !== drag.pointerId) return;
+    const clamp = (n: number) => Math.round(Math.max(0, Math.min(100, n)));
+    this.coverPositionChange.emit({
+      x: drag.overflowX > 1 ? clamp(drag.startX - (event.clientX - drag.x) * 100 / drag.overflowX) : drag.startX,
+      y: drag.overflowY > 1 ? clamp(drag.startY - (event.clientY - drag.y) * 100 / drag.overflowY) : drag.startY,
+    });
+  }
+  protected endCoverDrag(): void { this.drag = null; }
+  protected coverKey(event: KeyboardEvent): void {
+    const directions: Record<string, [number, number]> = { ArrowLeft: [-5, 0], ArrowRight: [5, 0], ArrowUp: [0, -5], ArrowDown: [0, 5] };
+    const delta = directions[event.key];
+    if (!delta) return;
+    event.preventDefault();
+    const clamp = (n: number) => Math.max(0, Math.min(100, n));
+    this.coverPositionChange.emit({ x: clamp((this.data().coverX ?? 50) + delta[0]), y: clamp((this.data().coverY ?? 50) + delta[1]) });
+  }
+  protected resetCover(): void { this.coverPositionChange.emit({ x: 50, y: 50 }); }
   protected readonly activePhoto = signal<number | null>(null);
   @ViewChild('closeButton') private closeButton?: ElementRef<HTMLButtonElement>;
   private opener: HTMLElement | null = null;

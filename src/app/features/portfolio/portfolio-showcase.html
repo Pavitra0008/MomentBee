@@ -1,7 +1,14 @@
 <div class="showcase" [class.showcase--preview]="preview()">
   <header class="showcase-hero" [class.showcase-hero--empty]="!data().photos.length">
     @if (data().photos[0]; as cover) {
-      <img class="hero-image" [src]="cover.url" alt="" [attr.fetchpriority]="preview() ? 'auto' : 'high'" />
+      <img #coverImage class="hero-image" [style.object-position]="(data().coverX ?? 50) + '% ' + (data().coverY ?? 50) + '%'" [src]="cover.url" alt="" [attr.fetchpriority]="preview() ? 'auto' : 'high'" />
+    @if (editableCover()) {
+      <button type="button" class="cover-drag" aria-label="Adjust cover position. Drag or use arrow keys."
+        (pointerdown)="startCoverDrag($event, coverImage)" (pointermove)="moveCover($event)"
+        (pointerup)="endCoverDrag()" (pointercancel)="endCoverDrag()" (lostpointercapture)="endCoverDrag()" (keydown)="coverKey($event)">
+        <span>Drag to reposition cover</span>
+      </button>
+    }
     }
     <div class="hero-content">
       <p class="kicker"><span></span> Photography studio</p>
@@ -12,6 +19,9 @@
       }
     </div>
   </header>
+  @if (editableCover() && data().photos.length) {
+    <div class="cover-tools"><span>Cover position · drag the image or use arrow keys</span><button type="button" (click)="resetCover()">Reset</button></div>
+  }
   @if (data().bio) {
     <section class="about">
       <p class="kicker">About the studio</p>

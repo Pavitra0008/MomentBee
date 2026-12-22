@@ -17,7 +17,7 @@
     @if (tab() === 'preview') {
       <section class="full-preview" aria-label="Portfolio preview">
         <div class="preview-bar"><div><p class="eyebrow">Client experience</p><h2>Portfolio preview</h2></div><button type="button" (click)="tab.set('studio')">Back to editing</button></div>
-        <app-portfolio-showcase [data]="previewData(model)" [preview]="true" />
+        <app-portfolio-showcase [data]="previewData(model)" [preview]="true" [editableCover]="true" (coverPositionChange)="setCoverPosition($event)" />
       </section>
     } @else {
       <div class="editor-layout">
@@ -90,7 +90,7 @@
         </div>
         <aside class="preview-aside" aria-label="Live portfolio preview">
           <div class="preview-bar"><div><p class="eyebrow">Client view</p><h2>Live preview</h2></div><button type="button" (click)="tab.set('preview')">Expand ↗</button></div>
-          <app-portfolio-showcase [data]="previewData(model)" [preview]="true" />
+          <app-portfolio-showcase [data]="previewData(model)" [preview]="true" [editableCover]="true" (coverPositionChange)="setCoverPosition($event)" />
         </aside>
       </div>
     }

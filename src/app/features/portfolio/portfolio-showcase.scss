@@ -44,3 +44,11 @@ button:focus-visible, a:focus-visible { outline: 3px solid #35a4a5; outline-offs
 .showcase--preview .about, .showcase--preview .work { padding: 1rem .25rem; }
 .showcase--preview .contact-strip, .showcase--preview footer { display: none; }
 @media (prefers-reduced-motion: reduce) { .work-photo img { transition: none; } }
+
+.cover-drag { position: absolute; inset: 0; z-index: 1; border: 0; background: transparent; cursor: grab; touch-action: none; }
+.cover-drag:active { cursor: grabbing; }
+.cover-drag span { position: absolute; top: .6rem; right: .6rem; padding: .35rem .55rem; border-radius: .45rem; background: #17343bca; color: white; font-size: .72rem; }
+.hero-content { position: relative; z-index: 2; }
+.showcase:has(.cover-drag) .hero-content { pointer-events: none; }
+.cover-tools { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-top: .5rem; color: var(--muted); font-size: .78rem; }
+.cover-tools button { border: 1px solid #bed2d3; background: transparent; color: var(--ink); border-radius: .5rem; padding: .3rem .55rem; cursor: pointer; }

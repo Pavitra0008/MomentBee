@@ -4,8 +4,8 @@ import { firstValueFrom } from 'rxjs';
 import { API_BASE_URL } from '../api-config';
 
 export interface PortfolioImage { id: string; name: string | null; url: string; thumbnailUrl: string; }
-export interface PortfolioDraft { id: string; name: string; bio: string | null; contactEmail: string | null; location: string | null; published: boolean; photoIds: string[]; photos: PortfolioImage[]; uploads: PortfolioImage[]; }
-export interface PublicPortfolio { name: string; bio: string; contactEmail: string | null; location: string | null; photos: PortfolioImage[]; uploads: PortfolioImage[]; }
+export interface PortfolioDraft { coverX?: number; coverY?: number; id: string; name: string; bio: string | null; contactEmail: string | null; location: string | null; published: boolean; photoIds: string[]; photos: PortfolioImage[]; uploads: PortfolioImage[]; }
+export interface PublicPortfolio { coverX?: number; coverY?: number; name: string; bio: string; contactEmail: string | null; location: string | null; photos: PortfolioImage[]; uploads: PortfolioImage[]; }
 
 @Injectable({ providedIn: 'root' })
 export class PortfolioService {
