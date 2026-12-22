@@ -80,7 +80,12 @@
                 <img [src]="photo.thumbnailUrl" [alt]="photo.name || 'Uploaded portfolio photo'" loading="lazy" />
                 <span>{{ selected().includes(photo.id) ? 'Selected' : 'Select' }}</span>
               </button>
-              @if (!selected().includes(photo.id)) { <button type="button" (click)="deleteUpload(photo.id)">Remove upload</button> }
+              @if (!selected().includes(photo.id)) {
+                <button type="button" class="remove-upload" (click)="deleteUpload(photo.id)"
+                  [attr.aria-label]="'Remove upload ' + (photo.name || 'photo')" title="Remove upload">
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                </button>
+              }
             </div>
           }
         </div>
