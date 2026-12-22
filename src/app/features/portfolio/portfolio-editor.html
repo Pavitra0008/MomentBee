@@ -53,10 +53,11 @@
       <h2>Featured photographs</h2>
       <p>Upload up to 30 photographs you have permission to publish on your portfolio.</p>
       <label class="upload-area">
-        <strong>{{ uploading() ? 'Uploading images…' : 'Upload portfolio photos' }}</strong>
-        <span>JPEG, PNG or WebP · up to 10 MB each</span>
-        <input type="file" accept="image/jpeg,image/png,image/webp" multiple [disabled]="uploading()" (change)="uploadFiles($event)" />
+        <strong>Choose portfolio photos</strong>
+        <span>JPEG, PNG or WebP · up to 10 MB each · uploaded when you save</span>
+        <input type="file" accept="image/jpeg,image/png,image/webp" multiple [disabled]="busy()" (change)="uploadFiles($event)" />
       </label>
+      @if (storageWarning()) { <p class="notice error" role="alert">{{ storageWarning() }}</p> }
       @if (uploadProgress(); as progress) {
         <div class="upload-progress" role="status" aria-live="polite">
           <div class="upload-progress__heading">
@@ -71,17 +72,17 @@
           }
         </div>
       }
-      @if (draft()?.uploads?.length) {
+      @if (libraryPhotos().length) {
         <h3>Direct uploads</h3>
         <div class="photo-grid">
-          @for (photo of draft()!.uploads; track photo.id) {
+          @for (photo of libraryPhotos(); track photo.id) {
             <div class="upload-card">
               <button type="button" class="photo" [class.selected]="selected().includes(photo.id)" [attr.aria-pressed]="selected().includes(photo.id)" (click)="toggle(photo.id)">
                 <img [src]="photo.thumbnailUrl" [alt]="photo.name || 'Uploaded portfolio photo'" loading="lazy" />
                 <span>{{ selected().includes(photo.id) ? 'Selected' : 'Select' }}</span>
               </button>
-              @if (!selected().includes(photo.id)) {
-                <button type="button" class="remove-upload" (click)="deleteUpload(photo.id)"
+              @if (photo.id.startsWith('local-') || !selected().includes(photo.id)) {
+                <button type="button" class="remove-upload" [disabled]="busy()" (click)="deleteUpload(photo.id)"
                   [attr.aria-label]="'Remove upload ' + (photo.name || 'photo')" title="Remove upload">
                   <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
                 </button>
