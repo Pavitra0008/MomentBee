@@ -8,6 +8,7 @@ export interface ShowcaseData {
   bio: string | null;
   location: string | null;
   contactEmail: string | null;
+  whatsappNumber?: string | null;
   photos: PortfolioImage[];
   coverX?: number;
   coverY?: number;
@@ -37,6 +38,11 @@ export class PortfolioShowcase {
   protected sectionLink(section: string): string { return window.location.pathname + window.location.search + '#' + section; }
   protected initials(): string {
     return (this.data().name || 'Photography Studio').trim().split(/\s+/).slice(0, 2).map(part => part[0]?.toUpperCase() ?? '').join('');
+  }
+  protected whatsappUrl(): string {
+    const number = (this.data().whatsappNumber ?? '').replace(/\D/g, '');
+    const message = 'Hi, I found your portfolio on MomentBee and would like to enquire about photography services.';
+    return 'https://wa.me/' + number + '?text=' + encodeURIComponent(message);
   }
   @ViewChild('inquiryClose') private inquiryClose?: ElementRef<HTMLButtonElement>;
   private inquiryOpener: HTMLElement | null = null;

@@ -77,7 +77,7 @@ export class PortfolioEditor implements OnInit, OnDestroy {
   protected addPackage(model: PortfolioDraft) { const d = this.editDetails(model); if (d.packages.length < 6) d.packages.push({ name: '', price: '', description: '' }); }
   protected addReview(model: PortfolioDraft) { const d = this.editDetails(model); if (d.reviews.length < 8) d.reviews.push({ author: '', quote: '', context: '' }); }
   protected previewData(model: PortfolioDraft) {
-    return { details: model.details, name: model.name, bio: model.bio, location: model.location, contactEmail: model.contactEmail, coverX: model.coverX ?? 50, coverY: model.coverY ?? 50, layout: model.layout ?? 'justified',
+    return { details: model.details, name: model.name, bio: model.bio, location: model.location, contactEmail: model.contactEmail, whatsappNumber: model.whatsappNumber ?? null, coverX: model.coverX ?? 50, coverY: model.coverY ?? 50, layout: model.layout ?? 'justified',
       photos: this.selectedPreviews().flatMap(item => item.image ? [item.image] : []) };
   }
   protected setCoverPosition(position: { x: number; y: number }): void {

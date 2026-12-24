@@ -29,6 +29,9 @@ a { text-decoration: none; }
 .icon-button { width: 2.4rem; height: 2.4rem; padding: 0; font-size: 1.15rem; }
 .primary-cta { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 700; padding: .72rem 1.2rem; }
 .primary-cta:hover { background: var(--accent-dark); }
+.whatsapp-cta { display: inline-flex; align-items: center; justify-content: center; min-height: 2.8rem; padding: .65rem 1rem; border: 1px solid #25d366; border-radius: 999px; background: #25d366; color: #102d1d; font-weight: 750; line-height: 1.25; text-align: center; }
+.whatsapp-cta:hover { background: #20bd5a; border-color: #20bd5a; }
+.whatsapp-cta--preview { background: var(--surface); border-color: var(--line); color: var(--muted); }
 .menu-button, .mobile-nav { display: none; }
 .showcase-content { padding-block: clamp(1rem, 2.5cqw, 2rem); }
 .showcase-hero { position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: end; min-height: clamp(24rem, 53cqw, 39rem); border-radius: 1.25rem; background: radial-gradient(ellipse at 80% 10%, #67a2a2, #23474e 70%); color: #fff; }
@@ -75,6 +78,7 @@ a { text-decoration: none; }
 .detail-card blockquote { font-family: var(--serif); font-size: 1.4rem; }
 .price { font-size: 1.5rem; color: var(--accent); }
 .contact-strip { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; padding: clamp(1.25rem, 3cqw, 2.5rem); background: var(--soft); border: 1px solid var(--line); border-radius: 1.2rem; }
+.contact-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .65rem; }
 footer, .empty-work { color: var(--muted); font-size: .85rem; }
 footer { padding: 2rem 0 .5rem; }
 .lightbox { position: fixed; inset: 0; z-index: 1100; display: grid; place-items: center; padding: 1rem; background: #102329dc; }

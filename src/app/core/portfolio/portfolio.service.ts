@@ -8,8 +8,8 @@ export interface StudioPackage { name: string; price: string; description: strin
 export interface StudioReview { author: string; quote: string; context: string; }
 export interface StudioDetails { tagline: string; highlights: string[]; packages: StudioPackage[]; reviews: StudioReview[]; }
 export interface PortfolioImage { id: string; name: string | null; url: string; thumbnailUrl: string; }
-export interface PortfolioDraft { details?: StudioDetails | null; layout?: PortfolioLayout; coverX?: number; coverY?: number; id: string; name: string; bio: string | null; contactEmail: string | null; location: string | null; published: boolean; photoIds: string[]; photos: PortfolioImage[]; uploads: PortfolioImage[]; }
-export interface PublicPortfolio { details?: StudioDetails | null; layout?: PortfolioLayout; coverX?: number; coverY?: number; name: string; bio: string; contactEmail: string | null; location: string | null; photos: PortfolioImage[]; uploads: PortfolioImage[]; }
+export interface PortfolioDraft { details?: StudioDetails | null; layout?: PortfolioLayout; coverX?: number; coverY?: number; id: string; name: string; bio: string | null; contactEmail: string | null; whatsappNumber?: string | null; location: string | null; published: boolean; photoIds: string[]; photos: PortfolioImage[]; uploads: PortfolioImage[]; }
+export interface PublicPortfolio { details?: StudioDetails | null; layout?: PortfolioLayout; coverX?: number; coverY?: number; name: string; bio: string; contactEmail: string | null; whatsappNumber?: string | null; location: string | null; photos: PortfolioImage[]; uploads: PortfolioImage[]; }
 
 @Injectable({ providedIn: 'root' })
 export class PortfolioService {

@@ -8,7 +8,7 @@
           @if (data().bio) { <a [href]="sectionLink('about')">About</a> }
           @if (data().details?.packages?.length) { <a [href]="sectionLink('packages')">Packages</a> }
           @if (data().details?.reviews?.length) { <a [href]="sectionLink('reviews')">Reviews</a> }
-          @if (data().contactEmail) { <a [href]="sectionLink('contact')">Contact</a> }
+          @if (data().contactEmail || data().whatsappNumber) { <a [href]="sectionLink('contact')">Contact</a> }
         </nav>
         <div class="header-actions">
           @if (!preview()) { <button class="icon-button" type="button" (click)="share()" aria-label="Share portfolio" title="Share portfolio">↗</button> }
@@ -23,7 +23,7 @@
           @if (data().bio) { <a [href]="sectionLink('about')" (click)="menuOpen.set(false)">About</a> }
           @if (data().details?.packages?.length) { <a [href]="sectionLink('packages')" (click)="menuOpen.set(false)">Packages</a> }
           @if (data().details?.reviews?.length) { <a [href]="sectionLink('reviews')" (click)="menuOpen.set(false)">Reviews</a> }
-          @if (data().contactEmail) { <a [href]="sectionLink('contact')" (click)="menuOpen.set(false)">Contact</a> }
+          @if (data().contactEmail || data().whatsappNumber) { <a [href]="sectionLink('contact')" (click)="menuOpen.set(false)">Contact</a> }
         </nav>
       }
     </header>
@@ -45,8 +45,14 @@
         <h1>{{ data().name || 'Your studio name' }}</h1>
         @if (data().details?.tagline) { <p class="hero-tagline">{{ data().details?.tagline }}</p> }
         @if (data().location) { <p class="hero-location">{{ data().location }}</p> }
-        @if (data().contactEmail) {
-          <div class="hero-actions"><button class="primary-cta" type="button" (click)="openInquiry()">Check availability ↗</button></div>
+        @if (data().contactEmail || data().whatsappNumber) {
+          <div class="hero-actions">
+            @if (data().contactEmail) { <button class="primary-cta" type="button" (click)="openInquiry()">Check availability ↗</button> }
+            @if (data().whatsappNumber) {
+              @if (preview()) { <span class="whatsapp-cta whatsapp-cta--preview">WhatsApp contact preview</span> }
+              @else { <a class="whatsapp-cta" [href]="whatsappUrl()" target="_blank" rel="noopener noreferrer">Message on WhatsApp ↗</a> }
+            }
+          </div>
         }
       </div>
     </section>
@@ -121,9 +127,15 @@
         </div>
       </section>
     }
-    @if (data().contactEmail) {
+    @if (data().contactEmail || data().whatsappNumber) {
       <section class="contact-strip" id="contact"><div><p class="kicker">Get in touch</p><h2>Have a celebration in mind?</h2></div>
-        <button class="primary-cta" type="button" (click)="openInquiry()">Check availability ↗</button>
+        <div class="contact-actions">
+          @if (data().contactEmail) { <button class="primary-cta" type="button" (click)="openInquiry()">Check availability ↗</button> }
+          @if (data().whatsappNumber) {
+            @if (preview()) { <span class="whatsapp-cta whatsapp-cta--preview">WhatsApp contact preview</span> }
+            @else { <a class="whatsapp-cta" [href]="whatsappUrl()" target="_blank" rel="noopener noreferrer">Message on WhatsApp ↗</a> }
+          }
+        </div>
       </section>
     }
     <footer>Portfolio shared with <strong>MomentBee</strong></footer>

@@ -44,7 +44,8 @@
         <label>Location <input maxlength="160" [(ngModel)]="model.location" placeholder="Pune, India" /></label>
         <label>Public contact email <input type="email" maxlength="320" [(ngModel)]="model.contactEmail" placeholder="hello@studio.com" /></label>
       </div>
-      <p class="hint">Your contact email will be visible to visitors when published.</p>
+      <label>WhatsApp number <input type="tel" inputmode="tel" maxlength="24" autocomplete="tel" [(ngModel)]="model.whatsappNumber" placeholder="+91 98765 43210" /></label>
+      <p class="hint">Your email and WhatsApp number will be visible to visitors when published. Include your country code (for example, +91).</p>
       @let details = editDetails(model);
       <div class="studio-extras">
         <h3>Studio highlights</h3>
